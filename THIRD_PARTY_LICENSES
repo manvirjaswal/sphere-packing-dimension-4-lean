@@ -1,0 +1,65 @@
+Third-party licenses
+
+The package is under the Apache License 2.0 (`LICENSE`), except for data taken from two other packages, which
+remain under their MIT licenses, given below. They are in two files:
+
+  data/slices/programme.txt
+      the zonal polynomials (section ZONAL), from the repository of D. Bhattacharjee, U. Bhattacharya,
+      P. Mandal and S. Bhattacharya, https://github.com/anaxia-research/d4-voronoi-cells, release v3,
+      commit 4c2502776457 (notice 1); and the 46 multiplier bases, from the LasserreSphericalCodes package
+      of D. de Laat, N. Leijenhorst and W. de Muinck Keizer, 4TU.ResearchData,
+      https://doi.org/10.4121/74ce1c25-6fca-4680-8a36-e9c18e7e9594.v1 (notice 2);
+  D4Packing/SliceKernel/Certificates/ZonalData.lean
+      the same zonal polynomials, copied entry by entry from data/slices/programme.txt (notice 1).
+
+--------------------------------------------------------------------------------------------------------
+
+1. github.com/anaxia-research/d4-voronoi-cells
+
+MIT License
+
+Copyright (c) 2026 Deep Bhattacharjee, Ushashi Bhattacharya, Priyabrata Mandal, Shounak Bhattacharya
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------------------------------
+
+2. LasserreSphericalCodes, by David de Laat, Nando Leijenhorst and Willem de Muinck Keizer,
+   4TU.ResearchData, https://doi.org/10.4121/74ce1c25-6fca-4680-8a36-e9c18e7e9594.v1, published under the
+   MIT License (the dataset gives no copyright line)
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
