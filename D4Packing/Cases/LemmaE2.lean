@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Steps
 
 /-!
@@ -80,27 +81,16 @@ theorem kap_bilinear {ar vr as vs y z : ℝ} (har : 2 ≤ ar) (hrv : ar < vr) (h
     rw [hlam, hmu]; unfold kap; field_simp; ring
   linarith
 
-/-- `t_rs = max{w_rs ū_r, w_sr ū_s}`, as in Lemma E.2. -/
-noncomputable def tb {κ : Type*} (h : κ → ℝ) (w : κ → κ → ℝ) (r s : κ) :
-    ℝ := max (w r s * h r) (w s r * h s)
-
-/-- `c_rs = d_r d_s (a_r v_r + a_s v_s + 4)/(2a_r v_r a_s v_s)`, as in Lemma E.2. -/
-noncomputable def cb {κ : Type*} (a v d : κ → ℝ) (r s : κ) : ℝ :=
-  d r * d s * (a r * v r + a s * v s + 4) / (2 * a r * v r * (a s * v s))
-
-/-- The right side `b + t − γ (t − t_*)₊` of (E.2). -/
-noncomputable def bentRHS (b t γ ts : ℝ) : ℝ := b + t - γ * max (t - ts) 0
-
 set_option maxHeartbeats 400000 in
 /-- The core of Lemma E.2 (a): the bound (E.2) with `κ(y, z)` in place of `x_ij`. -/
 theorem bent_scalar {ar vr as vs dr ds hr hs y z ui uj b w w' γ : ℝ}
     (har : 2 ≤ ar) (hrv : ar < vr) (hvr : vr ≤ 2.64) (has : 2 ≤ as) (hsv : as < vs)
         (hvs : vs ≤ 2.64)
-    (hdr : 0 < dr) (hds : 0 < ds) (hhr : 0 ≤ hr) (hhs : 0 ≤ hs)
+    (hdr : 0 < dr) (hds : 0 < ds) (_hhr : 0 ≤ hr) (_hhs : 0 ≤ hs)
     (hy1 : ar ≤ y) (hy2 : y ≤ vr) (hz1 : as ≤ z) (hz2 : z ≤ vs)
     (hb : kap ar as ≤ b) (hw : dr / (2 * as) * (1 + (4 - as ^ 2) / (ar * vr)) ≤ w)
     (hw' : ds / (2 * ar) * (1 + (4 - ar ^ 2) / (as * vs)) ≤ w')
-    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+    (_hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (hγw : γ * w * w' ≤ max (w * hr) (w' * hs) *
         (dr * ds * (ar * vr + as * vs + 4) / (2 * ar * vr * (as * vs))))
     (hui1 : (y - ar) / dr ≤ ui) (hui2 : ui ≤ hr) (huj1 : (z - as) / ds ≤ uj) (huj2 : uj ≤ hs) :
@@ -162,7 +152,7 @@ theorem bent_scalar {ar vr as vs dr ds hr hs y z ui uj b w w' γ : ℝ}
       have := mul_le_mul_of_nonneg_left hP hc0; linarith
     have hww : 0 < w * w' := mul_pos hwp hwp'
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have := mul_lt_mul_of_pos_right hcon hww
     linarith
   -- `t ↦ t − γ (t − t_*)₊` increases, and `t ≥ t̄`
@@ -187,31 +177,13 @@ theorem bent_scalar {ar vr as vs dr ds hr hs y z ui uj b w w' γ : ℝ}
   unfold bentRHS
   linarith
 
-variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+variable {ι κ : Type*} [Fintype ι]
+  [DecidableEq ι]
+  [Fintype κ]
+  [DecidableEq κ]
 
-/-- The hypotheses of Lemma E.2 on the numbers: windows `[a_r, v_r] ⊂ [2, 2.64]` with `a_r < v_r`
-(the points and classes are `Classes`), `d_r > 0`, `ū_r ∈ [0, 1]`, `b_rs = b_sr`, `γ_rs = γ_sr`, and
-(E.1). -/
-structure BentHyp (a v d h : κ → ℝ) (b w γ : κ → κ → ℝ) : Prop where
-  /-- `a_r < v_r`. -/
-  win_lt : ∀ r, a r < v r
-  /-- `d_r > 0`. -/
-  d_pos : ∀ r, 0 < d r
-  /-- `ū_r ∈ [0, 1]`. -/
-  h_mem : ∀ r, 0 ≤ h r ∧ h r ≤ 1
-  /-- `b_rs = b_sr`. -/
-  b_symm : ∀ r s, b r s = b s r
-  /-- `γ_rs = γ_sr`. -/
-  γ_symm : ∀ r s, γ r s = γ s r
-  /-- (E.1): `b_rs ≥ κ(a_r, a_s)`. -/
-  b_ge : ∀ r s, kap (a r) (a s) ≤ b r s
-  /-- (E.1): `w_rs ≥ (d_r/(2a_s))(1 + (4 − a_s²)/(a_r v_r))`. -/
-  w_ge : ∀ r s, d r / (2 * a s) * (1 + (4 - a s ^ 2) / (a r * v r)) ≤ w r s
-  /-- (E.1): `0 ≤ γ_rs < 1`. -/
-  γ_mem : ∀ r s, 0 ≤ γ r s ∧ γ r s < 1
-  /-- (E.1): `γ_rs w_rs w_sr ≤ t_rs c_rs`. -/
-  γ_le : ∀ r s, γ r s * w r s * w s r ≤ tb h w r s * cb a v d r s
 
+omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
 /-- **Lemma E.2 (a).** Let `i ≠ j`, `r = r_i`, `s = r_j`, and let `u_i`, `u_j` be numbers with
 `(s_i − a_r)/d_r ≤ u_i ≤ ū_r` and `(s_j − a_s)/d_s ≤ u_j ≤ ū_s`. Then, with
 `t = w_rs u_i + w_sr u_j`, `x_ij ≤ b_rs + t − γ_rs (t − t_rs)₊` (E.2). -/
@@ -237,6 +209,7 @@ theorem lem_bent_a (y : ι → E4) (cl : ι → κ) (a v d h : κ → ℝ) (b w 
 def U0 (y : ι → E4) (cl : ι → κ) (a d h : κ → ℝ) (u0 : ι → ℝ) : Prop :=
   (∀ i, (‖y i‖ - a (cl i)) / d (cl i) ≤ u0 i ∧ u0 i ≤ h (cl i)) ∧ ∑ i, u0 i ≤ 1
 
+omit [DecidableEq ι] in
 /-- **Lemma E.2 (b).** Suppose `Σ_r n_r ū_r ≥ 1`, and let `u⁰_i` be numbers with
 `(s_i − a_{r_i})/d_{r_i} ≤ u⁰_i ≤ ū_{r_i}` for all `i` and `Σ_i u⁰_i ≤ 1`. Then there are numbers
 `u_i` with `u⁰_i ≤ u_i ≤ ū_{r_i}` and `Σ_i u_i = 1`, and every such choice satisfies
@@ -276,6 +249,7 @@ theorem chord_le_on {f : ℝ → ℝ} {S : Set ℝ} (hf : ConvexOn ℝ S f) {a v
   simp only [smul_eq_mul] at key
   linarith
 
+omit [DecidableEq ι] in
 /-- **Lemma E.2 (c) (i).** Let `Γ` be a convex nonincreasing function on `[2, 2.64]` with
 `Γ(a_r) > Γ(v_r)` for all `r`, let `σ ≥ 0` and `T = Σ_r n_r Γ(a_r) − 24 + σ > 0`, and suppose
 `d_r = (v_r − a_r)T/(Γ(a_r) − Γ(v_r))` and `ū_r ≥ min{1, (Γ(a_r) − Γ(v_r))/T}`. If
@@ -345,12 +319,13 @@ theorem lem_bent_c_i (y : ι → E4) (cl : ι → κ) (a v d h : κ → ℝ) (hY
     have := hΓa ⟨hp₀, le_trans hps (memS i).2⟩ (memS i) hps
     linarith
 
+omit [Fintype κ] [DecidableEq κ] in
 /-- **Lemma E.2 (c) (ii).** Suppose `ū_r ≥ min{1, (v_r − a_r)/d_r}` for all `r`, let `k` be one of
 the points, `r = r_k`, and let `0 ≤ ℓ ≤ ū_r`. If
 `L_ℓ = max{ℓ, (s_k − a_r)/d_r} + Σ_{i ≠ k} (s_i − a_{r_i})/d_{r_i} ≤ 1`, take for the `u⁰_i` the
 summands of `L_ℓ`. This gives `u⁰_k ≥ ℓ`. -/
 theorem lem_bent_c_ii (y : ι → E4) (cl : ι → κ) (a v d h : κ → ℝ) (hY : Classes y cl a v)
-    (hd : ∀ r, 0 < d r) (hh : ∀ r, min 1 ((v r - a r) / d r) ≤ h r) (k : ι) (ℓ : ℝ) (hℓ0 : 0 ≤ ℓ)
+    (hd : ∀ r, 0 < d r) (hh : ∀ r, min 1 ((v r - a r) / d r) ≤ h r) (k : ι) (ℓ : ℝ) (_hℓ0 : 0 ≤ ℓ)
     (hℓ : ℓ ≤ h (cl k))
     (hL : max ℓ ((‖y k‖ - a (cl k)) / d (cl k)) + ∑ i ∈ univ.erase k,
         (‖y i‖ - a (cl i)) / d (cl i) ≤ 1) :
@@ -369,12 +344,12 @@ theorem lem_bent_c_ii (y : ι → E4) (cl : ι → κ) (a v d h : κ → ℝ) (h
       (div_le_div_of_nonneg_right (by linarith [hY.mem_hi i]) (hd _).le)) (hh _)
   refine ⟨⟨fun i => ?_, ?_⟩, by simp⟩
   · by_cases hik : i = k
-    · subst hik; simp only [if_true]
+    · subst hik; simp only [ite_true]
       exact ⟨le_max_right _ _, max_le hℓ (th i)⟩
-    · simp only [hik, if_false]; exact ⟨le_rfl, th i⟩
+    · simp only [hik, ite_false]; exact ⟨le_rfl, th i⟩
   · rw [← Finset.add_sum_erase univ _ (mem_univ k)]
-    simp only [if_true]
-    rw [Finset.sum_congr rfl (fun i hi => if_neg (ne_of_mem_erase hi))]
+    simp only [ite_true]
+    rw [Finset.sum_congr rfl (fun i hi => ite_eq_right (ne_of_mem_erase hi))]
     exact hL
 
 end D4Packing.Cases

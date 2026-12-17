@@ -72,8 +72,8 @@ theorem sum_P_tsum_OrdAll (D : PeriodicSet) :
   have h1 : ∀ p ∈ D.P, ∑' a : OrdAll D.X p, gW D.X a.2.1 =
       ∑ k ∈ Finset.range 5, ∑' x : Ord D.X p k, gW D.X x.1 := by
     intro p hp
-    haveI := finite_OrdAll D.sep p
-    haveI : ∀ k, Finite (Ord D.X p k) := fun k => finite_Ord D.sep p k
+    have := finite_OrdAll D.sep p
+    have : ∀ k, Finite (Ord D.X p k) := fun k => finite_Ord D.sep p k
     rw [Summable.tsum_sigma' (fun b => Summable.of_finite) Summable.of_finite]
     rw [tsum_eq_sum (s := Finset.range 5)]
     intro b hb
@@ -81,7 +81,7 @@ theorem sum_P_tsum_OrdAll (D : PeriodicSet) :
     exact tsum_empty
   rw [Finset.sum_congr rfl h1, Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ => ?_
-  haveI : ∀ p : D.P, Finite (Ord D.X p k) := fun p => finite_Ord D.sep p k
+  have : ∀ p : D.P, Finite (Ord D.X p k) := fun p => finite_Ord D.sep p k
   have e := (Equiv.ofBijective _ (ordPMap_bijective D k)).tsum_eq
     (fun y : Σ p : D.P, Ord D.X p k => gW D.X y.2.1)
   rw [show (∑' x : OrdP D k, gW D.X x.1) = ∑' b : (Σ p : D.P, Ord D.X p k), gW D.X b.2.1 from e,
@@ -152,8 +152,8 @@ theorem tsum_OrdP_nonneg (hsites : LemSites) (h24 : ThmFlags) (D : PeriodicSet) 
       omega⟩⟩
     rw [tsum_empty]
   obtain ⟨hk1, hk4⟩ := hk
-  haveI := finite_OrdP D k
-  haveI := Fintype.ofFinite (OrdP D k)
+  have := finite_OrdP D k
+  have := Fintype.ofFinite (OrdP D k)
   rw [tsum_fintype]
   obtain ⟨ι', _, hne, τ, hτ⟩ := exists_perm_family hsites hk1 hk4
   have hpos : (0 : ℝ) < Fintype.card ι' := by exact_mod_cast Fintype.card_pos
@@ -174,13 +174,12 @@ theorem tsum_OrdP_nonneg (hsites : LemSites) (h24 : ThmFlags) (D : PeriodicSet) 
     have h2 := h24 (Fin (k + 1)) D.X x.1 x.2.1
     simp only [Fintype.card_fin, Nat.add_sub_cancel] at h2
     rw [hτ D.X x.1 x.2.1, ← Finset.mul_sum] at h2
-    beta_reduce at h2
     have h3 := (mul_nonneg_iff_of_pos_left (by norm_num : (0 : ℝ) < 2)).1 h2
     exact mul_nonneg h3 (mW_nonneg x.2.1)
   have hS := Finset.sum_nonneg fun x (_ : x ∈ Finset.univ) => hterm x
   rw [← havg] at hS
   by_contra hneg
-  push_neg at hneg
+  push Not at hneg
   nlinarith
 
 /-- **(1.2)** for periodic packing sets, from Lemma 2.2 and Theorem 2.4: the statement `EqVolume`
@@ -190,8 +189,8 @@ theorem summation (hsites : LemSites) (h24 : ThmFlags) : EqVolume := by
   have hloc : ∀ p ∈ D.P, Acst - (Acst - 8) / 24 * Wcount D.X p +
       (∑' a : OrdAll D.X p, gW D.X a.2.1) / 24 ≤ volume.real (Zcell D.X p) := by
     intro p hp
-    haveI := finite_OrdAll D.sep p
-    haveI := Fintype.ofFinite (OrdAll D.X p)
+    have := finite_OrdAll D.sep p
+    have := Fintype.ofFinite (OrdAll D.X p)
     rw [tsum_fintype]
     exact local_ineq hsites D (D.P_sub p hp)
   have hG : 0 ≤ ∑ p ∈ D.P, ∑' a : OrdAll D.X p, gW D.X a.2.1 := by

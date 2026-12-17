@@ -30,12 +30,12 @@ variable (K : Submodule ℝ E4)
 /-- `(a, w) ↦ a + w` as a linear isometry from the `L²` product of `K` and `K^⊥` onto `ℝ⁴`. -/
 def splitL : WithLp 2 (K × Kᗮ) ≃ₗᵢ[ℝ] E4 where
   toLinearEquiv := (WithLp.linearEquiv 2 ℝ (K × Kᗮ)).trans
-    (Submodule.prodEquivOfIsCompl K Kᗮ K.isCompl_orthogonal_of_hasOrthogonalProjection)
+    (Submodule.prodEquivOfIsCompl K Kᗮ K.isCompl_orthogonal)
   norm_map' x := by
     have h1 : ‖((x.fst : K) : E4) + ((x.snd : Kᗮ) : E4)‖ ^ 2 = ‖x‖ ^ 2 := by
       rw [WithLp.prod_norm_sq_eq_of_L2, norm_add_sq_real,
         Submodule.inner_right_of_mem_orthogonal x.fst.2 x.snd.2]
-      simp only [mul_zero, add_zero, Submodule.coe_norm]
+      simp only [mul_zero, add_zero, ← Submodule.norm_coe]
     exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 h1
 
 /-- The splitting `K × K^⊥ ≃ ℝ⁴`, `(a, w) ↦ a + w`, as a measurable equivalence. -/
@@ -65,6 +65,7 @@ theorem measurableSet_polarSet {s : Set W} (hs : MeasurableSet s) {P : Set (V ×
     ((hP.preimage (measurable_fst.prodMk measurable_snd.norm)).inter
       (hs.preimage (measurable_snd.norm.inv.smul measurable_snd)))
 
+omit [SigmaFinite μV] in
 /-- Polar coordinates in `W`, fibred over `V`: the measure of `polarSet s P`. -/
 theorem measure_polarSet {s : Set W} (hs : MeasurableSet s) {P : Set (V × ℝ)}
     (hP : MeasurableSet P) :
@@ -91,12 +92,12 @@ theorem measure_polarSet {s : Set W} (hs : MeasurableSet s) {P : Set (V × ℝ)}
     ext w
     constructor
     · rintro ⟨x, hx, rfl⟩
-      simp only [mem_preimage, mem_prod, mem_setOf_eq, hH, Homeomorph.toMeasurableEquiv_coe,
+      simp only [mem_preimage, mem_prod, mem_ofPred_eq, hH, Homeomorph.toMeasurableEquiv_coe,
         homeomorphUnitSphereProd_apply_fst_coe, homeomorphUnitSphereProd_apply_snd_coe] at hx
       exact ⟨x.2, by simpa using hx.2, by simpa using hx.1⟩
     · rintro ⟨hw, hP', hs''⟩
       refine ⟨⟨w, hw⟩, ?_, rfl⟩
-      simp only [mem_preimage, mem_prod, mem_setOf_eq, hH, Homeomorph.toMeasurableEquiv_coe,
+      simp only [mem_preimage, mem_prod, mem_ofPred_eq, hH, Homeomorph.toMeasurableEquiv_coe,
         homeomorphUnitSphereProd_apply_fst_coe, homeomorphUnitSphereProd_apply_snd_coe]
       exact ⟨by simpa using hs'', by simpa using hP'⟩
   rw [← e1, ← comap_subtype_coe_apply (measurableSet_singleton (0 : W)).compl,
@@ -106,7 +107,7 @@ theorem measure_polarSet {s : Set W} (hs : MeasurableSet s) {P : Set (V × ℝ)}
     setLIntegral_subtype measurableSet_Ioi _ fun r : ℝ => ENNReal.ofReal (r ^ _)]
   congr 2
   ext r
-  simp only [mem_image, mem_setOf_eq, Subtype.exists, mem_Ioi, exists_and_right, exists_eq_right]
+  simp only [mem_image, mem_ofPred_eq, Subtype.exists, mem_Ioi, exists_and_right, exists_eq_right]
   tauto
 
 end Polar

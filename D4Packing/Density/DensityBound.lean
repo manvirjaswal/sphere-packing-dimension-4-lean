@@ -3,16 +3,16 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import D4Packing.Density.CountBound
 import D4Packing.Basic.DensityStatement
 
 /-!
-# The bound of Theorem 1.1 by averaging over boxes
+# The volume of a ball in `ℝ⁴`
 
-The volume `π²/2 · r⁴` of a ball of radius `r` in `ℝ⁴`, and a proof of the bound of Theorem 1.1
-from (1.2) and Theorem 1.4 that averages the bound `8|P| ≤ (L + 2)⁴` over the translates of a box:
-`|X ∩ B(0, R + 1)| L⁴ = ∫ #{x : t ∈ x − [0, L)⁴} dt ≤ vol B(0, R + 1 + 2L) · (L + 2)⁴/8`. The paper
-proves the bound through Corollary 2.10 instead.
+A ball of radius `r` in `ℝ⁴` has volume `π²/2 · r⁴` (`vol_ball`, `vol_closedBall`, `κ4_eq`). Also,
+the centers of a sphere packing of separation `2` are at mutual distances at least `2`
+(`packing_sep`). The bound of Theorem 1.1 is proved in `D4Packing/Density/Union.lean`.
 -/
 
 namespace D4Packing.PackingBounds

@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Engine.Radial.Counts
 
 /-!
@@ -67,7 +67,7 @@ theorem mu_diag {x a : ℝ} (ha : a ^ 2 < 1) :
   unfold mu
   rw [Real.sqrt_mul_self (by linarith)]; ring
 
-theorem mu_nonneg {x e η' : ℝ} (he : e ^ 2 < 1) (hη' : η' ^ 2 < 1) (h : x * e ≤ η') :
+theorem mu_nonneg {x e η' : ℝ} (he : e ^ 2 < 1) (_hη' : η' ^ 2 < 1) (h : x * e ≤ η') :
     0 ≤ mu x e η' := by
   unfold mu
   exact div_nonneg (by linarith) (mul_nonneg (by linarith) (Real.sqrt_nonneg _))
@@ -142,7 +142,7 @@ theorem sign_cond {x C0 h e η' : ℝ} (hx0 : 0 ≤ x) (hxC : x ≤ C0) (hC0 : 0
   have p3 : 0 ≤ 2 * C0 * (e - h) * (1 - e) * (1 - h) :=
     mul_nonneg (mul_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith)) (by linarith)
   have hp : 0 ≤ 3 * e * h - C0 * (1 + 2 * e ^ 2) := by
-    by_contra hc; push_neg at hc
+    by_contra hc; push Not at hc
     have : (3 * e * h - C0 * (1 + 2 * e ^ 2)) * (1 - h) < 0 :=
         mul_neg_of_neg_of_pos hc (by linarith)
     linarith
@@ -187,7 +187,7 @@ theorem mu_mono_left {x C0 h a b η' : ℝ} (hx0 : 0 ≤ x) (hxC : x ≤ C0) (hC
     rw [s1, s2]; exact div_le_div_of_nonneg_right hpsi (by linarith)
   have n1 : 0 ≤ mu x a η' := mu_nonneg ha2 hη'2 (by nlinarith)
   have n2 : 0 ≤ mu x b η' := mu_nonneg hb2 hη'2 (by nlinarith)
-  by_contra hc; push_neg at hc
+  by_contra hc; push Not at hc
   nlinarith
 
 /-! ## The two bounds on `μ` -/
@@ -197,7 +197,7 @@ variable {x C0 h q Lm Lp α0 : ℝ}
 
 /-- On `[q̲, 1)²`, `μ ≥ μ(q̲, q̲) ≥ q̲(1 − C₀)/(1 − q̲²)² ≥ L₊α₀/(1 − q'²)` (`q̲` is `h` here). -/
 theorem mu_lower (hx0 : 0 ≤ x) (hxC : x ≤ C0) (hC0 : 0 < C0) (hCh : C0 < h) (hq1 : q < 1)
-    (h3 : C0 * (1 + 2 * h ^ 2) < 3 * h ^ 2) (hC1 : C0 < 1)
+    (h3 : C0 * (1 + 2 * h ^ 2) < 3 * h ^ 2) (_hC1 : C0 < 1)
     (h5 : Lp * α0 * (1 - h ^ 2) ^ 2 ≤ h * (1 - C0) * (1 - q ^ 2)) {e η' : ℝ}
     (he : h ≤ e) (he1 : e < 1) (hη' : h ≤ η') (hη'1 : η' < 1) (hq0 : 0 < q) :
     Lp * α0 / (1 - q ^ 2) ≤ mu x e η' := by
@@ -328,7 +328,7 @@ theorem two_moves (H : DHyp x C0 h q Lm Lp α0) {a b : ℝ} (ha1 : h < a) (ha2 :
     rw [PiF_comm x b a, PiF_comm x q a] at s1
     linarith
   · have s1 := one_move H ha1 ha2 hb1.le hb2 (fun h' => by
-      by_contra hb; push_neg at hb; exact hc ⟨h', hb⟩)
+      by_contra hb; push Not at hb; exact hc ⟨h', hb⟩)
     have s2 := one_move H hb1 hb2 hhq.le hq1 (fun _ => le_refl q)
     rw [PiF_comm x q b] at s1
     linarith
@@ -368,7 +368,7 @@ theorem lem_counts_d (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : C
   -- a point with `x_{i*} ≤ q̲` contributes nothing
   have hzero : ∀ i, ¬ (hs < inner ℝ (x i) xs) → max (1 - epsD xs x q Lm Lp u i / v) 0 = 0 := by
     intro i hi
-    push_neg at hi
+    push Not at hi
     apply max_eq_right
     have h1 : Lm * (inner ℝ (x i) xs - q) ≤ -v := by
       have : Lm * (hs - q) = -v := by rw [hhs]; field_simp; ring
@@ -404,11 +404,11 @@ theorem lem_counts_d (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : C
           Finset.sum_le_sum fun i _ => hterm i
       _ = (F.erase i0).card := by simp
       _ = 6 := by rw [Finset.card_erase_of_mem hi0, h7c]; norm_num
-  push_neg at hz
+  push Not at hz
   have hpos : ∀ i ∈ F, 0 < 1 - epsD xs x q Lm Lp u i / v := by
     intro i hi
     have := hz i hi
-    by_contra hc; push_neg at hc
+    by_contra hc; push Not at hc
     exact this (max_eq_right hc)
   have hsum_eq : ∑ i ∈ F, max (1 - epsD xs x q Lm Lp u i / v) 0 =
       7 - (∑ i ∈ F, epsD xs x q Lm Lp u i) / v := by
@@ -480,7 +480,7 @@ theorem lem_counts_d (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : C
           unfold Bcoef; field_simp
         rw [e2]
         linarith [hmv, hqq, hga, hgb]
-  · push_neg at hsv
+  · push Not at hsv
     rw [hsum_eq]
     have : 1 < (∑ i ∈ F, epsD xs x q Lm Lp u i) / v := by rw [lt_div_iff₀ hv]; linarith
     linarith

@@ -59,7 +59,7 @@ def ChordConcl (y : ι → E4) (cl : ι → κ) (a v d h : κ → ℝ) (w : κ �
 theorem kap_le_affine {ar vr as vs dr ds y z u u' : ℝ} (har : 2 ≤ ar) (has : 2 ≤ as)
     (hvr : vr ≤ 2.64)
     (hvs : vs ≤ 2.64) (hy1 : ar ≤ y) (hy2 : y ≤ vr) (hz1 : as ≤ z) (hz2 : z ≤ vs)
-    (hdr : 0 ≤ dr) (hds : 0 ≤ ds) (hu : y - ar ≤ dr * u) (hu' : z - as ≤ ds * u') :
+    (_hdr : 0 ≤ dr) (_hds : 0 ≤ ds) (hu : y - ar ≤ dr * u) (hu' : z - as ≤ ds * u') :
     kap y z ≤ kap ar as + dr / (2 * as) * (1 + (4 - as ^ 2) / (ar * vr)) * u
       + ds / (2 * ar) * (1 + (4 - ar ^ 2) / (as * vs)) * u' := by
   -- one variable: `κ(y, zz) − κ(a, zz) ≤ (y − a)(1 + (4 − c²)/(av))/(2c)` for `a ≤ y ≤ v`,
@@ -106,6 +106,7 @@ theorem kap_le_affine {ar vr as vs dr ds y z u u' : ℝ} (har : 2 ≤ ar) (has :
   rw [q1, q2]
   linarith
 
+omit [DecidableEq ι] in
 /-- **Lemma 6.3.** Let the points of `Y` be sorted into classes with windows `[a_r, v_r]` as in
 Section 4.2, let `d_r > 0`, let `ū_r ∈ [min{1, (v_r − a_r)/d_r}, 1]`, put
 `v'_r = min{v_r, a_r + d_r}`, and form `w_rs` as in Section 4.2 with these `d_r` and with `v'_r` in

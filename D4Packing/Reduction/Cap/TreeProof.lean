@@ -6,6 +6,16 @@ Authors: Manvir Jaswal
 import D4Packing.Reduction.Cap.Checks
 import D4Packing.Reduction.Cap.Main
 
+import D4Packing.Reduction.Cap.TreeProof.Tree1
+import D4Packing.Reduction.Cap.TreeProof.Tree2
+import D4Packing.Reduction.Cap.TreeProof.Tree3
+import D4Packing.Reduction.Cap.TreeProof.Tree4
+import D4Packing.Reduction.Cap.TreeProof.Tree5
+import D4Packing.Reduction.Cap.TreeProof.Tree6
+import D4Packing.Reduction.Cap.TreeProof.Tree7
+import D4Packing.Reduction.Cap.TreeProof.Tree8
+import D4Packing.Reduction.Cap.TreeProof.Tree9
+
 /-!
 # Lemma 3.2 with its finite check
 
@@ -15,42 +25,6 @@ with no hypothesis.
 -/
 
 namespace D4Packing.CapLemma
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree1_ok : check 1 (capTree 1) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree2_ok : check 2 (capTree 2) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree3_ok : check 3 (capTree 3) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree4_ok : check 4 (capTree 4) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree5_ok : check 5 (capTree 5) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree6_ok : check 6 (capTree 6) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree7_ok : check 7 (capTree 7) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree8_ok : check 8 (capTree 8) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem capTree9_ok : check 9 (capTree 9) (fun _ => Lg) (fun _ => Bg) = true := by decide +kernel
 
 /-- The finite check of the proof of Lemma 3.2, by kernel evaluation of the checker on the nine
 trees. -/

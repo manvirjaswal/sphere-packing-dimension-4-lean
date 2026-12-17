@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Positivity.Zonal.Final
 
 /-!
@@ -48,12 +48,6 @@ def pairSum (g : ℝ → ℝ) (W : Fin 24 → E4) : ℝ := psum fun i j => g (in
 /-- The energy `𝓕(W) = Σ_{i<j} 𝓗(x_ij)` (Section 5.1). -/
 def Fen (W : Fin 24 → E4) : ℝ := pairSum hfun W
 
-/-- Twice the coordinates of the 24 roots of D₄ scaled to norm 1: indices `0..7` are `±e_c` (index
-`2c` is `+e_c`, `2c+1` is `−e_c`); indices `8..23` are `(±½, ±½, ±½, ±½)`, coordinate `c` negative
-when bit `c` of `index − 8` is set. -/
-def root2 (r : Fin 24) (c : Fin 4) : ℤ :=
-  if r.val < 8 then (if r.val / 2 = c.val then (if r.val % 2 = 0 then 2 else -2) else 0)
-  else (if (r.val - 8) / 2 ^ c.val % 2 = 0 then 1 else -1)
 
 /-- The roots `u_1, …, u_24` of D₄ scaled to norm 1. -/
 def root (r : Fin 24) : E4 := WithLp.toLp 2 fun c => (root2 r c : ℝ) / 2
@@ -64,10 +58,6 @@ def Adjacent (r s : Fin 24) : Prop := inner ℝ (root r) (root s) = (1 / 2 : ℝ
 /-- Two roots are opposite if their inner product is `−1`. -/
 def Opposite (r s : Fin 24) : Prop := inner ℝ (root r) (root s) = (-1 : ℝ)
 
-/-- The index of `−u_r`. -/
-def negIdx (r : Fin 24) : Fin 24 :=
-  if h : r.val < 8 then ⟨if r.val % 2 = 0 then r.val + 1 else r.val - 1, by split_ifs <;> omega⟩
-  else ⟨31 - r.val, by omega⟩
 
 /-- `O(4)`: the linear isometries of ℝ⁴ onto itself. -/
 abbrev O4 := E4 ≃ₗᵢ[ℝ] E4

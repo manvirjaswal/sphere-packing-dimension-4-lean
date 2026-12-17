@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Rigidity.ContactCore
 import D4Packing.Rigidity.Procrustes
 
@@ -111,7 +111,7 @@ lemma exists_best (w : Fin 24 → Fin 4 → ℝ) (σ : Equiv.Perm (Fin 24)) :
   refine ⟨Q, hQ, ?_, hsym⟩
   apply le_antisymm
   · exact tsig_le w σ Q hQ
-  · haveI : Nonempty (orthogonalGroup (Fin 4) ℝ) := ⟨⟨Q, hQ⟩⟩
+  · have : Nonempty (orthogonalGroup (Fin 4) ℝ) := ⟨⟨Q, hQ⟩⟩
     apply le_ciInf
     intro R
     rw [labErr_eq w σ Q hQ, labErr_eq w σ R.1 R.2]

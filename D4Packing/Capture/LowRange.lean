@@ -3,9 +3,10 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.LowRangeGeometryReal
 import D4Packing.Capture.BestRotation
-import D4Packing.Capture.Names
+
 
 /-!
 # One class A identity: its check and its soundness
@@ -38,24 +39,6 @@ structure Y where
   /-- The inner products `X_rs`, used for `r < s`. -/
   X : Fin 24 → Fin 24 → ℝ
 
-/-- The parameters of a class A identity. -/
-structure RowP where
-  /-- The radius `ρ`: the identity assumes `t ≤ ρ²`. -/
-  rho : ℝ
-  /-- The lower end `α̲` of the cell of `α_{i₀}`. -/
-  a_lo : ℝ
-  /-- The upper end `ᾱ` of the cell of `α_{i₀}`. -/
-  a_hi : ℝ
-  /-- The lower bound on `t`. -/
-  t_lo : ℝ
-  /-- The constant `D ≥ min{ρ², 2ᾱ}` of the partner forms. -/
-  defect_max : ℝ
-  /-- The upper bound `S ≥ ρ²` on the sum over the opposite pairs. -/
-  sigma_max : ℝ
-  /-- The constant `γ` of the identity. -/
-  gamma : ℝ
-  /-- The shift `ŝ`. -/
-  s : ℝ
 
 /-- The cap `318/625` of Proposition 5.3. -/
 noncomputable def CAP : ℝ := 318 / 625
@@ -90,14 +73,6 @@ noncomputable def fval (P : RowP) (y : Y) : FName → ℝ
   | .t24 => 24 * y.al 0 - T y
   | .sigma => P.sigma_max - pairSum y
 
-/-- The side condition under which a named form is nonnegative: adjacency of the labels for `cap`,
-and the bounds `D ≥ min{ρ², 2ᾱ}` and `S ≥ ρ²` on the constants of the partner forms and of the sum
-form. -/
-def NameOK (P : RowP) : FName → Prop
-  | .cap i j => ∑ k, ckI i k * ckI j k = 2
-  | .defect _ => min (P.rho ^ 2) (2 * P.a_hi) ≤ P.defect_max
-  | .sigma => P.rho ^ 2 ≤ P.sigma_max
-  | _ => True
 
 /-- The relation between `τ`, `α` and `𝓔` at `i`, `j`, which vanishes on configurations: for
 `i = j`, `α_i − α_i²/4 − |τ_i|²`; for `i ≠ j`, `X_ij − ⟨e_i, e_j⟩` with `⟨e_i, e_j⟩` written in the
@@ -218,7 +193,7 @@ lemma utau_eq (h : Config e) (k j : Fin 24) : utau (yOf e) k j = ⟪U k, tau e j
 lemma Xv_eq (i j : Fin 24) : Xv (yOf e) i j = ⟪e i, e j⟫ := by
   unfold Xv
   split_ifs with h1 h2
-  · subst h1; simp [yOf, real_inner_self_eq_norm_sq]
+  · subst h1; simp [yOf]
   · rfl
   · show ⟪e j, e i⟫ = ⟪e i, e j⟫; rw [real_inner_comm]
 
@@ -321,8 +296,8 @@ lemma sum_pairs (f : Fin 24 → ℝ) :
   apply Finset.sum_congr rfl; intro i _
   have hne := partner_ne i
   rcases lt_or_gt_of_ne hne with h | h
-  · rw [if_neg (not_lt.2 h.le), if_pos h]; ring
-  · rw [if_pos h, if_neg (not_lt.2 h.le)]; ring
+  · rw [ite_eq_right (not_lt.2 h.le), ite_eq_left h]; ring
+  · rw [ite_eq_left h, ite_eq_right (not_lt.2 h.le)]; ring
 
 lemma pairSum_le : pairSum (yOf e) ≤ T (yOf e) := by
   unfold pairSum T
@@ -349,10 +324,10 @@ lemma pair_term_le_pairSum (j : Fin 24) :
     · exact le_refl _
   rcases lt_or_gt_of_ne (partner_ne j) with h | h
   · have := Finset.single_le_sum hnn (Finset.mem_univ (partnerT j))
-    rw [if_pos (by rw [partner_invol]; exact h), pair_term_symm] at this
+    rw [ite_eq_left (by rw [partner_invol]; exact h), pair_term_symm] at this
     exact this
   · have := Finset.single_le_sum hnn (Finset.mem_univ j)
-    rw [if_pos h] at this
+    rw [ite_eq_left h] at this
     exact this
 
 lemma fval_nn (P : RowP) (h : Config e) (H : RowHyp P e) (n : FName) (hn : NameOK P n) :
@@ -449,7 +424,7 @@ lemma G_le (P : RowP) (h : Config e) (H : RowHyp P e) :
     split_ifs with hij
     · have := cs_nn' (e := e) i j
       have hx :
-          Xv (yOf e) i j = (yOf e).X i j := by unfold Xv; rw [if_neg (ne_of_lt hij), if_pos hij]
+          Xv (yOf e) i j = (yOf e).X i j := by unfold Xv; rw [ite_eq_right (ne_of_lt hij), ite_eq_left hij]
       rw [hx] at this; linarith
     · exact le_refl _
   have h3 : T (yOf e) ^ 2 = ∑ i, ∑ j, (yOf e).al i * (yOf e).al j := by
@@ -458,9 +433,9 @@ lemma G_le (P : RowP) (h : Config e) (H : RowHyp P e) :
       (if i < j then (yOf e).al i * (yOf e).al j else 0) +
           (if j < i then (yOf e).al i * (yOf e).al j else 0) := by
     intro i j; rcases lt_trichotomy i j with hij | hij | hij
-    · rw [if_neg (ne_of_lt hij), if_pos hij, if_neg (not_lt.2 hij.le)]; ring
+    · rw [ite_eq_right (ne_of_lt hij), ite_eq_left hij, ite_eq_right (not_lt.2 hij.le)]; ring
     · subst hij; simp [sq]
-    · rw [if_neg (ne_of_gt hij), if_neg (not_lt.2 hij.le), if_pos hij]; ring
+    · rw [ite_eq_right (ne_of_gt hij), ite_eq_right (not_lt.2 hij.le), ite_eq_left hij]; ring
   have hdiag : ∑ i, ∑ j, (if i = j then (yOf e).al i ^ 2 else 0) = ∑ i, (yOf e).al i ^ 2 := by
     apply Finset.sum_congr rfl; intro i _; rw [Finset.sum_ite_eq]; simp
   have h4 : ∑ i, ∑ j, (yOf e).al i * (yOf e).al j =

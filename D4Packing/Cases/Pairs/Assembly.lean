@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.TwentyFive
 import D4Packing.Cases.Pairs.Pair2725
 import D4Packing.Cases.Pairs.Pair2724
@@ -40,11 +41,11 @@ theorem windows_of_sorted {n : ℕ} (y : Fin n → E4) (hmono : Monotone (fun i 
   constructor
   · intro i hi
     have := in_std_windows y hmono N hN hnorm i
-    have hc : cls2 (n := n) N i = 0 := by unfold cls2; rw [if_pos hi]
+    have hc : cls2 (n := n) N i = 0 := by unfold cls2; rw [ite_eq_left hi]
     rw [hc] at this; simpa [aStd, vStd] using this
   · intro i hi
     have := in_std_windows y hmono N hN hnorm i
-    have hc : cls2 (n := n) N i = 1 := by unfold cls2; rw [if_neg (by omega)]
+    have hc : cls2 (n := n) N i = 1 := by unfold cls2; rw [ite_eq_right (by omega)]
     rw [hc] at this; simpa [aStd, vStd] using this
 
 /-- Proposition 6.10, as the bound for the pairs `(25, N)`. -/
@@ -84,7 +85,7 @@ theorem pair_27_24 (H : LemChord) (C : Check2724) : PairBound 27 24 := by
 
 /-- Lemma E.1 (a), as the bound for the pairs `(21 + m, 21)` with `5 ≤ m ≤ 9`. -/
 theorem pair_ladder21 (H : LemChord) (C : CheckLadder21) (n : ℕ) (hn : n - 21 ∈ [5, 6, 7, 8, 9])
-    (h21 : 21 ≤ n) : PairBound n 21 := by
+    (_h21 : 21 ≤ n) : PairBound n 21 := by
   intro y hmono hnorm hsep hN
   obtain ⟨hio, hsum⟩ := inout_of_family y hnorm hsep hN
   have key : ∃ η : ℝ, 0 ≤ η ∧
@@ -101,14 +102,6 @@ theorem pair_ladder21 (H : LemChord) (C : CheckLadder21) (n : ℕ) (hn : n - 21 
   have := lemma_ladders_a H C _ hp _ hio
   rw [← hsum]; linarith
 
-/-- The 23 ordinary pairs of Section 6.1 closed by `StdCheck`: `(28,25)`–`(31,25)`,
-`(29,24)`–`(31,24)`, `(26,25)`, `(27,26)`, `(28,26)`–`(31,26)`, `(28,27)`–`(31,27)` and
-`(32,22)`–`(32,27)`. -/
-def stdPairs : List (ℕ × ℕ) :=
-  [(28, 25), (29, 25), (30, 25), (31, 25), (29, 24), (30, 24), (31, 24),
-   (26, 25), (27, 26), (28, 26), (29, 26), (30, 26), (31, 26), (28, 27), (29, 27), (30, 27),
-       (31, 27),
-   (32, 22), (32, 23), (32, 24), (32, 25), (32, 26), (32, 27)]
 
 /-- The 18 pairs closed in other files: 22 and 23 inner points (Sections E.1 and E.4), `(26,24)`,
 `(28,24)`, `(27,20)` and `(28,20)` (closed for `G`), `(29,20)` and `(31,21)` (the radial bound). -/

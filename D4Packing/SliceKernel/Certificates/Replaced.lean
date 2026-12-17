@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.SliceKernel.Model
 import D4Packing.SliceKernel.Code
 import D4Packing.SliceKernel.Trivial
@@ -25,10 +25,6 @@ open Finset D4Packing.SliceKernel
 
 noncomputable section
 
-/-- The index tuples of the trivial block, in row order: `(0,0,0)`, `(1,0,0)`, then `(2, j, 0)` for
-`j = 0, …, 8`. -/
-def tup0 (t : Fin 11) : Tup :=
-  if t.val = 0 then ⟨0, 0, 0⟩ else if t.val = 1 then ⟨1, 0, 0⟩ else ⟨2, t.val - 2, 0⟩
 
 theorem tup0_k (t : Fin 11) : (tup0 t).k = 0 := by
   unfold tup0
@@ -237,7 +233,7 @@ theorem Z_empty_nontriv (l1 l2 : ℕ) (h : ¬ (l1 = 0 ∧ l2 = 0)) (t t' : Tup) 
     Z l1 l2 t t' .empty .empty = 0 := by
   have hp : psi l1 l2 t .empty = 0 := by
     simp only [psi]
-    rw [if_neg]
+    rw [ite_eq_right]
     tauto
   simp [Z, Sub2.kap, hp, hermRe_zero_left]
 
@@ -261,7 +257,7 @@ theorem KernR_empty {Λ : Type*} (S : Finset Λ) (l1 l2 : Λ → ℕ) (T : Λ �
   unfold KernR
   rw [hK, zero_add]
   simp only [hZ]
-  simp [Fin.sum_univ_succ, replBlock, padD, vN]
+  simp [replBlock, padD, vN]
   ring
 
 end

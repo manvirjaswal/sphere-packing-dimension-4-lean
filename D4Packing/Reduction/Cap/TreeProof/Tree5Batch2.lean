@@ -1,0 +1,19 @@
+/-
+Copyright (c) 2026 Manvir Jaswal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Manvir Jaswal
+-/
+import D4Packing.Reduction.Cap.Grid
+
+/-! # Subtree checks for `5` terms -/
+
+namespace D4Packing.CapLemma
+
+set_option maxHeartbeats 0 in
+theorem capTree5Branch6_ok :
+    check 5
+      (.split 3 (842530) (.split 3 (739507) (.split 0 (945553) (.split 3 (687996) (.split 0 (894041) (.split 3 (662240) (.split 0 (868285) (.split 3 (649362) (.split 3 (642923) (.taylor [427704, 427703, 427703, 0, 0] 33463453809885954320174247761237377806067460395) (.taylor [285576, 285576, 285576, 285576, 285576] 50117725526128429281877630789087704148067313127)) (.taylor [286769, 286769, 286769, 286769, 286769] 49909228629488028066497725661506335063373206356)) (.taylor [453460, 427703, 427703, 0, 0] 35612666094227289244222298790194955228832895463)) (.taylor [292015, 292015, 292015, 292015, 292015] 52160485339791771969322157627049134243917318934)) (.norm [485655, 434142, 434142, 0, 0])) (.taylor [302508, 302508, 302508, 302508, 302508] 55639778841664868409721990688692316967357279147)) (.norm [550043, 447021, 447021, 0, 0])) (.norm [323495, 323495, 323495, 323495, 323495])) (.norm [342573, 342573, 342573, 342573, 342573]))
+      (upperLo 2 (842530) (upperLo 1 (842530) (upperLo 0 (842530) (fun _ => Lg))))
+      (fun _ => Bg) = true := by decide +kernel
+
+end D4Packing.CapLemma

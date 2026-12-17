@@ -159,7 +159,7 @@ theorem sI_comp_three (x : Fin (2 + 1) → E4) (σ : Perm (Fin 3)) {i : Fin 3} (
   refine ⟨?_, ?_, by simp [sI], by simp [sI]⟩
   · have hS : ∀ n, σ n ∈ {c | c ≠ σ 2} ↔ (n : ℕ) ≤ 1 := by
       intro n
-      simp only [mem_setOf_eq, σ.injective.ne_iff]
+      simp only [mem_ofPred_eq, σ.injective.ne_iff]
       revert n; decide
     simp only [sI, show (1 : ℕ) ≤ 2 by norm_num, ↓reduceIte, pre_comp_perm x σ 1 _ hS]
   · have hS : ∀ n, σ n ∈ (univ : Set (Fin 3)) ↔ (n : ℕ) ≤ 2 := by
@@ -176,12 +176,12 @@ theorem sI_comp_four (x : Fin (3 + 1) → E4) (σ : Perm (Fin 4)) {i j : Fin 4} 
   refine ⟨?_, ?_, ?_, by simp [sI]⟩
   · have hS : ∀ n, σ n ∈ {c | c ≠ σ 3 ∧ c ≠ σ 2} ↔ (n : ℕ) ≤ 1 := by
       intro n
-      simp only [mem_setOf_eq, σ.injective.ne_iff]
+      simp only [mem_ofPred_eq, σ.injective.ne_iff]
       revert n; decide
     simp only [sI, show (1 : ℕ) ≤ 3 by norm_num, ↓reduceIte, pre_comp_perm x σ 1 _ hS]
   · have hS : ∀ n, σ n ∈ {c | c ≠ σ 3} ↔ (n : ℕ) ≤ 2 := by
       intro n
-      simp only [mem_setOf_eq, σ.injective.ne_iff]
+      simp only [mem_ofPred_eq, σ.injective.ne_iff]
       revert n; decide
     simp only [sI, show (2 : ℕ) ≤ 3 by norm_num, ↓reduceIte, pre_comp_perm x σ 2 _ hS]
   · have hS : ∀ n, σ n ∈ (univ : Set (Fin 4)) ↔ (n : ℕ) ≤ 3 := by
@@ -199,17 +199,17 @@ theorem sI_comp_five (x : Fin (4 + 1) → E4) (σ : Perm (Fin 5)) {i j l : Fin 5
   refine ⟨?_, ?_, ?_, ?_⟩
   · have hS : ∀ n, σ n ∈ {c | c ≠ σ 4 ∧ c ≠ σ 3 ∧ c ≠ σ 2} ↔ (n : ℕ) ≤ 1 := by
       intro n
-      simp only [mem_setOf_eq, σ.injective.ne_iff]
+      simp only [mem_ofPred_eq, σ.injective.ne_iff]
       revert n; decide
     simp only [sI, show (1 : ℕ) ≤ 4 by norm_num, ↓reduceIte, pre_comp_perm x σ 1 _ hS]
   · have hS : ∀ n, σ n ∈ {c | c ≠ σ 4 ∧ c ≠ σ 3} ↔ (n : ℕ) ≤ 2 := by
       intro n
-      simp only [mem_setOf_eq, σ.injective.ne_iff]
+      simp only [mem_ofPred_eq, σ.injective.ne_iff]
       revert n; decide
     simp only [sI, show (2 : ℕ) ≤ 4 by norm_num, ↓reduceIte, pre_comp_perm x σ 2 _ hS]
   · have hS : ∀ n, σ n ∈ {c | c ≠ σ 4} ↔ (n : ℕ) ≤ 3 := by
       intro n
-      simp only [mem_setOf_eq, σ.injective.ne_iff]
+      simp only [mem_ofPred_eq, σ.injective.ne_iff]
       revert n; decide
     simp only [sI, show (3 : ℕ) ≤ 4 by norm_num, ↓reduceIte, pre_comp_perm x σ 3 _ hS]
   · have hS : ∀ n, σ n ∈ (univ : Set (Fin 5)) ↔ (n : ℕ) ≤ 4 := by
@@ -227,7 +227,7 @@ theorem orderSum_two (hsites : LemSites) {X : Set E4} {x : Fin (1 + 1) → E4} (
       (sI (x ∘ (1 : Perm (Fin 2))) 3) (sI (x ∘ (1 : Perm (Fin 2))) 4) := by
   have e : x ∘ (1 : Perm (Fin 2)) = x := by ext1 i; rfl
   obtain ⟨h1, h2, h3, h4⟩ := sI_comp_two x
-  rw [e, h1, h2, h3, h4, orderSum, if_pos (by simp), sOf_eq_cr2 hsites hS]
+  rw [e, h1, h2, h3, h4, orderSum, ite_eq_left (by simp), sOf_eq_cr2 hsites hS]
   simp
 
 theorem orderSum_three (hsites : LemSites) {X : Set E4} {x : Fin (2 + 1) → E4} (hS : SmallSet X x)
@@ -235,7 +235,7 @@ theorem orderSum_three (hsites : LemSites) {X : Set E4} {x : Fin (2 + 1) → E4}
     orderSum x Φ = ∑ i : Fin 3, 2 * Φ (sI (x ∘ perm3 i) 1) (sI (x ∘ perm3 i) 2)
       (sI (x ∘ perm3 i) 3) (sI (x ∘ perm3 i) 4) := by
   have h3 : 3 ≤ Fintype.card (Fin (2 + 1)) := by simp
-  rw [orderSum, if_neg (by simp), if_pos (by simp)]
+  rw [orderSum, ite_eq_right (by simp), ite_eq_left (by simp)]
   refine Finset.sum_congr rfl fun i _ => ?_
   obtain ⟨e1, e2, e3, e4⟩ := sI_comp_three x (perm3 i) (perm3_two i)
   rw [e1, e2, e3, e4, sOf_eq_cr2 hsites (hS.delete h3 i), sOf_eq_cr2 hsites hS, range_del1]
@@ -245,7 +245,7 @@ theorem orderSum_four (hsites : LemSites) {X : Set E4} {x : Fin (3 + 1) → E4} 
     orderSum x Φ = ∑ i : Fin 4, ∑ j : {j : Fin 4 // j ≠ i}, 2 * Φ (sI (x ∘ perm4 i j) 1)
       (sI (x ∘ perm4 i j) 2) (sI (x ∘ perm4 i j) 3) (sI (x ∘ perm4 i j) 4) := by
   have h4 : 3 ≤ Fintype.card (Fin (3 + 1)) := by simp
-  rw [orderSum, if_neg (by simp), if_neg (by simp), if_pos (by simp)]
+  rw [orderSum, ite_eq_right (by simp), ite_eq_right (by simp), ite_eq_left (by simp)]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   have h3 : 3 ≤ Fintype.card {c : Fin (3 + 1) // c ≠ i} := by rw [card_del]; simp
   obtain ⟨v3, v2⟩ := perm4_vals j.2
@@ -261,7 +261,7 @@ theorem orderSum_five (hsites : LemSites) {X : Set E4} {x : Fin (4 + 1) → E4} 
         2 * Φ (sI (x ∘ perm5 i j l.1) 1) (sI (x ∘ perm5 i j l.1) 2) (sI (x ∘ perm5 i j l.1) 3)
           (sI (x ∘ perm5 i j l.1) 4) := by
   have h5 : 3 ≤ Fintype.card (Fin (4 + 1)) := by simp
-  rw [orderSum, if_neg (by simp), if_neg (by simp), if_neg (by simp)]
+  rw [orderSum, ite_eq_right (by simp), ite_eq_right (by simp), ite_eq_right (by simp)]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
     Finset.sum_congr rfl fun l _ => ?_
   have h4 : 3 ≤ Fintype.card {c : Fin (4 + 1) // c ≠ i} := by rw [card_del]; simp

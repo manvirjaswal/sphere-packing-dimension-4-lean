@@ -3,7 +3,10 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
+import D4Packing.StatementDefs
 
 /-!
 # Lemma 5.9: polar contraction
@@ -111,7 +114,7 @@ theorem key_ineq {τ : ℝ} (h0 : 0 < τ) (h1 : τ ≤ 1) {b b' v : ℝ} (hb0 : 
     simp only [hg, hX']
     by_cases hs : b + b' ≤ π
     · rw [arccos_cos (by linarith) hs, mul_add]
-    · push_neg at hs
+    · push Not at hs
       have hc : cos (b + b') = cos (2 * π - (b + b')) := by
         rw [cos_sub, cos_two_pi, sin_two_pi]; ring
       rw [hc, arccos_cos (by linarith) (by linarith)]
@@ -191,6 +194,7 @@ theorem sin_bOf_sq {y : E} (hy : ‖y‖ = 1) : sin (bOf c y) ^ 2 = 1 - inner �
   have := inner_mem hc hy
   unfold bOf; rw [sin_arccos, sq_sqrt (by nlinarith)]; ring
 
+omit hc in
 theorem bOf_mem (y : E) : 0 ≤ bOf c y ∧ bOf c y ≤ π := ⟨arccos_nonneg _, arccos_le_pi _⟩
 
 theorem inner_c_mv (y : E) : inner ℝ c (mv c τ y) = -cos (τ * bOf c y) := by
@@ -221,7 +225,7 @@ theorem decomp {y y' : E} (hy : ‖y‖ = 1) (hy' : ‖y'‖ = 1) :
   have hPP : inner ℝ P P' = inner ℝ y y' - s * s' := by
     simp only [P, P', inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, hcc,
       conj_trivial]
-    try simp only [real_inner_comm c y, real_inner_comm c y']
+    try simp only [real_inner_comm c y]
     simp only [← hs, ← hs']; ring
   have hP : inner ℝ P P = 1 - s ^ 2 := by
     simp only [P, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, hcc,
@@ -239,9 +243,9 @@ theorem decomp {y y' : E} (hy : ‖y‖ = 1) (hy' : ‖y'‖ = 1) :
   have hsb' := sin_bOf_sq hc hy'
   have hcb := cos_bOf hc hy
   have hcb' := cos_bOf hc hy'
-  have sb0 : 0 ≤ sin (bOf c y) := sin_nonneg_of_nonneg_of_le_pi (bOf_mem hc y).1 (bOf_mem hc y).2
+  have sb0 : 0 ≤ sin (bOf c y) := sin_nonneg_of_nonneg_of_le_pi (bOf_mem (c := c) y).1 (bOf_mem (c := c) y).2
   have sb0' : 0 ≤ sin (bOf c y') :=
-      sin_nonneg_of_nonneg_of_le_pi (bOf_mem hc y').1 (bOf_mem hc y').2
+      sin_nonneg_of_nonneg_of_le_pi (bOf_mem (c := c) y').1 (bOf_mem (c := c) y').2
   set D := inner ℝ y y' - s * s' with hD
   have hD2 : D ^ 2 ≤ (sin (bOf c y) * sin (bOf c y')) ^ 2 := by
     rw [mul_pow, hsb, hsb']; nlinarith
@@ -292,11 +296,11 @@ theorem norm_mv {y : E} (hy : ‖y‖ = 1) (hyc : y ≠ c) : ‖mv c τ y‖ = 1
   have h0 := norm_nonneg (mv c τ y)
   nlinarith [sq_nonneg (‖mv c τ y‖ - 1)]
 
-theorem ell_c_mv (h0 : 0 ≤ τ) (h1 : τ ≤ 1) {y : E} (hy : ‖y‖ = 1) :
+theorem ell_c_mv (h0 : 0 ≤ τ) (h1 : τ ≤ 1) {y : E} (_hy : ‖y‖ = 1) :
     ell c (mv c τ y) = τ * ell c y + (1 - τ) * π := by
   unfold ell
-  rw [inner_c_mv hc, arccos_neg, arccos_cos (mul_nonneg h0 (bOf_mem hc y).1)
-    (by nlinarith [(bOf_mem hc y).1, (bOf_mem hc y).2, pi_pos])]
+  rw [inner_c_mv hc, arccos_neg, arccos_cos (mul_nonneg h0 (bOf_mem (c := c) y).1)
+    (by nlinarith [(bOf_mem (c := c) y).1, (bOf_mem (c := c) y).2, pi_pos])]
   have : arccos (inner ℝ c y) = π - bOf c y := by
     unfold bOf; rw [arccos_neg]; ring
   rw [this]; ring
@@ -325,16 +329,16 @@ theorem ell_mv_self (h0 : 0 ≤ τ) (h1 : τ ≤ 1) {y : E} (hy : ‖y‖ = 1) (
           = sin (τ * bOf c y) * sin (bOf c y) := by field_simp
       rw [this, show (1 - τ) * bOf c y = bOf c y - τ * bOf c y by ring, cos_sub]; ring
   unfold ell
-  rw [hmv, arccos_cos (mul_nonneg (by linarith) (bOf_mem hc y).1)
-    (by nlinarith [(bOf_mem hc y).1, (bOf_mem hc y).2, pi_pos])]
-  exact mul_le_mul_of_nonneg_left (bOf_mem hc y).2 (by linarith)
+  rw [hmv, arccos_cos (mul_nonneg (by linarith) (bOf_mem (c := c) y).1)
+    (by nlinarith [(bOf_mem (c := c) y).1, (bOf_mem (c := c) y).2, pi_pos])]
+  exact mul_le_mul_of_nonneg_left (bOf_mem (c := c) y).2 (by linarith)
 
 theorem ell_mv_mv (h0 : 0 < τ) (h1 : τ ≤ 1) {y y' : E} (hy : ‖y‖ = 1) (hy' : ‖y'‖ = 1) :
     τ * ell y y' ≤ ell (mv c τ y) (mv c τ y') := by
   obtain ⟨v, hv0, hv1, hold, hnew⟩ := decomp hc τ hy hy'
   unfold ell
   rw [hold, hnew]
-  exact key_ineq h0 h1 (bOf_mem hc y).1 (bOf_mem hc y).2 (bOf_mem hc y').1 (bOf_mem hc y').2 hv0 hv1
+  exact key_ineq h0 h1 (bOf_mem (c := c) y).1 (bOf_mem (c := c) y).2 (bOf_mem (c := c) y').1 (bOf_mem (c := c) y').2 hv0 hv1
 
 end mvfacts
 
@@ -378,12 +382,12 @@ theorem Ssum_succ {k : ℕ} (hk : k < n) : Ssum z (k + 1) = Ssum z k + z ⟨k, h
     unfold ze
     by_cases h1 : a.val < k
     · have : a ≠ ⟨k, hk⟩ := fun h => by rw [h] at h1; simp at h1
-      rw [if_pos (by omega), if_pos h1, if_neg this]; ring
+      rw [ite_eq_left (by omega), ite_eq_left h1, ite_eq_right this]; ring
     · by_cases h2 : a = ⟨k, hk⟩
       · subst h2; simp
       · have : a.val ≠ k := fun h => h2 (Fin.ext h)
-        rw [if_neg (by omega), if_neg h1, if_neg h2]; ring
-  simp only [this, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+        rw [ite_eq_right (by omega), ite_eq_right h1, ite_eq_right h2]; ring
+  simp only [this, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem Ssum_nonneg (hz : ∀ a, 0 ≤ z a) (k : ℕ) : 0 ≤ Ssum z k :=
   Finset.sum_nonneg fun a _ => by unfold ze; split_ifs <;> simp [hz a]
@@ -456,8 +460,8 @@ theorem inv_all (y : Fin n → E) (hy : ∀ i, ‖y i‖ = 1) (hinj : Function.I
       have : a.val ≠ k := fun h => ha (Fin.ext h)
       unfold ze
       by_cases h : a.val < k
-      · rw [if_pos (by omega), if_pos h]
-      · rw [if_neg (by omega), if_neg h]
+      · rw [ite_eq_left (by omega), ite_eq_left h]
+      · rw [ite_eq_right (by omega), ite_eq_right h]
     refine ⟨Y', ?_, ?_, ?_⟩
     · intro a
       simp only [hY']
@@ -469,7 +473,7 @@ theorem inv_all (y : Fin n → E) (hy : ∀ i, ‖y i‖ = 1) (hinj : Function.I
           rho z (k + 1) * (ell (y K) (y b) + ze z (k + 1) K + ze z (k + 1) b) ≤
               ell (Y' K) (Y' b) := by
         intro b hb
-        simp only [hY', if_pos rfl, if_neg hb]
+        simp only [hY', ite_eq_left rfl, ite_eq_right hb]
         rw [ell_c_mv hc τ hτ0.le hτ1 (hY1 b), hmove, hzeK1, hzeA b hb]
         have h := hY2 K b (Ne.symm hb)
         rw [hzeK] at h
@@ -484,7 +488,7 @@ theorem inv_all (y : Fin n → E) (hy : ∀ i, ‖y i‖ = 1) (hinj : Function.I
         have := center a ha
         rw [ell_comm (Y' K), ell_comm (y K)] at this
         linarith
-      simp only [hY', if_neg ha, if_neg hb]
+      simp only [hY', ite_eq_right ha, ite_eq_right hb]
       rw [hzeA a ha, hzeA b hb]
       have h := hY2 a b hab
       have h2 := ell_mv_mv hc τ hτ0 hτ1 (hY1 a) (hY1 b)
@@ -494,9 +498,9 @@ theorem inv_all (y : Fin n → E) (hy : ∀ i, ‖y i‖ = 1) (hinj : Function.I
     · intro a
       rw [hS]
       by_cases ha : a = K
-      · simp only [hY', if_pos ha]
+      · simp only [hY', ite_eq_left ha]
         linarith [hY3 a]
-      · simp only [hY', if_neg ha]
+      · simp only [hY', ite_eq_right ha]
         have ht := ell_triangle (hy a) (hY1 a) (norm_mv hc τ (hY1 a) (hdist a ha))
         have hm := ell_mv_self hc τ hτ0.le hτ1 (hY1 a) (hdist a ha)
         have hρ1 : rho z (k + 1) ≤ 1 := by

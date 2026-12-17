@@ -77,7 +77,7 @@ theorem step0 : ∫⁻ w in Dch, ENNReal.ofReal (Real.exp
     (Measurable.ennreal_ofReal (Real.measurable_exp.comp qo_meas.neg)).indicator Dch_meas
   rw [← lintegral_indicator Dch_meas, lint4 _ hm]
   congr 1; funext a; congr 1; funext b; congr 1; funext c; congr 1; funext d
-  simp only [Set.indicator, Dch, Set.mem_setOf_eq, g4, ee, qo]
+  simp only [Set.indicator, Dch, Set.mem_ofPred_eq, g4, ee, qo]
   simp
 
 theorem step2 (a : ℝ) : ∫⁻ l, ∫⁻ u, ∫⁻ v, Φ a l u v ≤ ∫⁻ b, ∫⁻ c, ∫⁻ d, g4 a b c d := by
@@ -105,8 +105,8 @@ theorem step2 (a : ℝ) : ∫⁻ l, ∫⁻ u, ∫⁻ v, Φ a l u v ≤ ∫⁻ b,
   unfold Φ g4
   by_cases hc : Cnd l u v
   · obtain ⟨_, h1, h2, h3, h4⟩ := hc
-    rw [if_pos ⟨ha, hl, h1, h2, h3, h4⟩,
-        if_pos ⟨by nlinarith, by nlinarith, by nlinarith, mul_nonneg hb.le h4⟩]
+    rw [ite_eq_left ⟨ha, hl, h1, h2, h3, h4⟩,
+        ite_eq_left ⟨by nlinarith, by nlinarith, by nlinarith, mul_nonneg hb.le h4⟩]
     have e1 : ENNReal.ofReal (a ^ 3 * l ^ 2) =
         ENNReal.ofReal a * ENNReal.ofReal (a * l) * ENNReal.ofReal (a * l) := by
       rw [← ENNReal.ofReal_mul ha.le, ← ENNReal.ofReal_mul (by positivity)]; congr 1; ring
@@ -114,7 +114,7 @@ theorem step2 (a : ℝ) : ∫⁻ l, ∫⁻ u, ∫⁻ v, Φ a l u v ≤ ∫⁻ b,
         ee (a ^ 2 + (a * l) ^ 2 / 3 + (a * l * u) ^ 2 / 6 + (a * l * v) ^ 2 / 2) := by
       unfold sS; congr 1; ring
     rw [e1, e2]; apply le_of_eq; ring
-  · rw [if_neg (fun h => hc h.2)]; exact zero_le
+  · rw [ite_eq_right (fun h => hc h.2)]; exact zero_le
 
 /-- The relabeling `(μ, λ, u, v) ↦ (u, v, λ, μ)` of the coordinates. -/
 def σ4 : Equiv.Perm (Fin 4) := ⟨![3, 2, 0, 1], ![2, 3, 1, 0], by decide, by decide⟩
@@ -148,7 +148,7 @@ theorem step3 : ∫⁻ a, ∫⁻ l, ∫⁻ u, ∫⁻ v, Φ a l u v = ∫⁻ u, �
 theorem step4 (l u v : ℝ) : ∫⁻ a, Φ a l u v =
     if Cnd l u v then ENNReal.ofReal (l ^ 2) * ENNReal.ofReal (1 / (2 * sS l u v ^ 2)) else 0 := by
   by_cases hc : Cnd l u v
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     have e : ∀ a, Φ a l u v = (Set.Ioi 0).indicator
         (fun a =>
             ENNReal.ofReal (l ^ 2) * ENNReal.ofReal
@@ -157,17 +157,17 @@ theorem step4 (l u v : ℝ) : ∫⁻ a, Φ a l u v =
       by_cases ha : 0 < a
       · rw [Set.indicator_of_mem (show a ∈ Set.Ioi 0 from ha)]
         unfold Φ ee
-        rw [if_pos ⟨ha, hc⟩, ← ENNReal.ofReal_mul (mul_nonneg (pow_nonneg ha.le 3) (sq_nonneg l)),
+        rw [ite_eq_left ⟨ha, hc⟩, ← ENNReal.ofReal_mul (mul_nonneg (pow_nonneg ha.le 3) (sq_nonneg l)),
           ← ENNReal.ofReal_mul (sq_nonneg l)]
         congr 1
         rw [show a ^ 2 * sS l u v = sS l u v * a ^ 2 by ring]; ring
       · rw [Set.indicator_of_notMem (show a ∉ Set.Ioi 0 from ha)]
-        unfold Φ; rw [if_neg (fun h => ha h.1)]
+        unfold Φ; rw [ite_eq_right (fun h => ha h.1)]
     simp_rw [e]
     rw [lintegral_indicator measurableSet_Ioi, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
       moment3 (sS_pos l u v)]
-  · rw [if_neg hc]
-    have e : ∀ a, Φ a l u v = 0 := fun a => if_neg (fun h => hc h.2)
+  · rw [ite_eq_right hc]
+    have e : ∀ a, Φ a l u v = 0 := fun a => ite_eq_right (fun h => hc h.2)
     simp [e]
 
 /-! ## `I₁` as an iterated Lebesgue integral -/
@@ -249,7 +249,7 @@ theorem step6 :
     rw [← lintegral_const_mul' _ _ (by norm_num : (2 : ENNReal) ≠ ⊤)]
     refine le_trans ?_ (setLIntegral_le_lintegral (Set.Ioc (0 : ℝ) 1) _)
     refine setLIntegral_mono_ae' measurableSet_Ioc (ae_of_all _ fun l hl => ?_)
-    rw [step4, if_pos ⟨hl.1, hl.2, hu.2, hv.2, hv.1.le⟩, ψ_eq]
+    rw [step4, ite_eq_left ⟨hl.1, hl.2, hu.2, hv.2, hv.1.le⟩, ψ_eq]
   have L2 : ∀ u ∈ Set.Ioc (0 : ℝ) 1,
       ∫⁻ v in Set.Ioc (0 : ℝ) u, ∫⁻ l in Set.Ioc (0 : ℝ) 1, ENNReal.ofReal (ψ l u v) ≤
         2 * ∫⁻ v, ∫⁻ l, ∫⁻ a, Φ a l u v := by

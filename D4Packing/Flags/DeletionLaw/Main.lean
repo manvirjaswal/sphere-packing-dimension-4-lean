@@ -60,7 +60,7 @@ theorem lem_law : LemLaw := by
           h) (by norm_num)⟩
     intro _ i
     have e1 := w_step hface (by omega) i
-    have e2 := sqrt_Wt_edge (face_del' hface (by omega) i) (by simp [card_del, c])
+    have e2 := sqrt_Wt_edge (face_del' hface (by omega) i) (by simp [c])
     rw [Dfun_2, Real.sq_sqrt hs2.le]
     linear_combination (-((2 - sOf v) / 2)) * e1 -
       (√(sOf v - sOf (del v i)) * (2 - sOf v) / 2) * e2
@@ -72,8 +72,8 @@ theorem lem_law : LemLaw := by
     intro _ i j
     have hfi := face_del' hface (by omega) i
     have e1 := w_step hface (by omega) i
-    have e2 := w_step hfi (by simp [card_del, c]) j
-    have e3 := sqrt_Wt_edge (face_del' hfi (by simp [card_del, c]) j) (by simp [c])
+    have e2 := w_step hfi (by simp [c]) j
+    have e3 := sqrt_Wt_edge (face_del' hfi (by simp [c]) j) (by simp [c])
     rw [Dfun_3]
     linear_combination (-(√(2 - sOf v) * wOf (del v i) j / 2)) * e1 -
       (√(2 - sOf v) * √(sOf v - sOf (del v i)) / 2) * e2 -

@@ -107,6 +107,7 @@ theorem bis_eq (y p x : E) :
   rw [norm_sub_sq_real, norm_sub_sq_real, inner_sub_right]
   ring
 
+omit [InnerProductSpace ℝ E] in
 theorem mem_voronoiCell_iff_sq {X : Set E} {p y : E} :
     y ∈ voronoiCell X p ↔ ∀ x ∈ X, ‖y - p‖ ^ 2 ≤ ‖y - x‖ ^ 2 := by
   refine forall₂_congr fun x _ => ?_

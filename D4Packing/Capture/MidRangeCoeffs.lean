@@ -3,40 +3,22 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.MidRangeDegrees
 import D4Packing.Capture.Perron
 import D4Packing.Capture.LowRangeCoeffs
 
 /-!
-# The check of a class B certificate as finite conditions on its rational data
+# Soundness of the rational coefficient check for a class B certificate
 
-The check `CheckBC` of a class B certificate of Proposition 5.3 (Section D.6) on the data of its
-file:
-* the weights `W` and the multipliers `z` are nonnegative (the Gram terms are stored as factors, so
-  they are nonnegative by construction);
-* the stationarity equations are solved as `τ = Bτ′` in 66 free frame coordinates `τ′`
-  (`1 − BE = MS_B`), and then `ν − 𝓠` at `x = (n, Bτ′)` equals `mᵗRm` modulo the polynomials
-  `n_i² + 2n_i + |τ_i|²` of the variety `V`, for a symmetric rational `R` and the vector `m` of the
-  4162 reduced monomials of degree at most `2`;
-* a positive vector `d̂` has `Σ_b |R_ab| d̂_b ≤ β_{deg a} d̂_a`, with `β₁, β₂ ≥ 0` and
-  `ν + β₀ + β₁T₁ + β₂T₁² < 0`.
-
-`checkB_of_coeff` derives `CheckB` from these.
+The finite conditions in `CheckBC`, defined in `D4Packing.StatementDefs`, give the
+real inequalities in `CheckB` for Proposition 5.3.
 -/
 
 open scoped RealInnerProductSpace
 open Finset MvPolynomial Matrix
 
 namespace D4Packing.Capture.Files
-
-/-- The entries `⟨f_{r,a}, Ω_kl u_r⟩` of the stationarity equations in the class B frames. -/
-def omQB (k l : Fin 4) (r : Fin 24) (a : Fin 3) : ℚ :=
-    ((frIB r a k * ckI r l - frIB r a l * ckI r k : ℤ) : ℚ) / 4
-
-/-- The stationarity matrix `S_B` in the class B frames, with rows indexed by `(k, l)`, zero unless
-`k < l`. -/
-def SmatB : Matrix (Fin 4 × Fin 4) (Fin 24 × Fin 3) ℚ :=
-  fun kl ra => if kl.1 < kl.2 then omQB kl.1 kl.2 ra.1 ra.2 else 0
 
 lemma inner_FB_Om (k l : Fin 4) (hkl : k < l) (r : Fin 24) (a : Fin 3) :
     ⟪FB r a, Om k l (U r)⟫ = (omQB k l r a : ℝ) := by
@@ -76,40 +58,6 @@ lemma elimB_eq (B : Matrix (Fin 24 × Fin 3) (Fin 66) ℚ) (E : Matrix (Fin 66) 
   rw [show x.τ ra.1 ra.2 = cv ra from rfl, ← key]
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Rat.coe_castHom]
   rfl
-
-/-- The variables: the 24 normal coordinates `n` and the 66 free frame coordinates `τ′`. -/
-abbrev VarB := Fin 24 ⊕ Fin 66
-
-/-- The point `x = (n, Bτ′)` with polynomial coordinates. -/
-noncomputable def xPoly (B : Matrix (Fin 24 × Fin 3) (Fin 66) ℚ) : XBG (MvPolynomial VarB ℚ) where
-  n i := X (Sum.inl i)
-  τ i a := ∑ f, C (B (i, a) f) * X (Sum.inr f)
-
-/-- The bound `β_{deg a}` for the monomial `m_a`, of degree `0`, `1` or `2`. -/
-def betaDeg {R : Type*} (β0 β1 β2 : R) (a : Fin 4162) : R :=
-    if a.val = 0 then β0 else if a.val ≤ 90 then β1 else β2
-
-/-- The main condition of `CheckBC`: the stationarity equations are solved as `τ = Bτ′`, the
-identity `ν − 𝓠 = mᵗRm` holds modulo the polynomials of `V`, and the weighted row-sum bound excludes
-`[T₀, T₁]`. -/
-def TestB (T1 : ℚ) (T0 : ℚ) (d : BFile) : Prop :=
-  ∃ (B : Matrix (Fin 24 × Fin 3) (Fin 66) ℚ) (E : Matrix (Fin 66) (Fin 24 × Fin 3) ℚ)
-    (M : Matrix (Fin 24 × Fin 3) (Fin 4 × Fin 4) ℚ), 1 - B * E = M * SmatB ∧
-  ∃ R : Matrix (Fin 4162) (Fin 4162) ℚ, (∀ a b, R a b = R b a) ∧
-  ∃ h : Fin 24 → MvPolynomial VarB ℚ,
-    C d.nu - PhiG T0 T1 d (xPoly B) =
-      ∑ a, ∑ b, C (R a b) * mBG (xPoly B) a.val * mBG (xPoly B) b.val + ∑ i, h i * gV (xPoly B) i ∧
-  ∃ (dv : Fin 4162 → ℚ) (β0 β1 β2 : ℚ), (∀ a, 0 < dv a) ∧ 0 ≤ β1 ∧ 0 ≤ β2 ∧
-    (∀ a, ∑ b, |R a b| * dv b ≤ betaDeg β0 β1 β2 a * dv a) ∧ d.nu + β0 + β1 * T1 + β2 * T1 ^ 2 < 0
-
-/-- The check of a class B certificate on `[T₀, T₁]` on the data of its file. -/
-structure CheckBC (T0 T1 : ℚ) (d : BFile) : Prop where
-  /-- The weights `W` are nonnegative. -/
-  w_nn : ∀ p < 96, ∀ r < 96, 0 ≤ d.w p r
-  /-- The multipliers `z` of the products are nonnegative. -/
-  z_nn : ∀ k < 3, 0 ≤ d.zz k
-  /-- The identity and the weighted row-sum bound. -/
-  test : TestB T1 T0 d
 
 lemma pow2neg_nn (e : Int) : 0 ≤ pow2neg e := by unfold pow2neg; split_ifs <;> positivity
 

@@ -83,7 +83,7 @@ theorem one_move (a b c d : R4) (k : Key) (m : Move) (w : ℂ) :
   simp only [decide_eq_true_eq]
   by_cases hr : m.r ≤ k.n
   · rw [ite_eq_left hr, moments_coeff]
-    split_ifs <;> simp_all <;> omega
+    split_ifs <;> simp_all
   · simp [hr]
 
 /-- The keys reached from `k` by the moves that apply. -/
@@ -115,7 +115,7 @@ theorem transfer (a b c d : R4) (h : dot a b = 0) (l : dot c d = 0)
         act g t H k.n (m::ms) =
         term m.h m.i m.j ((mult k.n m:ℂ)*power g t m.code) * lag H k.n m.r + act g t H k.n ms := by
       simp [act]
-    rw [e, MvPolynomial.coeff_add, one_move]
+    rw [e, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, one_move]
     by_cases hv : live k m = true
     · rw [ite_eq_left hv] at hh
       cases hh with

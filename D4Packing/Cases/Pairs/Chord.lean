@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.Hyps
 
 /-!
@@ -18,8 +19,6 @@ namespace D4Packing.CasePairs
 
 open D4Packing.PackingBounds Real Finset D4Packing.Cases
 
-/-- The classes: the first `N` points in class `0`, the others in class `1`. -/
-def cls2 {n : ℕ} (N : ℕ) : Fin n → Fin 2 := fun i => if i.val < N then 0 else 1
 
 theorem sum_cls2 {n N : ℕ} (hN : N ≤ n) (f : Fin 2 → ℝ) :
     ∑ i : Fin n, f (cls2 N i) = N * f 0 + (n - N : ℕ) * f 1 := by
@@ -36,10 +35,6 @@ theorem sum_cls2 {n N : ℕ} (hN : N ≤ n) (f : Fin 2 → ℝ) :
     rw [card_filter_val_lt hN, card_univ, Fintype.card_fin] at this; omega
   rw [h1, h2, sum_const, sum_const, card_filter_val_lt hN, hc, nsmul_eq_mul, nsmul_eq_mul]
 
-/-- The lower window ends `a₀ = 2` and `a₁ = 2.115246`. -/
-noncomputable def aStd (r : Fin 2) : ℝ := if r = 0 then 2 else 2.115246
-/-- The upper window ends `v₀ = 2.11525` and `v₁ = 2.572730`. -/
-noncomputable def vStd (r : Fin 2) : ℝ := if r = 0 then 2.11525 else 2.572730
 
 theorem K1_a1 : K1 2.115246 = P 0.115246 := by rw [K1_P (by norm_num) (by norm_num)]; norm_num
 theorem K1_v0 : K1 2.11525 = P 0.11525 := by rw [K1_P (by norm_num) (by norm_num)]; norm_num
@@ -61,7 +56,7 @@ theorem in_std_windows {n : ℕ} (y : Fin n → E4) (hmono : Monotone (fun i => 
   have hi := inner_iff y hmono N hN i
   unfold cls2 aStd vStd
   by_cases h : i.val < N
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     exact ⟨(hnorm i).1, (hi.mpr h).trans ρ_lt.le⟩
   · simp only [h, ↓reduceIte, Fin.isValue, one_ne_zero]
     have : ¬ ‖y i‖ ≤ ρ := fun h' => h (hi.mp h')
@@ -83,12 +78,6 @@ theorem chordSolvable_of (H : LemChord) {n : ℕ} (y : Fin n → E4) {κ : Type}
   obtain ⟨u, hu, hu1, -, hcap⟩ := H κ n y cls a v h σ hnorm hsep hwin hwin2 hK hσ hT hh hsum hnh
   refine ⟨fun i => dir (y i), fun i => norm_dir ?_, u, ⟨hu, hu1⟩, hcap⟩
   intro h0; have := (hnorm i); rw [h0, norm_zero] at this; norm_num at this
-
-/-- `T = N + m K₁(2.115246) − 24 + σ` of Lemma 4.2 for the two classes. -/
-noncomputable def Tstd (N m : ℕ) (σ : ℝ) : ℝ := N + m * K1 2.115246 - 24 + σ
-
-/-- The mark bounds `ū_r = min{1, A_r}` for the two classes. -/
-noncomputable def hStd (N m : ℕ) (σ : ℝ) (r : Fin 2) : ℝ := min 1 (chordA aStd vStd (Tstd N m σ) r)
 
 theorem chordT_std {n N : ℕ} (hN : N ≤ n) (σ : ℝ) :
     chordT (cls2 (n := n) N) aStd σ = Tstd N (n - N) σ := by

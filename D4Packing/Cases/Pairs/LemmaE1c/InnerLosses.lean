@@ -32,7 +32,7 @@ theorem inner_loss {n : ℕ} (hn : 1 ≤ n) (s : Fin n → ℝ) (hs : ∀ i, 2 �
   rcases hX0.lt_or_eq with hXp | hXz
   swap
   · refine ⟨0, by omega, by simp [← hXz], by rw [← hXz]; norm_num, ?_⟩
-    rw [← hXz]; simp only [CharP.cast_eq_zero, zero_mul, add_zero, K1_two, sub_self, zero_add]
+    rw [← hXz]; simp only [CharP.cast_eq_zero, zero_mul, add_zero, K1_two, sub_self]
     exact sum_nonneg fun i _ => hl0 i
   have hL : 1 ≤ ∑ i : Fin n, (s i - (fun _ : Unit => (2 : ℝ)) ((fun _ => ()) i)) /
       (fun _ : Unit => X) ((fun _ => ()) i) := by
@@ -44,7 +44,7 @@ theorem inner_loss {n : ℕ} (hn : 1 ≤ n) (s : Fin n → ℝ) (hs : ∀ i, 2 �
         (fun _ => K1_continuous.continuousOn) hL
   set c : Unit → ℝ := fun _ => (2.11525 - 2) / X with hc
   set W : Unit → ℝ → ℝ := fun _ t => K1 (2 + X * t) with hW
-  haveI : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   obtain ⟨i0, hi0⟩ := vert_split _ _ t' ht'
   have hcne : ∀ r, c r ≠ 0 := fun r => by simp only [hc]; exact div_ne_zero (by norm_num) hXp.ne'
   obtain ⟨hsumt, hsumW⟩ := vertex_counts (fun _ : Fin n => ()) c hcne W t' i0 hi0
@@ -89,7 +89,6 @@ theorem inner_loss {n : ℕ} (hn : 1 ≤ n) (s : Fin n → ℝ) (hs : ∀ i, 2 �
     have : (K : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := by exact_mod_cast hKle
     rwa [Nat.cast_sub hn, Nat.cast_one] at this
   have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  push_cast
   nlinarith
 
 /-- A concave function on a compact convex set takes its least value at an extreme point, so if it

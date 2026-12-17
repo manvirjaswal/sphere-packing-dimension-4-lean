@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.ExplicitCertificates
 import D4Packing.Marked.ExplicitSlices
 
@@ -25,11 +25,6 @@ namespace D4Packing.CasePairsData
 open D4Packing.PackingBounds Real Finset D4Packing.Cases D4Packing.CasePairs
 open scoped Classical
 
-/-- The system of a slice of Table 4: classes `cls26`, mark bounds `ū_r`, the mark set with the
-floors and the caps (E.2). -/
-noncomputable def bentSys (h : Fin 2 → ℝ) (ℓ0 ℓ : ℝ) (b w γ : Fin 2 → Fin 2 → ℝ) :
-    D4Packing.Marked.System (Fin 2) (Fin 26) :=
-  ⟨cls26, h, Ufl h ℓ0 ℓ, bentCap h b w γ⟩
 
 theorem bentSys_marksOK (h : Fin 2 → ℝ) (ℓ0 ℓ : ℝ) (b w γ : Fin 2 → Fin 2 → ℝ) :
     (bentSys h ℓ0 ℓ b w γ).MarksOK := fun _ hu => hu.1
@@ -220,14 +215,6 @@ theorem domainsContain_floor (h : Fin 2 → ℝ) (ℓ0 ℓ : ℝ) (b w γ : Fin 
 
 /-! ### The slices with both counts -/
 
-/-- A certificate of a slice of Table 4 as `BentCertF`, with `MarkedData2`, which admits the counts
-with a bound on the mark sum. -/
-def BentCertF2 (a v d : Fin 2 → ℝ) (ℓ0 ℓ : ℝ) : Prop :=
-  ∃ (b w γ : Fin 2 → Fin 2 → ℝ) (h : Fin 2 → ℝ), BentHyp a v d h b w γ ∧
-    (∀ r, min 1 ((v r - a r) / d r) ≤ h r) ∧ ℓ ≤ h 1 ∧ 1 ≤ 24 * h 0 + 2 * h 1 ∧
-    ∃ (Υ : (Fin 26 → E4) → (Fin 26 → ℝ) → ℝ) (c : ℝ) (P : List (D4Packing.Marked.PairRow (Fin 2)))
-      (T : List (D4Packing.Marked.TripleRow (Fin 2))),
-          D4Packing.MarkedExplicit.MarkedData2 (bentSys h ℓ0 ℓ b w γ) Υ c P T
 
 theorem BentCertF2.toCert (hT : D4Packing.Radial.TammesValues) {a v d : Fin 2 → ℝ} {ℓ0 ℓ : ℝ}
     (C : BentCertF2 a v d ℓ0 ℓ) :
@@ -242,40 +229,6 @@ theorem BentCertF.toF2 {a v d : Fin 2 → ℝ} {ℓ0 ℓ : ℝ} (C : BentCertF a
   obtain ⟨b, w, γ, h, h1, h2, h3, h4, Υ, c, P, T, hD⟩ := C
   exact ⟨b, w, γ, h, h1, h2, h3, h4, Υ, c, P, T, D4Packing.MarkedExplicit.MarkedData.toData2 hD⟩
 
-/-- The certificates of the pair (26,24) as `Cert2624F`, rows 2–13 with `BentCertF2`. -/
-structure Cert2624F2 : Prop where
-  /-- Row 1 of Table 4, through Lemma 6.3. -/
-  r1 : StepCertF cls26 aSl (vSl (9/4 : ℝ)) (dSl G 0 (9/4 : ℝ))
-  /-- Row 2 of Table 4. -/
-  r2 : BentCertF2 aSl (vSl (91/40 : ℝ)) (dSl G 0 (91/40 : ℝ)) 0 (224081/1000000 : ℝ)
-  /-- Row 3 of Table 4. -/
-  r3 : BentCertF2 aSl (vSl (23/10 : ℝ)) (dSl G 0 (23/10 : ℝ)) 0 (258321/1000000 : ℝ)
-  /-- Row 4 of Table 4. -/
-  r4 : BentCertF2 aSl (vSl (231/100 : ℝ)) (dSl G 0 (231/100 : ℝ)) 0 (145147/500000 : ℝ)
-  /-- Row 5 of Table 4. -/
-  r5 : BentCertF2 aSl (vSl (1159/500 : ℝ)) (dSl G 0 (1159/500 : ℝ)) 0 (18903/62500 : ℝ)
-  /-- Row 6 of Table 4. -/
-  r6 : BentCertF2 aSl (vSl (233/100 : ℝ)) (dSl G 0 (233/100 : ℝ)) 0 (311911/1000000 : ℝ)
-  /-- Row 7 of Table 4. -/
-  r7 : BentCertF2 aSl (vSl (471/200 : ℝ)) (dSl G 0 (471/200 : ℝ)) 0 (81417/250000 : ℝ)
-  /-- Row 8 of Table 4. -/
-  r8 : BentCertF2 aSl (vSl (477/200 : ℝ)) (dSl G 0 (477/200 : ℝ)) 0 (352653/1000000 : ℝ)
-  /-- Row 9 of Table 4. -/
-  r9 : BentCertF2 aSl (vSl (12/5 : ℝ)) (dSl G 0 (12/5 : ℝ)) 0 (9551/25000 : ℝ)
-  /-- Row 10 of Table 4. -/
-  r10 : BentCertF2 aSl (vSl (121/50 : ℝ)) (dSl Jw 0 (121/50 : ℝ)) 0 (204821/500000 : ℝ)
-  /-- Row 11 of Table 4. -/
-  r11 : BentCertF2 aSl (vSl (243/100 : ℝ)) (dSl K0w (1/12500 : ℝ) (243/100 : ℝ))
-      (247413/1000000 : ℝ)
-    (10743/25000 : ℝ)
-  /-- Row 12 of Table 4. -/
-  r12 : BentCertF2 aSl (vSl (61/25 : ℝ)) (dSl K1 (1/12500 : ℝ) (61/25 : ℝ)) (371647/1000000 : ℝ)
-    (87711/200000 : ℝ)
-  /-- Row 13 of Table 4. -/
-  r13 : BentCertF2 aSl (vSl (489/200 : ℝ)) (dSl K1 (1/12500 : ℝ) (489/200 : ℝ)) (97717/250000 : ℝ)
-    (111281/250000 : ℝ)
-  /-- The last 15 slices of Table 2. -/
-  pA : CertAF
 
 theorem Cert2624F2.toCert (hT : D4Packing.Radial.TammesValues) (C : Cert2624F2) : Cert2624 :=
   ⟨StepCertF.toCert hT C.r1, BentCertF2.toCert hT C.r2, BentCertF2.toCert hT C.r3,

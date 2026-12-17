@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.PatternGap
 import D4Packing.Bridge.LineTab
 import D4Packing.Bridge.FullError
@@ -60,9 +60,9 @@ theorem cellB_valid (V : Fin 12 → E4) (hV : ∀ k, ‖V k‖ = 1)
   simp only [gramM, cellB, Matrix.of_apply]
   by_cases hij : i = j
   · subst hij
-    rw [if_pos rfl, inner_self_of_unit (hV i)]
+    rw [ite_eq_left rfl, inner_self_of_unit (hV i)]
     simp
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     obtain ⟨h1, h2⟩ := cell_bounds (hcell i j hij) (hcap i j hij)
     exact cell_end h1 h2
 

@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Gap
 import D4Packing.Bridge.Triangle
 
@@ -51,7 +51,7 @@ theorem pair_decomp {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing
     simp only [hF]
     by_cases h : i = j
     · simp [h]
-    · rw [if_neg h, if_neg (fun e : j = i => h e.symm), real_inner_comm]
+    · rw [ite_eq_right h, ite_eq_right (fun e : j = i => h e.symm), real_inner_comm]
   have hps : pairSum G W = psum F := by
     unfold pairSum psum
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
@@ -81,9 +81,9 @@ theorem pair_decomp {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing
     have hs : inner ℝ (W (P.e (k, false))) (W (P.e (k, true))) < -(87 / 100 : ℝ) := P.strong k
     have e1 : F (P.e (k, false)) (P.e (k, true)) = gA (P.p k) := by
       simp only [hF]
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       simp only [hG]
-      exact if_pos hs
+      exact ite_eq_left hs
     have e2 : F (P.e (k, true)) (P.e (k, false)) = gA (P.p k) := by rw [hFs, e1]
     have e3 : ∀ a, F (P.e (k, a)) (P.e (k, a)) = 0 := fun a => by simp [hF]
     simp only [hH, Fintype.sum_bool]
@@ -98,9 +98,9 @@ theorem pair_decomp {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing
     have hne : P.e (k, a) ≠ P.e (l, b) := fun e => hkl (congrArg Prod.fst (P.e.injective e))
     have hns : ¬ inner ℝ (W (P.e (k, a))) (W (P.e (l, b))) < -(87 / 100 : ℝ) :=
         P.not_strong hW hkl a b
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
     simp only [hG]
-    exact if_neg hns
+    exact ite_eq_right hns
   have h3 := sum_sum_eq_two_lt H hHs
   have hd2 : ∑ k, H k k = 2 * ∑ k, gA (P.p k) := by
     rw [Finset.mul_sum]
@@ -110,8 +110,8 @@ theorem pair_decomp {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing
           ∑ a, ∑ b, gB (inner ℝ (W (P.e (k, a))) (W (P.e (l, b)))) else 0 := by
     refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
     by_cases h : k < l
-    · rw [if_pos h, if_pos h, hHc k l h.ne]
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_left h, ite_eq_left h, hHc k l h.ne]
+    · rw [ite_eq_right h, ite_eq_right h]
   rw [hps]
   rw [hre, h3, hd2, h4] at h2
   rw [hd] at h2
@@ -176,8 +176,8 @@ theorem itemB_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing
       = fun t => hfun t - zs t - ((wlo - whi) * sig t + wE * (1 / 4 * crs t)) := by
     funext t
     by_cases hs : t < -(87 / 100 : ℝ)
-    · simp only [hrA, hrB, hsig, hcrs, hs, ↓reduceIte]; ring
-    · simp only [hrA, hrB, hsig, hcrs, hs, ↓reduceIte]; ring
+    · simp only [hrA, hsig, hcrs, hs, ↓reduceIte]; ring
+    · simp only [hrB, hsig, hcrs, hs, ↓reduceIte]; ring
   have e2 : pairSum (fun t => hfun t - zs t - ((wlo - whi) * sig t + wE * (1 / 4 * crs t))) W
       = Fen W - ∑ k ∈ Finset.Icc 1 K, z k * pairSum (Zk k) W
         - ((wlo - whi) * SigmaW W + wE * Emean W) := by
@@ -215,8 +215,8 @@ theorem itemB_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing
         ≤ ∑ l, if k < l then ∑ a, ∑ b, rB (inner ℝ (W (P.e (k, a))) (W (P.e (l, b)))) else 0 := by
       refine Finset.sum_le_sum fun l _ => ?_
       by_cases h : k < l
-      · rw [if_pos h, if_pos h]; exact htri k l h
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_left h, ite_eq_left h]; exact htri k l h
+      · rw [ite_eq_right h, ite_eq_right h]
     linarith
   -- the multipliers `μ_l` on `ε_{l+1} − ε_l ≥ 0`
   have hord : ∑ k : Fin 12, o k * (1 + P.p k) ≤ 0 :=

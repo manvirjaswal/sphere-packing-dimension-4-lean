@@ -162,7 +162,7 @@ theorem Ψ4_apply (H : FlagData e1 e2 e3 e4) (c : Fin 4 → ℝ) :
     Ψ4 H c = (c 0 / ‖e1‖) • e1 + (c 1 / ‖e2‖) • e2 + (c 2 / ‖e3‖) • e3 + (c 3 / ‖e4‖) • e4 := by
   have e : Ψ4 H c = (gbasis H).repr.symm (WithLp.toLp 2 c) := rfl
   rw [e, ← (gbasis H).sum_repr_symm, Fin.sum_univ_four]
-  simp only [gbasis, OrthonormalBasis.coe_mk, gvec, PiLp.toLp_apply, Matrix.cons_val_zero,
+  simp only [gbasis, OrthonormalBasis.coe_mk, gvec, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
     Matrix.tail_cons, smul_smul, div_eq_mul_inv]
 
@@ -191,7 +191,7 @@ theorem mem_cone4_iff (H : FlagData e1 e2 e3 e4) (q0 : E4) (c : Fin 4 → ℝ) :
     simp only [smul_add, smul_smul]
     abel
   rw [mem_inter_iff, mem_ball_zero_iff, hn, and_comm]
-  simp only [dirCone, mem_setOf_eq, hv, mem_flagS_iff]
+  simp only [dirCone, mem_ofPred_eq, hv, mem_flagS_iff]
   refine and_congr_right fun _ => exists_congr fun t => and_congr_right fun _ => ?_
   constructor
   · rintro ⟨L1, L2, L3, L4, h1, h2, h3, h4, h5, he⟩
@@ -263,7 +263,7 @@ theorem cone_subset_image4 (H : FlagData e1 e2 e3 e4) (q0 : E4) :
       funext i
       fin_cases i <;> simp [phi4] <;> field_simp
     refine ⟨_, ⟨hc0, div_pos hL2 hL1, ?_, ?_, ?_, ?_, ?_⟩, hφ⟩
-    · simp only [Matrix.cons_val_one, Matrix.head_cons]
+    · simp only [Matrix.cons_val_one]
       exact (div_le_one hL1).2 h4
     · simp only [Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       exact div_nonneg h1 hL2.le

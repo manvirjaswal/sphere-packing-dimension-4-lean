@@ -26,7 +26,7 @@ theorem prop_capture_of_rows (H : CaptureConcl) : PropCapture := by
   have c := H.cells W σ hyp
   have hlt : tsig W σ < 9 / 25 := by
     by_contra h
-    push_neg at h
+    push Not at h
     rcases lt_or_ge (tsig W σ) (49 / 100) with h1 | h1
     · exact c ⟨h, h1.le⟩
     rcases lt_or_ge (tsig W σ) (1521 / 2500) with h2 | h2
@@ -42,7 +42,7 @@ lemma sum_fin24_pairs (g : Fin 24 → ℝ) : ∑ i, g i = ∑ m : Fin 12, (g (op
   rw [← (finProdFinEquiv : Fin 12 × Fin 2 ≃ Fin 24).sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl (fun m _ => ?_)
   rw [Fin.sum_univ_two]
-  congr 1 <;> congr 1 <;> ext <;> simp [finProdFinEquiv, oppA, oppB] <;> omega
+  congr 1 <;> congr 1 <;> ext <;> simp [finProdFinEquiv, oppA, oppB]; omega
 
 lemma defect_le (W : Fin 24 → E4) (σ : Equiv.Perm (Fin 24)) (Q : O4) (hW : ∀ i, ‖W i‖ = 1)
     (m : Fin 12) :
@@ -84,7 +84,7 @@ forms. -/
 theorem prop_partner_of_rows (H53 : PropCapture) (HP : PartnerRowConcl) : PropPartner := by
   intro W σ hyp hε hlo hhi
   by_contra h
-  push_neg at h
+  push Not at h
   have hs := sum_defect_le_tsig W σ hyp.1
   rcases le_or_gt (tsig W σ) (3 / 4) with h1 | h1
   · have := H53 W σ hyp h1

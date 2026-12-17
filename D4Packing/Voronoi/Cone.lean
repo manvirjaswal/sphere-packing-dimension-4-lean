@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 
 /-!
 # Cones of directions
@@ -51,7 +52,7 @@ theorem cone0_inter_subset {K K' : Set F} (h : Star0 K) (h' : Star0 K') :
 theorem cone0_eq_iUnion {K : Set F} (h : Star0 K) :
     cone0 K = ⋃ n : ℕ, ((n : ℝ) + 1) • K := by
   ext u
-  simp only [cone0, mem_setOf_eq, mem_iUnion, Set.mem_smul_set]
+  simp only [cone0, mem_ofPred_eq, mem_iUnion, Set.mem_smul_set]
   constructor
   · rintro ⟨t, ht, hu⟩
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt ht
@@ -89,6 +90,7 @@ theorem measure_cone0_inter_null (μ : Measure F) [μ.IsAddHaarMeasure] {K K' : 
     (h : Star0 K) (h' : Star0 K') (h0 : μ (K ∩ K') = 0) : μ (cone0 K ∩ cone0 K') = 0 :=
   measure_mono_null (cone0_inter_subset h h') (measure_cone0_null μ (h.inter h') h0)
 
+omit [FiniteDimensional ℝ F] in
 theorem measurableSet_cone0 {K : Set F} (h : Star0 K) (hm : MeasurableSet K) :
     MeasurableSet (cone0 K) := by
   rw [cone0_eq_iUnion h]
@@ -101,18 +103,41 @@ section Hull
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+/-- The nonnegative weights of total mass one for a family of `n` points. -/
+def simplexWeights (n : ℕ) : Set (Fin n → ℝ) :=
+  {w | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1}
+
+private theorem convex_simplexWeights (n : ℕ) : Convex ℝ (simplexWeights n) := by
+  intro x hx y hy a b ha hb hab
+  refine ⟨fun i => ?_, ?_⟩
+  · exact add_nonneg (mul_nonneg ha (hx.1 i)) (mul_nonneg hb (hy.1 i))
+  · simp_rw [Pi.add_apply, Pi.smul_apply]
+    rwa [Finset.sum_add_distrib, ← Finset.smul_sum, ← Finset.smul_sum,
+      hx.2, hy.2, smul_eq_mul, smul_eq_mul, mul_one, mul_one]
+
+private theorem isCompact_simplexWeights (n : ℕ) : IsCompact (simplexWeights n) := by
+  have h : simplexWeights n =
+      Set.range (fun t : Convexity.StdSimplex ℝ (Fin n) => (t.weights : Fin n → ℝ)) := by
+    rw [Convexity.StdSimplex.range_toFun_comp_weights]
+    ext w
+    simp only [simplexWeights, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
+  rw [h, ← Set.image_univ]
+  exact isCompact_univ.image (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin n)).continuous
+
 /-- The convex hull of a finite family is the image of the standard simplex. -/
 theorem convexHull_range_eq_image {n : ℕ} (f : Fin n → F) :
-    convexHull ℝ (range f) = (fun w : Fin n → ℝ => ∑ i, w i • f i) '' stdSimplex ℝ (Fin n) := by
+    convexHull ℝ (range f) = (fun w : Fin n → ℝ => ∑ i, w i • f i) '' simplexWeights n := by
   apply Subset.antisymm
   · refine convexHull_min ?_ ?_
     · rintro _ ⟨i, rfl⟩
-      refine ⟨Pi.single i 1, single_mem_stdSimplex ℝ i, ?_⟩
+      have hw : Pi.single i (1 : ℝ) ∈ simplexWeights n :=
+        ⟨fun j => by by_cases h : j = i <;> simp [h], by simp⟩
+      refine ⟨Pi.single i 1, hw, ?_⟩
       simp [Pi.single_apply]
     · have hl : IsLinearMap ℝ (fun w : Fin n → ℝ => ∑ i, w i • f i) :=
         ⟨fun a b => by simp [add_smul, Finset.sum_add_distrib],
           fun c a => by simp [smul_smul, Finset.smul_sum]⟩
-      exact (convex_stdSimplex ℝ (Fin n)).is_linear_image hl
+      exact (convex_simplexWeights n).is_linear_image hl
   · rintro _ ⟨w, hw, rfl⟩
     exact mem_convexHull_of_exists_fintype w f hw.1 hw.2 (fun i => mem_range_self i) rfl
 
@@ -122,7 +147,7 @@ theorem isCompact_iUnion_convexHull {T : Type*} [TopologicalSpace T] {n : ℕ} {
     (hS : IsCompact S) (v : T → Fin n → F) (hv : Continuous v) :
     IsCompact (⋃ e ∈ S, convexHull ℝ (range (v e))) := by
   have e : (⋃ e ∈ S, convexHull ℝ (range (v e))) =
-      (fun z : T × (Fin n → ℝ) => ∑ i, z.2 i • v z.1 i) '' (S ×ˢ stdSimplex ℝ (Fin n)) := by
+      (fun z : T × (Fin n → ℝ) => ∑ i, z.2 i • v z.1 i) '' (S ×ˢ simplexWeights n) := by
     ext y
     simp only [mem_iUnion₂, convexHull_range_eq_image, mem_image, mem_prod, Prod.exists]
     constructor
@@ -131,8 +156,8 @@ theorem isCompact_iUnion_convexHull {T : Type*} [TopologicalSpace T] {n : ℕ} {
     · rintro ⟨e, w, ⟨he, hw⟩, rfl⟩
       exact ⟨e, he, w, hw, rfl⟩
   rw [e]
-  refine (hS.prod (isCompact_stdSimplex ℝ (Fin n))).image ?_
-  exact continuous_finset_sum _ fun i _ =>
+  refine (hS.prod (isCompact_simplexWeights n)).image ?_
+  exact continuous_finsetSum _ fun i _ =>
     ((continuous_apply i).comp continuous_snd).smul ((continuous_apply i).comp
         (hv.comp continuous_fst))
 

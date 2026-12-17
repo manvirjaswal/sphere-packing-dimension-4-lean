@@ -3,16 +3,16 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Counts.Table
 import D4Packing.Cases.Common
 
 /-!
-# The system (𝒮) and the parameters of Lemma 4.2 for Section 6
+# The system used by the bounds of Section 6
 
-The system (𝒮) of Section 4.3 for a mark set and caps (`Solvable`), the caps (4.2) with larger
-constants and slopes (`capGen`), the parameters `T`, `A_r`, `d_r`, `w_rs` of Lemma 4.2, and
-numerical facts on `ρ`, `ζ` and `K₁`. The function `κ`, the directions and (4.1) are those of
-`Cases/Common.lean`.
+The solvability conditions used with Lemma 4.2, and bounds on `ρ`, `ζ` and `K₁`.
+The caps, chord parameters and constants used in these conditions are in
+`D4Packing.StatementDefs`.
 -/
 
 namespace D4Packing.CasePairs
@@ -29,15 +29,6 @@ variable {κ : Type*}
 def Solvable {n : ℕ} (cls : Fin n → κ) (U : Set (Fin n → ℝ)) (β : κ → κ → ℝ → ℝ → ℝ) : Prop :=
   ∃ x : Fin n → E4, (∀ i, ‖x i‖ = 1) ∧ ∃ u ∈ U, ∀ i j,
       i ≠ j → inner ℝ (x i) (x j) ≤ β (cls i) (cls j) (u i) (u j)
-
-/-- The mark set `{0 ≤ u_i ≤ ū_{r_i}, Σ u_i = 1}` of Lemma 4.2. -/
-def Ubox {n : ℕ} (cls : Fin n → κ) (h : κ → ℝ) : Set (Fin n → ℝ) :=
-  {u | (∀ i, 0 ≤ u i ∧ u i ≤ h (cls i)) ∧ ∑ i, u i = 1}
-
-/-- The caps (4.2) with constants `b_rs` in place of `κ(a_r, a_s)`:
-`min{κ(v_r, v_s), b_rs + w_rs u + w_sr u', 1 − 2/2.64²}`. -/
-noncomputable def capGen (v : κ → ℝ) (b w : κ → κ → ℝ) (r s : κ) (u u' : ℝ) : ℝ :=
-  min (kap (v r) (v s)) (min (b r s + w r s * u + w s r * u') (1 - 2 / 2.64 ^ 2))
 
 /-- Larger constants, slopes and mark bounds only enlarge the system, as in the proof of Proposition
 6.1 ("which only enlarges the domains"). -/
@@ -60,23 +51,6 @@ theorem solvable_mono {n : ℕ} {cls : Fin n → κ} {v : κ → ℝ} {b b' w w'
   linarith
 
 /-! ### The parameters of Lemma 4.2 -/
-
-/-- `T = Σ_r n_r K₁(a_r) − 24 + σ`, written as a sum over the points. -/
-noncomputable def chordT {n : ℕ} (cls : Fin n → κ) (a : κ → ℝ) (σ : ℝ) : ℝ :=
-  ∑ i, K1 (a (cls i)) - 24 + σ
-
-/-- `A_r = (K₁(a_r) − K₁(v_r))/T`. -/
-noncomputable def chordA (a v : κ → ℝ) (T : ℝ) (r : κ) : ℝ := (K1 (a r) - K1 (v r)) / T
-
-/-- `d_r = (v_r − a_r)/A_r` (`0` when `a_r = v_r`). -/
-noncomputable def chordD (a v : κ → ℝ) (T : ℝ) (r : κ) : ℝ := (v r - a r) / chordA a v T r
-
-/-- `w_rs = (d_r/(2a_s))(1 + (4 − a_s²)/(a_r v_r))`, as `wcap` of `Cases/Steps.lean`. -/
-noncomputable def slopeW (a v d : κ → ℝ) (r s : κ) : ℝ :=
-  d r / (2 * a s) * (1 + (4 - a s ^ 2) / (a r * v r))
-
-/-- The constants `κ(a_r, a_s)` of (4.2). -/
-noncomputable def kapA (a : κ → ℝ) (r s : κ) : ℝ := kap (a r) (a s)
 
 /-- The system (𝒮) of Lemma 4.2 for classes `cls`, windows `[a_r, v_r]`, `σ` and mark bounds `ū_r`
 has a solution: the caps (4.2) and the mark set `{0 ≤ u_i ≤ ū_{r_i}, Σ u_i = 1}`. -/

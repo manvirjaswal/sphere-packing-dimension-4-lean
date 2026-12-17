@@ -26,7 +26,7 @@ lemma cover_page (F : ℝ) (hF : F < 1783 / 100)
     (h1 : (17 / 5 : ℝ) * F - F ^ 2 ≤ 2) (h2 : (89 / 10 : ℝ) * F - F ^ 2 ≤ 25 / 2)
     (h3 : (154 / 5 : ℝ) * F - F ^ 2 ≤ 150) : F < 1 := by
   by_contra hge
-  push_neg at hge
+  push Not at hge
   rcases lt_or_ge F (26 / 10) with hA | hA
   · have := quad_pos (φ := 17 / 5) (V := 2) (a := 757 / 1000) (b := 2643 / 1000) (x := F)
       (by norm_num) (by norm_num)

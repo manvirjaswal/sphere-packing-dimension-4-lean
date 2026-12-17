@@ -3,8 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
-import D4Packing.Marked.TwoClass.Kernels
+import D4Packing.StatementDefs
 import D4Packing.Marked.TwoClass.Pair3224
 
 /-!
@@ -60,7 +59,7 @@ theorem gram3 (a b d : E4) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (hd : ‖d‖ =
     nlinarith [key (x * z - y) (x * y - z) (1 - x ^ 2)]
   rcases hD.lt_or_eq with hpos | hzero
   · by_contra hc
-    push_neg at hc
+    push Not at hc
     nlinarith [mul_neg_of_pos_of_neg hpos hc]
   · have hw : y - x * z = 0 := by
       by_contra hw

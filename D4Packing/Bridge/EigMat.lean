@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Eig
 
 /-!
@@ -19,8 +19,10 @@ namespace D4Packing.Bridge
 open Finset Module
 noncomputable section
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E]
 
+omit [FiniteDimensional ℝ E] in
 theorem sum_norm_sq_basis {ι κ : Type*} [Fintype ι] [Fintype κ] {S : E →ₗ[ℝ] E} (hS : S.IsSymmetric)
     (b : OrthonormalBasis ι ℝ E) (e : OrthonormalBasis κ ℝ E) :
     ∑ l, ‖S (b l)‖ ^ 2 = ∑ j, ‖S (e j)‖ ^ 2 := by
@@ -44,20 +46,15 @@ theorem sum_sq_eig_eq {n : ℕ} {κ : Type*} [Fintype κ] {S : E →ₗ[ℝ] E} 
   rw [apply_eb hS hn l, norm_smul, (hS.eigenvectorBasis hn).orthonormal.1 l, mul_one,
     Real.norm_eq_abs, sq_abs]
   unfold eigN
-  rw [dif_pos l.2]
+  rw [dite_eq_left l.2]
 
 variable {n : ℕ}
 
-/-- The sorted eigenvalues `μ_0 ≥ μ_1 ≥ …` (with multiplicity) of a real symmetric matrix, as a
-sequence (`0` from the index `n` on): Mathlib's `LinearMap.IsSymmetric.eigenvalues` of the operator
-of `A`. -/
-def eigM (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsHermitian) (l : ℕ) : ℝ :=
-  eigN (Matrix.isSymmetric_toEuclideanLin_iff.mpr hA) finrank_euclideanSpace_fin l
 
 theorem toEuclideanLin_basisFun (N : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
     (Matrix.toEuclideanLin N (EuclideanSpace.basisFun (Fin n) ℝ j)) i = N i j := by
   rw [EuclideanSpace.basisFun_apply, Matrix.toLpLin_apply]
-  simp [Matrix.mulVec_single_one]
+  simp []
 
 theorem sum_sq_eigM (N : Matrix (Fin n) (Fin n) ℝ) (hN : N.IsHermitian) :
     ∑ l ∈ Finset.range n, (eigM N hN l) ^ 2 = ∑ i, ∑ j, (N i j) ^ 2 := by

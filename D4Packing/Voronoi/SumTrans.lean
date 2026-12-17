@@ -71,7 +71,7 @@ theorem sI_vadd (hsites : LemSites) (hS : SmallSet X x) (c : E4) (i : ℕ) :
 theorem qI_vadd (hsites : LemSites) (hS : SmallSet X x) (c a : E4) {i : ℕ} (hi : i ≤ k) :
     qI (fun j => c + x j) a i = c + qI x a i := by
   unfold qI
-  rw [if_pos hi, if_pos hi]
+  rw [ite_eq_left hi, ite_eq_left hi]
   have hG := (chain_of_smallSet hS).good hsites hS.packing i
   rw [pre_vadd, (hG.circ.vadd c).cc_eq]
 
@@ -102,7 +102,7 @@ theorem apexDirs_vadd (hsites : LemSites) (hS : SmallSet X x) {c : E4}
     (hXc : ∀ w, c + w ∈ X ↔ w ∈ X) :
     apexDirs X (fun j => c + x j) = apexDirs X x := by
   ext e
-  simp only [apexDirs, mem_setOf_eq, isApexDir_vadd, apex_vadd hsites hS, voronoi_vadd hXc]
+  simp only [apexDirs, mem_ofPred_eq, isApexDir_vadd, apex_vadd hsites hS, voronoi_vadd hXc]
 
 /-- The measure of a set of apex directions depends on the order only through the direction of
 the affine span of its sites. -/

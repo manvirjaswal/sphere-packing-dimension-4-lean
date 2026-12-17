@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.LemmaE1c.Main
 import D4Packing.Marked.Final
 
@@ -60,11 +61,6 @@ theorem lemChord : LemChord := by
 
 /-! ### Certificates for the systems of Section 6 -/
 
-/-- The system (𝒮) with classes `cls`, mark bounds `ū_r` (`h`), mark set
-`{0 ≤ u_i ≤ ū_{r_i}, Σ u_i = 1}` and caps `β`, as a `System`. -/
-def sysOf {κ : Type} {n : ℕ} (cls : Fin n → κ) (h : κ → ℝ) (β : κ → κ → ℝ → ℝ → ℝ) :
-    D4Packing.Marked.System κ (Fin n) :=
-  ⟨cls, h, Ubox cls h, β⟩
 
 /-- A certificate for the system with classes `cls`, mark bounds `h` and caps `β`: data `Υ`, `C` and
 rows `(R_τ, L_τ, D_τ)` meeting `MarkedConditions`, the conditions of Theorem 4.5 (b). -/
@@ -129,16 +125,6 @@ theorem chordCheck_of_cert {κ : Type} [Fintype κ] {n : ℕ} {cls : Fin n → �
 
 /-! ### The pole system (6.2) -/
 
-/-- The classes of (6.2): the `N` points form class `0`, the pole `x_*` (index `N`) class `1`. -/
-def poleCls (N : ℕ) (i : Fin (N + 1)) : Fin 2 := if i.val < N then 0 else 1
-
-/-- The caps of (6.2): `1/2 + a(u + u')` between two of the `N` points and `R/4 + bu` between a
-point and the pole, whose mark is `0`. -/
-noncomputable def poleCap (a b R : ℝ) (r s : Fin 2) (u u' : ℝ) : ℝ :=
-  if r = 0 ∧ s = 0 then 1 / 2 + a * (u +
-      u') else if r = 0 then R / 4 + b * u else if s = 0 then R / 4 + b * u'
-  else 1
-
 /-- A certificate for (6.2), with the `N` points as one class and `x_*` as a class of one point with
 mark `0` (the paragraph after Lemma 6.5). -/
 def PoleCert (N : ℕ) (h a b R : ℝ) : Prop :=
@@ -167,7 +153,7 @@ theorem not_pole_of_cert {N : ℕ} {h a b R : ℝ} (C : PoleCert N h a b R) :
         have h1 : poleCls N (Fin.last N) = 1 := by simp [poleCls]
         have h0 : poleCls N j.castSucc = 0 := by simp [poleCls]
         simp only [Fin.lastCases_last, Fin.lastCases_castSucc, h1, h0, poleCap]
-        simp only [Fin.isValue, one_ne_zero, and_false, ↓reduceIte, false_and, and_true]
+        simp only [Fin.isValue, one_ne_zero, ↓reduceIte, and_true]
         rw [real_inner_comm]; exact hpole j
     | cast i =>
       induction j using Fin.lastCases with
@@ -175,7 +161,7 @@ theorem not_pole_of_cert {N : ℕ} {h a b R : ℝ} (C : PoleCert N h a b R) :
         have h1 : poleCls N (Fin.last N) = 1 := by simp [poleCls]
         have h0 : poleCls N i.castSucc = 0 := by simp [poleCls]
         simp only [Fin.lastCases_last, Fin.lastCases_castSucc, h1, h0, poleCap]
-        simp only [Fin.isValue, one_ne_zero, and_false, ↓reduceIte, and_true]
+        simp only [Fin.isValue, one_ne_zero, and_false, ↓reduceIte]
         exact hpole i
       | cast j =>
         have hi : poleCls N i.castSucc = 0 := by simp [poleCls]

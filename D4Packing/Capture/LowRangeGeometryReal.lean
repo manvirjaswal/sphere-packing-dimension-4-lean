@@ -32,12 +32,12 @@ lemma complete_real (r : Fin 24) (k m : Fin 4) :
   have h := complete_int r k m
   simp only [U, F, Fin.sum_univ_three, WithLp.ofLp_toLp]
   split_ifs with hkm
-  · rw [if_pos hkm] at h
+  · rw [ite_eq_left hkm] at h
     have h' : ((ckI r k * ckI r m +
       (frI r 0 k * frI r 0 m + frI r 1 k * frI r 1 m + frI r 2 k * frI r 2 m) : ℤ) : ℝ)
       = 4 := by rw [h]; norm_num
     push_cast at h'; linarith
-  · rw [if_neg hkm] at h
+  · rw [ite_eq_right hkm] at h
     have h' : ((ckI r k * ckI r m +
       (frI r 0 k * frI r 0 m + frI r 1 k * frI r 1 m + frI r 2 k * frI r 2 m) : ℤ) : ℝ)
       = 0 := by rw [h]; norm_num
@@ -83,19 +83,19 @@ lemma g_orth_real (r : Fin 24) (i j : Fin 4) :
   have h := g_orth r i j
   simp only [Fin.sum_univ_four]
   split_ifs with hij
-  · rw [if_pos hij] at h
+  · rw [ite_eq_left hij] at h
     have h' : ((gI r 0 i * gI r 0 j + gI r 1 i * gI r 1 j + gI r 2 i * gI r 2 j +
       gI r 3 i * gI r 3 j : ℤ) : ℝ)
       = 4 := by rw [h]; norm_num
     push_cast at h'; linarith
-  · rw [if_neg hij] at h
+  · rw [ite_eq_right hij] at h
     have h' : ((gI r 0 i * gI r 0 j + gI r 1 i * gI r 1 j + gI r 2 i * gI r 2 j +
       gI r 3 i * gI r 3 j : ℤ) : ℝ)
       = 0 := by rw [h]; norm_num
     push_cast at h'; linarith
 
 lemma gLin_inner (r : Fin 24) (v w : E4) : ⟪gLin r v, gLin r w⟫ = ⟪v, w⟫ := by
-  simp only [inner_eq, gLin, LinearMap.coe_mk, AddHom.coe_mk, PiLp.toLp_apply]
+  simp only [inner_eq, gLin, LinearMap.coe_mk, AddHom.coe_mk]
   have : ∀ k, (∑ m, (gI r k m : ℝ) / 2 * v m) * (∑ m, (gI r k m : ℝ) / 2 * w m) =
       ∑ i, ∑ j, ((gI r k i : ℝ) / 2 * ((gI r k j : ℝ) / 2)) * (v i * w j) := by
     intro k; rw [Finset.sum_mul_sum]; apply Finset.sum_congr rfl; intro i _
@@ -107,7 +107,7 @@ lemma gLin_inner (r : Fin 24) (v w : E4) : ⟪gLin r v, gLin r w⟫ = ⟪v, w⟫
   simp only [← Finset.sum_mul, g_orth_real]
   rw [Finset.sum_eq_single i]
   · simp
-  · intro j _ hj; rw [if_neg (Ne.symm hj)]; ring
+  · intro j _ hj; rw [ite_eq_right (Ne.symm hj)]; ring
   · simp
 
 /-- The map `g_r` as an element of `O(4)`. -/

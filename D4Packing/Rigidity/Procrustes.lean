@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 
 /-!
 # The orthogonal Procrustes step
@@ -27,6 +27,7 @@ noncomputable def refl (v : n → ℝ) : Matrix n n ℝ := 1 - (2 / (v ⬝ᵥ v)
 lemma refl_transpose (v : n → ℝ) : (refl v)ᵀ = refl v := by
   simp [refl, transpose_sub, transpose_smul, transpose_vecMulVec]
 
+omit [DecidableEq n] in
 lemma vecMulVec_mul_vecMulVec' (a b c d : n → ℝ) :
     vecMulVec a b * vecMulVec c d = (b ⬝ᵥ c) • vecMulVec a d := by
   ext i j
@@ -41,8 +42,7 @@ lemma refl_mul_self (v : n → ℝ) (hv : v ⬝ᵥ v ≠ 0) : refl v * refl v = 
   have e : refl v * refl v = 1 - (2 / (v ⬝ᵥ v)) • vecMulVec v v - (2 / (v ⬝ᵥ v)) • vecMulVec v v
       + (2 / (v ⬝ᵥ v) * (2 / (v ⬝ᵥ v))) • (vecMulVec v v * vecMulVec v v) := by
     unfold refl
-    simp only [sub_mul, mul_sub, one_mul, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-        smul_sub]
+    simp only [sub_mul, mul_sub, one_mul, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
     abel
   rw [e, hP, smul_smul, h, add_smul]
   abel
@@ -51,6 +51,7 @@ lemma refl_mem (v : n → ℝ) (hv : v ⬝ᵥ v ≠ 0) : refl v ∈ orthogonalGr
   rw [mem_orthogonalGroup_iff, refl_transpose]
   exact refl_mul_self v hv
 
+omit [DecidableEq n] in
 lemma trace_vecMulVec_mul (a b : n → ℝ) (N : Matrix n n ℝ) :
     trace (vecMulVec a b * N) = b ⬝ᵥ (N *ᵥ a) := by
   simp only [trace, diag_apply, Matrix.mul_apply, vecMulVec_apply, dotProduct, mulVec]
@@ -72,8 +73,7 @@ lemma trace_refl_refl_mul (v w : n → ℝ) (N : Matrix n n ℝ) :
       - (2 / (w ⬝ᵥ w)) • (vecMulVec w w * N)
       + (2 / (v ⬝ᵥ v) * (2 / (w ⬝ᵥ w))) • (vecMulVec w w * vecMulVec v v * N) := by
     unfold refl
-    simp only [sub_mul, mul_sub, one_mul, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-        smul_sub]
+    simp only [sub_mul, mul_sub, one_mul, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
     abel
   rw [h, vecMulVec_mul_vecMulVec', Matrix.smul_mul, smul_smul]
   simp only [trace_add, trace_sub, trace_smul, trace_vecMulVec_mul, smul_eq_mul]
@@ -106,16 +106,16 @@ theorem symm_psd_of_max (N : Matrix n n ℝ)
       set w : n → ℝ := Pi.single i 1 + t • Pi.single j 1 with hwdef
       have hvv : v ⬝ᵥ v = 1 := by simp [hvdef]
       have hww : w ⬝ᵥ w = 1 + t ^ 2 := by
-        simp [hwdef, add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, hij, hji]
+        simp [hwdef, dotProduct_add, dotProduct_smul, hij, hji]
         ring
       have hwv : w ⬝ᵥ v = 1 := by
-        simp [hwdef, hvdef, add_dotProduct, smul_dotProduct, hij, hji]
+        simp [hwdef, hvdef, hij]
       have hNv : v ⬝ᵥ (N *ᵥ v) = N i i := by
-        simp [hvdef, mulVec_single_one, single_dotProduct]
+        simp [hvdef, single_dotProduct]
       have hNvw : v ⬝ᵥ (N *ᵥ w) = N i i + t * N i j := by
-        simp [hvdef, hwdef, mulVec_add, mulVec_smul, mulVec_single_one, single_dotProduct]
+        simp [hvdef, hwdef, mulVec_add, mulVec_smul, single_dotProduct]
       have hNw : w ⬝ᵥ (N *ᵥ w) = N i i + t * N i j + t * N j i + t ^ 2 * N j j := by
-        simp [hwdef, mulVec_add, mulVec_smul, mulVec_single_one, single_dotProduct, add_dotProduct,
+        simp [hwdef, mulVec_add, mulVec_smul, single_dotProduct, add_dotProduct,
           smul_dotProduct, dotProduct_add, dotProduct_smul]
         ring
       have hv0 : v ⬝ᵥ v ≠ 0 := by rw [hvv]; norm_num

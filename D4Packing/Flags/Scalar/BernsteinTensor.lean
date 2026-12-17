@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
 import D4Packing.Flags.Scalar.ListMatrix
-import D4Packing.Flags.Scalar.IntegralTestChecks
+import D4Packing.StatementDefs
+import D4Packing.Flags.Scalar.IntegralTest
 import D4Packing.Flags.Scalar.Ineq25PolyE
 
 /-!
@@ -111,7 +112,7 @@ theorem tv_convert (t : List Term) (N : ℕ) (e s u : ℝ) :
         rw [mul_sum]; apply sum_congr rfl; intro k _
         rw [mul_sum]
 
-theorem rv_rowL (t : List Term) (N m : ℕ) (hm : m ≤ N)
+theorem rv_rowL (t : List Term) (N m : ℕ) (_hm : m ≤ N)
     (hd : ∀ xc ≤ 2 * N + 2, ((colL t N m xc).drop (3 * N + 4 + 1)).all (· == 0) = true) (s u : ℝ) :
     rv (2 * N + 2) (3 * N + 4) (rowL t N m) s u =
       ∑ xc ∈ range (2 * N + 2 + 1), s ^ xc * evZ (colL t N m xc) u := by
@@ -192,7 +193,7 @@ theorem shift_sum (f : ℕ → ℝ) (s : ℝ) (N l : ℕ) (hl : l ≤ N) :
   · intro a ha; simp only [mem_filter, mem_range] at ha ⊢; omega
   · intro a ha; simp only [mem_filter, mem_range] at ha ⊢; omega
   · intro a ha; simp only [mem_filter, mem_range] at ha ⊢; omega
-  · intro a ha; simp only [mem_filter, mem_range] at ha ⊢; omega
+  · intro a ha; simp only [mem_range] at ha ⊢; omega
   · intro a ha; simp only [mem_filter, mem_range] at ha ⊢
     rw [show l + (a - l) = a by omega]
 

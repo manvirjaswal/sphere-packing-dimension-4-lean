@@ -138,7 +138,7 @@ theorem volume_real_flag (hk : 3 ≤ k) :
     volume.real (flag x a) = Vform k (sI x 1) (sI x 2) (sI x 3) (sI x 4) := by
   rw [measureReal_def, volume_flag hsites hX hc ha, ENNReal.toReal_ofReal (by positivity)]
   unfold Vform Dfun
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   ring
 
 end Edges

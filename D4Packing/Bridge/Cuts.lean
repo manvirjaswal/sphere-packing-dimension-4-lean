@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.RowCert
 
 /-!
@@ -32,7 +32,7 @@ theorem defect_cut_one {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) {p p' q :
   have hb2' : 0 < 1 - b ^ 2 := by nlinarith
   have hK1 : 1 < K := by
     by_contra h
-    push_neg at h
+    push Not at h
     have h1 : K ^ 2 ≤ 1 := by nlinarith
     have h2 := mul_le_mul_of_nonneg_right h1 hb2'.le
     nlinarith
@@ -119,12 +119,12 @@ theorem sum_ind (G : Matrix (Fin 12) (Fin 12) ℝ) (i j : Fin 12) :
   calc ∑ p, ∑ q, (if p = i ∧ q = j then G p q else 0)
       = ∑ q, (if i = i ∧ q = j then G i q else 0) :=
         Finset.sum_eq_single i (fun p _ hp =>
-            Finset.sum_eq_zero fun q _ => if_neg (fun h => hp h.1))
+            Finset.sum_eq_zero fun q _ => ite_eq_right (fun h => hp h.1))
           (fun h => absurd (Finset.mem_univ i) h)
     _ = (if i = i ∧ j = j then G i j else 0) :=
-        Finset.sum_eq_single j (fun q _ hq => if_neg (fun h => hq h.2))
+        Finset.sum_eq_single j (fun q _ hq => ite_eq_right (fun h => hq h.2))
           (fun h => absurd (Finset.mem_univ j) h)
-    _ = G i j := if_pos ⟨rfl, rfl⟩
+    _ = G i j := ite_eq_left ⟨rfl, rfl⟩
 
 theorem frob_ind (c : Fin 12 → ℝ) (jj : Fin 12 → Fin 12) (G : Matrix (Fin 12) (Fin 12) ℝ) :
     ∑ p, ∑ q,
@@ -145,87 +145,6 @@ theorem frob_ind (c : Fin 12 → ℝ) (jj : Fin 12 → Fin 12) (G : Matrix (Fin 
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [← Finset.sum_add_distrib, Finset.mul_sum]
 
-/-- The integer matrix `h` of a cut as the rational matrix `Ξ = h/2^25`. -/
-def hQ (h : Matrix (Fin 12) (Fin 12) ℤ) : Matrix (Fin 12) (Fin 12) ℚ :=
-    Matrix.of fun i j => (h i j : ℚ) / 2 ^ 25
-
-/-- `1` if `l > 0`, else `−1`. -/
-def sgnQ (l : ℚ) : ℚ := if 0 < l then 1 else -1
-
-/-- The coefficient `(θ_i b_i − a) sgn(L_{i j(i)})/2` of a defect cut at the index `i`, `0` if `i`
-is not used. -/
-def defC (L : Matrix (Fin 12) (Fin 12) ℚ) (act : Fin 12 → Bool) (jj : Fin 12 → Fin 12)
-    (bb KK : Fin 12 → ℚ)
-    (i : Fin 12) : ℚ :=
-  if act i then (KK i * bb i - 318 / 625) * sgnQ (L i (jj i)) / 2 else 0
-
-/-- The exact matrix `H` of a defect cut: `H_{i j(i)}` and `H_{j(i) i}` each get
-`(θ_i b_i − a) sgn(L_{i j(i)})/2`. -/
-def defH (L : Matrix (Fin 12) (Fin 12) ℚ) (act : Fin 12 → Bool) (jj : Fin 12 → Fin 12)
-    (bb KK : Fin 12 → ℚ) :
-    Matrix (Fin 12) (Fin 12) ℚ :=
-  Matrix.of fun p q => ∑ i, defC L act jj bb KK i
-    * ((if p = i ∧ q = jj i then 1 else 0) + (if p = jj i ∧ q = i then 1 else 0))
-
-/-- A far cut (Section D.4, method (ii), "Far cuts"), as the deposit's function `check_cut` tests
-it: twelve roots, no two equal or opposite, with Gram matrix `G⁰`, `C = L − G⁰`, and the cut
-`⟨Ξ, G⟩ ≤ r` with `r ≥ −(ℓ − e + ⟨C, L⟩ − ½‖C‖_F²) + Σ|Ξ_ij + C_ij|`, `ℓ` a rational lower bound for
-`L_lim`. -/
-def FarCut (L : Matrix (Fin 12) (Fin 12) ℚ) (E ll : ℚ) (h : Matrix (Fin 12) (Fin 12) ℤ)
-    (r : ℚ) : Prop :=
-  ∃ ρ : Fin 12 → Fin 24, (∀ i j, i ≠ j → ρ i ≠ ρ j ∧ ρ i ≠ negIdx (ρ j))
-    ∧ -(ll - E + frobQ (L - gramQ ρ) L - frobQ (L - gramQ ρ) (L - gramQ ρ) / 2)
-      + ∑ p, ∑ q, |hQ h p q - (-(L - gramQ ρ)) p q| ≤ r
-
-/-- A defect cut (Section D.4, method (ii), "Defect cuts"), as the deposit's function `check_cut`
-tests it: the indices `i` with `act i`, each with one `j(i) ≠ i`, `L_{i j(i)} ≠ 0`, `a < b_i < 1`,
-`θ_i ≥ 0` and `θ_i²(1 − b_i²) ≥ 1 − a²`, and the cut `⟨Ξ, G⟩ ≤ r` with
-`r ≥ Σ̄ + Σ_i (θ_i − 1) + Σ|Ξ − H|`. -/
-def DefCut (L : Matrix (Fin 12) (Fin 12) ℚ) (s : ℚ) (h : Matrix (Fin 12) (Fin 12) ℤ)
-    (r : ℚ) : Prop :=
-  ∃ (act : Fin 12 → Bool) (jj : Fin 12 → Fin 12) (bb KK : Fin 12 → ℚ),
-    (∀ i, act i = true → i ≠ jj i ∧ L i (jj i) ≠ 0 ∧ 318 / 625 < bb i ∧ bb i < 1 ∧ 0 ≤ KK i
-      ∧ 1 - (318 / 625 : ℚ) ^ 2 ≤ KK i ^ 2 * (1 - bb i ^ 2))
-    ∧ s + ∑ i, (if act i then KK i - 1 else 0) + ∑ p, ∑ q, |hQ h p q - defH L act jj bb KK p q| ≤ r
-
-/-- `M = Y + 2 Σ_t w_t Ξ_t` with `Y = y/2^30`, `w_t = k_t/2^30`, `Ξ_t = h_t/2^25`. -/
-def mQ {N : ℕ} (y : Matrix (Fin 12) (Fin 12) ℤ) (h : Fin N → Matrix (Fin 12) (Fin 12) ℤ)
-    (km : Fin N → ℕ) :
-    Matrix (Fin 12) (Fin 12) ℚ :=
-  Matrix.of fun i j => (y i j : ℚ) / 2 ^ 30 + 2 * ∑ t, (km t : ℚ) / 2 ^ 30 * hQ (h t) i j
-
-/-- The ends of a box `[lo, hi]` chosen by the sign of `Y`. -/
-def boxB (lo hi Y : Matrix (Fin 12) (Fin 12) ℚ) : Matrix (Fin 12) (Fin 12) ℚ :=
-  Matrix.of fun i j => if 0 ≤ Y i j then hi i j else lo i j
-
-/-- The exclusion of the pattern `L` at `e` by (D.5) with cuts (Section D.4, method (ii)), as the
-deposit's functions `check_cut`, `contains` and `leaf_bound` test it: cuts `(h_t, r_t)`, each a far
-cut or a defect cut, with symmetric `h_t`; a box `[lo, hi]` containing the cells of `L` at cap `c`,
-with unit diagonal; a symmetric integer matrix `y`; multipliers `k_t`; an integer matrix
-`T = D (L − M/2)`; an eigenvalue certificate for `T` with value `tot`; and
-`e < tot/(2D²) + ½⟨M, L⟩ − ⅛‖M‖_F² − ½⟨Y, B⟩ − Σ_t w_t r_t`. -/
-def ExclCert (L : Matrix (Fin 12) (Fin 12) ℚ) (c s E ll : ℚ) : Prop :=
-  ∃ (N : ℕ) (h : Fin N → Matrix (Fin 12) (Fin 12) ℤ) (r : Fin N → ℚ) (km : Fin N → ℕ)
-    (lo hi : Matrix (Fin 12) (Fin 12) ℚ) (y T : Matrix (Fin 12) (Fin 12) ℤ) (Dn : ℕ) (tot : ℚ),
-    (∀ t i j, h t i j = h t j i)
-    ∧ (∀ t, FarCut L E ll (h t) (r t) ∨ DefCut L s (h t) (r t))
-    ∧ (∀ i j, i ≠ j → lo i j ≤ cellLoQ (L i j) c ∧ cellHiQ (L i j) c ≤ hi i j)
-    ∧ (∀ i, lo i i = 1 ∧ hi i i = 1)
-    ∧ (∀ i j, y i j = y j i) ∧ 0 < Dn
-    ∧ (∀ i j, (T i j : ℚ) = Dn * (L i j - mQ y h km i j / 2))
-    ∧ PhiCert T tot
-    ∧ E < tot / (2 * (Dn : ℚ) ^ 2) +
-        1 / 2 * frobQ (mQ y h km) L - 1 / 8 * frobQ (mQ y h km) (mQ y h km)
-        - 1 / 2 * frobQ (yQ y (2 ^ 30)) (boxB lo hi (yQ y (2 ^ 30)))
-        - ∑ t, (km t : ℚ) / 2 ^ 30 * r t
-
-/-- The pattern `c` of the 28 as a rational matrix. -/
-def classQ (c : Fin 28) : Matrix (Fin 12) (Fin 12) ℚ := Matrix.of fun i j => (class2 c i j : ℚ) / 2
-
-/-- The pattern `c` of the 4 at `18/100` as a rational matrix. -/
-def classQ18 (c : Fin 4) : Matrix (Fin 12) (Fin 12) ℚ :=
-    Matrix.of fun i j => (class18 c i j : ℚ) / 2
-
 theorem castM_classQ (c : Fin 28) : castM (classQ c) = classM c := by
   ext i j
   simp [castM, classQ, classM]
@@ -234,23 +153,9 @@ theorem castM_classQ18 (c : Fin 4) : castM (classQ18 c) = classM18 c := by
   ext i j
   simp [castM, classQ18, classM18]
 
-/-- The certificate of a gap `e` at `(Σ̄, 3/4)` by exclusion (Section D.6, "Gaps by exclusion"), as
-the deposit's function `check_file` tests it: a cap `c` allowed by Lemma D.2 (`c ≥ c_*`, or
-`Σ̄/2 ≤ 1 − a` and `κ_a(Σ̄/2) ≤ c`), a rational `t ≥ 0` with `t² ≤ 3` and `t ≤ t_0`
-(`ℓ = 3t² − t⁴/2`), both in a form without square roots, and for each of the 28 patterns either
-twelve roots, no two equal or opposite, with Gram matrix the pattern and `e ≤ ℓ`, or an exclusion
-`ExclCert`. -/
-def ExclCheck (s E : ℚ) : Prop :=
-  ∃ c t : ℚ,
-    (87 / 100 ≤ c ∨ (s / 2 ≤ 1 - 318 / 625 ∧ 0 ≤ c - 318 / 625 * (1 - s / 2)
-      ∧ (1 - (318 / 625 : ℚ) ^ 2) * (s / 2) * (2 - s / 2) ≤ (c - 318 / 625 * (1 - s / 2)) ^ 2))
-    ∧ 0 ≤ t ∧ t ^ 2 ≤ 3 ∧ 0 ≤ 2 * (3 / 4 : ℚ) - 2 * s - 4 * t ^ 2 - 2 * s
-    ∧ 32 * t ^ 2 * s ≤ (2 * (3 / 4 : ℚ) - 2 * s - 4 * t ^ 2 - 2 * s) ^ 2
-    ∧ ∀ k : Fin 28, HalfFrameCert (classQ k) E (3 * t ^ 2 - t ^ 4 / 2)
-        ∨ ExclCert (classQ k) c s E (3 * t ^ 2 - t ^ 4 / 2)
 
 /-- `t ≤ t_0` from the test without square roots of `ExclCheck`. -/
-theorem le_tzero {t s R2 : ℝ} (ht : 0 ≤ t) (hs : 0 ≤ s) (hX : 0 ≤ 2 * R2 - 2 * s)
+theorem le_tzero {t s R2 : ℝ} (_ht : 0 ≤ t) (hs : 0 ≤ s) (_hX : 0 ≤ 2 * R2 - 2 * s)
     (hY : 0 ≤ 2 * R2 - 2 * s - 4 * t ^ 2 - 2 * s)
     (h32 : 32 * t ^ 2 * s ≤ (2 * R2 - 2 * s - 4 * t ^ 2 - 2 * s) ^ 2) : t ≤ tzero R2 s := by
   unfold tzero
@@ -462,19 +367,19 @@ theorem excl_gap (hG : LemGramframe) (hc26 : RoundCover classM (13 / 50)) {s E :
                 = ((KK i : ℝ) * (bb i : ℝ) - 318 / 625) *
                     ((sgnQ (classQ k i (jj i)) : ℚ) : ℝ) / 2 := by
               unfold defC
-              rw [if_pos ha]
+              rw [ite_eq_left ha]
               push_cast
               ring
             have e2 : ((if act i then KK i - 1 else 0 : ℚ) : ℝ) = (KK i : ℝ) - 1 := by
-              rw [if_pos ha]; push_cast; ring
+              rw [ite_eq_left ha]; push_cast; ring
             rw [e1, e2]
             linarith
           · have e1 : (defC (classQ k) act jj bb KK i : ℝ) = 0 := by
               unfold defC
-              rw [if_neg ha]
+              rw [ite_eq_right ha]
               simp
             have e2 : ((if act i then KK i - 1 else 0 : ℚ) : ℝ) = 0 := by
-              rw [if_neg ha]; simp
+              rw [ite_eq_right ha]; simp
             rw [e1, e2]
             linarith
         have h4 := Finset.sum_le_sum fun i (_ : i ∈ (Finset.univ : Finset (Fin 12))) => h3 i
@@ -505,13 +410,13 @@ theorem excl_gap (hG : LemGramframe) (hc26 : RoundCover classM (13 / 50)) {s E :
       by_cases hy0 : 0 ≤ yQ y (2 ^ 30) i j
       · have e : castM (boxB lo hi (yQ y (2 ^ 30))) i j = (hi i j : ℝ) := by
           simp only [castM, boxB, Matrix.of_apply]
-          rw [if_pos hy0]
+          rw [ite_eq_left hy0]
         rw [e]
         have hy0R : (0 : ℝ) ≤ castM (yQ y (2 ^ 30)) i j := Rat.cast_nonneg.mpr hy0
         exact mul_nonpos_of_nonneg_of_nonpos hy0R (by linarith)
       · have e : castM (boxB lo hi (yQ y (2 ^ 30))) i j = (lo i j : ℝ) := by
           simp only [castM, boxB, Matrix.of_apply]
-          rw [if_neg hy0]
+          rw [ite_eq_right hy0]
         rw [e]
         have hy0R : castM (yQ y (2 ^ 30)) i j ≤ (0 : ℝ) := by
           have h0 : yQ y (2 ^ 30) i j ≤ 0 := (not_le.mp hy0).le

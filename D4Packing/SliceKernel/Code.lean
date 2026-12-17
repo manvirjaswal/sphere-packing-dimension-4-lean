@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.SliceKernel.Model
 
 /-!
@@ -90,14 +90,14 @@ theorem A2_eq (K : Finset R4 → Finset R4 → ℝ) (C S : Finset R4) (hS : S �
       = ∑ J ∈ subs2 S, ∑ J' ∈ subs2 C, (if J ∪ J' = S then K J J' else 0) := by
         unfold A2
         refine Finset.sum_congr rfl fun J _ =>
-          Finset.sum_subset hsub fun J' hJ' hn => if_neg fun h => hn ?_
+          Finset.sum_subset hsub fun J' hJ' hn => ite_eq_right fun h => hn ?_
         rw [mem_subs2] at hJ' ⊢
         refine ⟨?_, hJ'.2⟩
         rw [← h]
         exact Finset.subset_union_right
     _ = ∑ J ∈ subs2 C, ∑ J' ∈ subs2 C, (if J ∪ J' = S then K J J' else 0) := by
         refine Finset.sum_subset hsub fun J hJ hn =>
-          Finset.sum_eq_zero fun J' _ => if_neg fun h => hn ?_
+          Finset.sum_eq_zero fun J' _ => ite_eq_right fun h => hn ?_
         rw [mem_subs2] at hJ ⊢
         refine ⟨?_, hJ.2⟩
         rw [← h]
@@ -109,7 +109,7 @@ theorem sum_subs2_eq_sum_A2 (K : Finset R4 → Finset R4 → ℝ) (C : Finset R4
   calc ∑ J ∈ subs2 C, ∑ J' ∈ subs2 C, K J J'
       = ∑ J ∈ subs2 C, ∑ J' ∈ subs2 C, ∑ S ∈ subs4 C, (if J ∪ J' = S then K J J' else 0) := by
         refine Finset.sum_congr rfl fun J hJ => Finset.sum_congr rfl fun J' hJ' => ?_
-        rw [Finset.sum_ite_eq, if_pos]
+        rw [Finset.sum_ite_eq, ite_eq_left]
         rw [mem_subs2] at hJ hJ'
         rw [mem_subs4]
         exact ⟨Finset.union_subset hJ.1 hJ'.1, (Finset.card_union_le J J').trans (by omega)⟩
@@ -131,7 +131,7 @@ theorem A2_empty (K : Finset R4 → Finset R4 → ℝ) : A2 K ∅ = K ∅ ∅ :=
       rw [Finset.mem_singleton.1 hJ]
       exact ⟨Finset.Subset.refl _, by simp⟩
   unfold A2
-  rw [h, Finset.sum_singleton, Finset.sum_singleton, if_pos (Finset.empty_union ∅)]
+  rw [h, Finset.sum_singleton, Finset.sum_singleton, ite_eq_left (Finset.empty_union ∅)]
 
 /-- The level-two positivity in the form of the proof of Proposition 5.7 (Section D.6;
 [dLLdMK24, p. 4, §4 and Proposition 2.3]): for a finite set `C` of points of `ℝ⁴` and a kernel `K`

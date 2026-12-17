@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.LemmaE1c.Rungs
 
 /-!
@@ -23,10 +24,6 @@ open D4Packing.PackingBounds Real Finset D4Packing.Cases
 def Steps23Check (k : ℕ) (R d : ℝ) : Prop :=
   ¬ StepSolvable (cls2 (n := 23 + (k + 2)) 23) (f2 2 2.115246) (f2 2.11525 R) (f2 d (d / 0.56))
 
-/-- The rows of Table 3 for 23 inner points as `(m − 2, R_m, η_m, d_m)`. -/
-noncomputable def rungs23d : List (ℕ × ℝ × ℝ × ℝ) :=
-  [(1, 2.455, 0.039, 0.284066), (2, 2.520, 0.0195, 0.510426), (3, 2.545, 0.0105, 0.759886),
-   (4, 2.556, 0.0054, 1.016693), (5, 2.563, 0.0025, 1.277182), (6, 2.566, 0.00008, 1.535100)]
 
 /-- For each rung of Lemma E.1 (c), the certificate of Lemma 6.3 and the vertex comparison. -/
 def Check23 : Prop := ∀ r ∈ rungs23d,

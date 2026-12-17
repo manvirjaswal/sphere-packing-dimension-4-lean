@@ -70,7 +70,7 @@ theorem apexMeas_eq_toSphere (hk : k ≤ 4) {Γ : Set E4} (hΓm : MeasurableSet 
       {e : sphere (0 : Dᗮ) 1 | ((e : Dᗮ) : E4) ∈ Γ}) : Set Dᗮ) =
       {w : Dᗮ | ∃ e ∈ Γ, ∃ t ∈ Ioo (0 : ℝ) 1, (w : E4) = t • e} := by
     ext w
-    simp only [Set.mem_smul, mem_image, mem_setOf_eq]
+    simp only [Set.mem_smul, mem_image, mem_ofPred_eq]
     constructor
     · rintro ⟨t, ht, _, ⟨e, he, rfl⟩, rfl⟩
       exact ⟨_, he, t, ht, rfl⟩

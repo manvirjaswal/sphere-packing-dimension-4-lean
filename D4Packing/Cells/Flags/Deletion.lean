@@ -62,36 +62,42 @@ structure Face (v : ι → V4) (q : V4) (s : ℝ) : Prop where
   /-- `s < 2`. -/
   lt2 : s < 2
 
+omit [Fintype ι] in
 theorem Mmat_apply (v : ι → V4) (i j : ι) :
     Mmat v i j = (if i = j then 1 else 0) - D0 v i j := by
   simp [Mmat, Matrix.sub_apply, Matrix.one_apply]
 
+omit [Fintype ι] in
 theorem D0_symm' (v : ι → V4) (i j : ι) : D0 v i j = D0 v j i := by
   simp only [D0]
   by_cases h : i = j
   · subst h; rfl
-  · rw [if_neg h, if_neg (Ne.symm h), ← norm_neg (v j - v i), neg_sub]
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), ← norm_neg (v j - v i), neg_sub]
 
+omit [Fintype ι] in
 theorem M_symm' (v : ι → V4) (i j : ι) : Mmat v i j = Mmat v j i := by
   simp only [Mmat_apply, D0_symm' v i j, eq_comm (a := i)]
 
+omit [Fintype ι] in
 theorem D0_nonneg {v : ι → V4} (hsep : ∀ i j, i ≠ j → 2 ≤ dist (v i) (v j)) (i j : ι) :
     0 ≤ D0 v i j := by
   simp only [D0]; split_ifs with h
   · exact le_rfl
   · have := hsep i j h; rw [dist_eq_norm] at this; nlinarith
 
+omit [Fintype ι] in
 theorem D0_diag (v : ι → V4) (i : ι) : D0 v i i = 0 := by simp [D0]
 
+omit [Fintype ι] in
 /-- `2M` is the Gram matrix of the sites about the circumcenter plus `(2 − s) 1 1ᵗ`, entrywise
 (proof of Lemma 2.6). -/
 theorem two_M_entry {v : ι → V4} {q : V4} {s : ℝ} (hsph : ∀ i, ‖v i - q‖ ^ 2 = s) (i j : ι) :
     2 * Mmat v i j = (2 - s) + inner ℝ (v i - q) (v j - q) := by
   rw [Mmat_apply]; simp only [D0]
   by_cases h : i = j
-  · subst h; simp only [if_true, sub_zero]
+  · subst h; simp only [ite_true, sub_zero]
     rw [real_inner_self_eq_norm_sq, hsph]; ring
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
     have : v i - v j = (v i - q) - (v j - q) := by abel
     rw [this, norm_sub_sq_real, hsph i, hsph j]; ring
 
@@ -112,6 +118,7 @@ theorem quad_M {v : ι → V4} {q : V4} {s : ℝ} (hsph : ∀ i, ‖v i - q‖ ^
   apply sum_congr rfl; intro j _
   linear_combination (c i * c j) * two_M_entry hsph i j
 
+omit [Fintype ι] in
 theorem M_isHermitian (v : ι → V4) : (Mmat v).IsHermitian := by
   ext i j
   simp only [conjTranspose_apply, star_trivial]
@@ -123,7 +130,7 @@ theorem M_posDef {v : ι → V4} {q : V4} {s : ℝ} (hF : Face v q s) : (Mmat v)
   simp only [star_trivial]
   have hq := quad_M hF.sphere c
   have hs : 0 < 2 - s := by linarith [hF.lt2]
-  by_contra hle; push_neg at hle
+  by_contra hle; push Not at hle
   have hA : 0 ≤ (2 - s) * (∑ i, c i) ^ 2 := by positivity
   have hB : 0 ≤ ‖∑ i, c i • (v i - q)‖ ^ 2 := by positivity
   have hsum0 : ∑ i, c i = 0 := by
@@ -148,6 +155,7 @@ theorem M_mul_z {v : ι → V4} {q : V4} {s : ℝ} (hF : Face v q s) :
   have hdet : IsUnit (Mmat v).det := (isUnit_iff_isUnit_det _).mp hU
   simp only [zvec, mulVec_mulVec, mul_nonsing_inv _ hdet, one_mulVec]
 
+omit [DecidableEq ι] in
 /-- The circumcenter has barycentric coordinates with respect to the sites. -/
 theorem exists_bary {v : ι → V4} {q : V4} {s : ℝ} (hF : Face v q s) :
     ∃ β : ι → ℝ, ∑ i, β i = 1 ∧ q = ∑ i, β i • v i := by
@@ -224,7 +232,7 @@ theorem stieltjes {M : Matrix ι ι ℝ} (hM : M.PosDef) (hoff : ∀ i j, i ≠ 
   intro i
   have := congrFun hym i
   simp only [ym, Pi.zero_apply] at this
-  by_contra h; push_neg at h
+  by_contra h; push Not at h
   rw [min_eq_left h.le] at this; linarith
 
 /-- Part of Lemma 2.6: `z ≥ 1` entrywise. -/
@@ -232,7 +240,7 @@ theorem z_ge_one {v : ι → V4} {q : V4} {s : ℝ} (hF : Face v q s) (i : ι) :
   have hz0 : ∀ i, 0 ≤ zvec v i := by
     apply stieltjes (M_posDef hF)
     · intro i j hij
-      rw [Mmat_apply, if_neg hij, zero_sub, neg_nonpos]
+      rw [Mmat_apply, ite_eq_right hij, zero_sub, neg_nonpos]
       exact D0_nonneg hF.sep i j
     · intro i; rw [M_mul_z hF]; norm_num
   have hMz := congrFun (M_mul_z hF) i

@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import D4Packing.Flags.Scalar.Checks
+import D4Packing.StatementDefs
+import D4Packing.Flags.Scalar.IntegralTest
 import D4Packing.Flags.Scalar.BernsteinTensor
 import D4Packing.Flags.Scalar.IntegralTestSound
 import D4Packing.Flags.Scalar.Ineq25IntegralTest

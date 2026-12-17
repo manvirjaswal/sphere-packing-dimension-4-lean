@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.StepsClose
 import D4Packing.Cases.Pairs.Chord
 
@@ -17,12 +18,6 @@ namespace D4Packing.CasePairs
 
 open D4Packing.PackingBounds Real Finset D4Packing.Cases
 
-/-- The lower window ends of Lemma 6.6: `2` for the 23 points, `2.115` for the two others. -/
-noncomputable def a2302 (r : Fin 2) : ℝ := if r = 0 then 2 else 2.115
-/-- The upper window ends of Lemma 6.6: `2.11525` and `2.64`. -/
-noncomputable def v2302 (r : Fin 2) : ℝ := if r = 0 then 2.11525 else 2.64
-/-- The steps of Lemma 6.6: `0.12162` and `0.159`. -/
-noncomputable def d2302 (r : Fin 2) : ℝ := if r = 0 then 0.12162 else 0.159
 
 /-- The certificate of Lemma 6.6 excludes the system of Lemma 6.3 for 23 points in class `0` and two
 in class `1`, with the windows and steps of Lemma 6.6. -/
@@ -38,25 +33,25 @@ theorem card_cls2 {n N : ℕ} (hN : N ≤ n) (r : Fin 2) :
   have h1 : univ.filter (fun i : Fin n => cls2 N i = 1) =
       univ.filter (fun i : Fin n => ¬ i.val < N) := by
     ext i; simp only [mem_filter, mem_univ, true_and, cls2]; by_cases h : i.val < N <;>
-        simp [h] <;> omega
+        simp [h]; omega
   have hc := card_filter_add_card_filter_not (s := (univ : Finset (Fin n)))
       (fun i : Fin n => i.val < N)
   rw [card_filter_val_lt hN, card_univ, Fintype.card_fin] at hc
   rcases Fin.exists_fin_two.mp ⟨r, rfl⟩ with h | h <;> subst h
   · rw [h0, card_filter_val_lt hN]; simp
-  · rw [h1, if_neg (by decide)]; omega
+  · rw [h1, ite_eq_right (by decide)]; omega
 
 theorem card_erase_cls2 {n N : ℕ} (hN : N ≤ n) (i0 : Fin n) (r : Fin 2) :
     (((univ.erase i0).filter (fun i : Fin n => cls2 N i = r)).card : ℝ) =
       (if r = 0 then (N : ℝ) else ((n - N : ℕ) : ℝ)) - if cls2 N i0 = r then 1 else 0 := by
   rw [filter_erase]
   by_cases h : cls2 N i0 = r
-  · rw [card_erase_of_mem (by simp [h]), if_pos h]
+  · rw [card_erase_of_mem (by simp [h]), ite_eq_left h]
     have hpos : 0 < (univ.filter (fun i : Fin n => cls2 N i = r)).card :=
         card_pos.mpr ⟨i0, by simp [h]⟩
     rw [Nat.cast_sub hpos, card_cls2 hN r]
     by_cases hr : r = 0 <;> simp [hr]
-  · rw [erase_eq_of_notMem (by simp [h]), card_cls2 hN r, if_neg h]; split <;> simp
+  · rw [erase_eq_of_notMem (by simp [h]), card_cls2 hN r, ite_eq_right h]; split <;> simp
 
 /-- `L` of Lemma 6.3 in the form printed in Lemma 6.6. -/
 theorem L2302_eq (y : Fin 25 → E4) :
@@ -65,9 +60,7 @@ theorem L2302_eq (y : Fin 25 → E4) :
       ∑ i ∈ univ.filter (fun i : Fin 25 => ¬ i.val < 23), (‖y i‖ - 2.115) / 0.159 := by
   unfold stepL
   rw [← sum_filter_add_sum_filter_not univ (fun i : Fin 25 => i.val < 23)]
-  congr 1 <;> refine sum_congr rfl fun i hi =>
-      ?_ <;> simp only [mem_filter, mem_univ, true_and] at hi <;>
-    simp [cls2, a2302, d2302, hi]
+  congr 1
 
 /-- **Lemma 6.6.** Let 23 points of `ℝ⁴` have norms in `[2, 2.11525]` and two more have norms in
 `[2.115, 2.64]`, all at mutual distances at least `2`. Then
@@ -148,12 +141,12 @@ theorem lem_2302 (C : Check2302) (y : Fin 25 → E4) (hsep : Sep 2 y)
     linarith
   · have ht : t' i0 = 1 := by linarith
     rw [ht] at hle
-    simp only [a2302, d2302, G, Fin.isValue, ↓reduceIte, one_ne_zero, zero_ne_one] at hle
+    simp only [a2302, d2302, G, Fin.isValue, ↓reduceIte, one_ne_zero] at hle
     norm_num [max_def] at hle
     linarith
   · have ht : t' i0 = 1 - 11525 / 12162 := by linarith
     rw [ht] at hle
-    simp only [a2302, d2302, G, Fin.isValue, ↓reduceIte, one_ne_zero, zero_ne_one] at hle
+    simp only [a2302, d2302, G, Fin.isValue, ↓reduceIte, one_ne_zero] at hle
     norm_num [max_def] at hle
     linarith
 

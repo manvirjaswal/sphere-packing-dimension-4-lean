@@ -143,19 +143,19 @@ theorem vertex_bound (Γ : ℝ → ℝ) (hc : ConvexOn ℝ (Set.Icc 2 2.64) Γ)
     by_cases h1 : i.val < 24
     · simp only [h1, ↓reduceIte]; exact P0.2.1
     · by_cases h2 : i.val = 24
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]
+      · simp only [h2, ↓reduceIte, lt_self_iff_false]
         exact P1.2.1.mono (Set.Icc_subset_Icc hlo le_rfl)
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]
+      · simp only [h1, h2, ↓reduceIte]
         intro x hx y hy hxy
         simp only [omk]
         by_cases hy' : y ≤ lk
-        · rw [if_pos hy', if_pos (le_trans hxy hy')]
-        · rw [if_neg hy']
+        · rw [ite_eq_left hy', ite_eq_left (le_trans hxy hy')]
+        · rw [ite_eq_right hy']
           by_cases hx' : x ≤ lk
-          · rw [if_pos hx']
+          · rw [ite_eq_left hx']
             exact le_trans (ha (mem1 _ hlk hlk1.le) (mem1 _ (by linarith [hy.1]) hy.2)
               (by nlinarith)) hW
-          · rw [if_neg hx']
+          · rw [ite_eq_right hx']
             exact P1.2.1 ⟨by linarith [hx.1], hx.2⟩ ⟨by linarith [hy.1], hy.2⟩ hxy
   have hconv : ∀ i, ConvexOn ℝ (Set.Ioo (lo26 lo lk i) (hi26 c0 c1 i)) (om26 Γ d0 d1 lk Wk i) := by
     intro i
@@ -163,28 +163,28 @@ theorem vertex_bound (Γ : ℝ → ℝ) (hc : ConvexOn ℝ (Set.Icc 2 2.64) Γ)
     by_cases h1 : i.val < 24
     · simp only [h1, ↓reduceIte]; exact P0.1.subset Set.Ioo_subset_Icc_self (convex_Ioo _ _)
     · by_cases h2 : i.val = 24
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]
+      · simp only [h2, ↓reduceIte, lt_self_iff_false]
         exact P1.1.subset (fun t ht => ⟨by linarith [ht.1], ht.2.le⟩) (convex_Ioo _ _)
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]
+      · simp only [h1, h2, ↓reduceIte]
         refine (P1.1.subset (fun t ht => ⟨by linarith [ht.1], ht.2.le⟩) (convex_Ioo _ _)).congr ?_
-        intro t ht; simp only [omk]; rw [if_neg (not_le.2 ht.1)]
+        intro t ht; simp only [omk]; rw [ite_eq_right (not_le.2 ht.1)]
   -- the weight of `k` near its ends
   have hg : Continuous (fun t => Γ (2.115 + d1 * t)) := by fun_prop
   have hk_right : ∀ L, Tendsto (omk Γ d1 lk Wk) (𝓝[>] lk) (𝓝 L) → L ≤ omk Γ d1 lk Wk lk := by
     intro L hL
     have heq : omk Γ d1 lk Wk =ᶠ[𝓝[>] lk] (fun t => Γ (2.115 + d1 * t)) :=
-      eventually_nhdsWithin_of_forall fun t ht => by simp only [omk]; rw [if_neg (not_le.2 ht)]
+      eventually_nhdsWithin_of_forall fun t ht => by simp only [omk]; rw [ite_eq_right (not_le.2 ht)]
     have h1 := (hg.tendsto lk).mono_left (nhdsWithin_le_nhds (s := Set.Ioi lk))
     have h2 := tendsto_nhds_unique (hL.congr' heq) h1
-    simp only [omk]; rw [if_pos le_rfl, h2]; exact hW
+    simp only [omk]; rw [ite_eq_left le_rfl, h2]; exact hW
   have hk_left : ∀ L, Tendsto (omk Γ d1 lk Wk) (𝓝[<] c1) (𝓝 L) → L ≤ omk Γ d1 lk Wk c1 := by
     intro L hL
     have heq : omk Γ d1 lk Wk =ᶠ[𝓝[<] c1] (fun t => Γ (2.115 + d1 * t)) := by
       filter_upwards [Ioo_mem_nhdsLT hlk1] with t ht
-      simp only [omk]; rw [if_neg (not_le.2 ht.1)]
+      simp only [omk]; rw [ite_eq_right (not_le.2 ht.1)]
     have h1 := (hg.tendsto c1).mono_left (nhdsWithin_le_nhds (s := Set.Iio c1))
     have h2 := tendsto_nhds_unique (hL.congr' heq) h1
-    simp only [omk]; rw [if_neg (not_le.2 hlk1), h2]
+    simp only [omk]; rw [ite_eq_right (not_le.2 hlk1), h2]
   have hlend : ∀ i L, Tendsto (om26 Γ d0 d1 lk Wk i) (𝓝[>] (lo26 lo lk i)) (𝓝 L) →
       L ≤ om26 Γ d0 d1 lk Wk i (lo26 lo lk i) := by
     intro i
@@ -193,9 +193,9 @@ theorem vertex_bound (Γ : ℝ → ℝ) (hc : ConvexOn ℝ (Set.Icc 2 2.64) Γ)
     · simp only [h1, ↓reduceIte]
       exact (ends_of_continuousOn hc0p (by fun_prop)).1
     · by_cases h2 : i.val = 24
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false];
+      · simp only [h2, ↓reduceIte, lt_self_iff_false];
           exact (ends_of_continuousOn hlo1 (by fun_prop)).1
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]; exact hk_right
+      · simp only [h1, h2, ↓reduceIte]; exact hk_right
   have hcend : ∀ i L, Tendsto (om26 Γ d0 d1 lk Wk i) (𝓝[<] (hi26 c0 c1 i)) (𝓝 L) →
       L ≤ om26 Γ d0 d1 lk Wk i (hi26 c0 c1 i) := by
     intro i
@@ -204,9 +204,9 @@ theorem vertex_bound (Γ : ℝ → ℝ) (hc : ConvexOn ℝ (Set.Icc 2 2.64) Γ)
     · simp only [h1, ↓reduceIte]
       exact (ends_of_continuousOn hc0p (by fun_prop)).2
     · by_cases h2 : i.val = 24
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false];
+      · simp only [h2, ↓reduceIte, lt_self_iff_false];
           exact (ends_of_continuousOn hlo1 (by fun_prop)).2
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]; exact hk_left
+      · simp only [h1, h2, ↓reduceIte]; exact hk_left
   obtain ⟨-, H⟩ := lem_finite (lo26 lo lk) (hi26 c0 c1)
       (fun i => by unfold lo26; split_ifs <;> linarith)
     hlc hlsum (om26 Γ d0 d1 lk Wk) hanti hconv hlend hcend
@@ -221,17 +221,17 @@ theorem vertex_bound (Γ : ℝ → ℝ) (hc : ConvexOn ℝ (Set.Icc 2 2.64) Γ)
       refine ⟨div_nonneg (by linarith) hd0.le, ?_⟩
       rw [hc0]; exact div_le_div_of_nonneg_right (by linarith) hd0.le
     · by_cases h2 : i.val = 24
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]
+      · simp only [h2, ↓reduceIte, lt_self_iff_false]
         obtain rfl : i = i24 := Fin.ext h2
         refine ⟨?_, ?_⟩
         · rw [le_div_iff₀ hd1]; linarith [h24.1]
         · rw [hc1]; exact div_le_div_of_nonneg_right (by linarith [h24.2]) hd1.le
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]
+      · simp only [h1, h2, ↓reduceIte]
         obtain rfl : i = i25 := Fin.ext (by rw [i25_val]; omega)
         refine ⟨le_max_left _ _, max_le hlk1.le ?_⟩
         rw [hc1]; exact div_le_div_of_nonneg_right (by linarith [h25.2]) hd1.le
   have hL' : 1 ≤ ∑ i, tt26 d0 d1 lk s i := by
-    rw [sum26]; simp only [tt26, cc_lt, ↓reduceIte, i24_val, i25_val, n24, n25a, n25b, if_true];
+    rw [sum26]; simp only [tt26, cc_lt, ↓reduceIte, i24_val, i25_val, n24, n25a, n25b];
         linarith
   have hle : ∑ i, Γ (s i) ≤ ∑ i, om26 Γ d0 d1 lk Wk i (tt26 d0 d1 lk s i) := by
     refine sum_le_sum fun i _ => ?_
@@ -239,17 +239,17 @@ theorem vertex_bound (Γ : ℝ → ℝ) (hc : ConvexOn ℝ (Set.Icc 2 2.64) Γ)
     by_cases h1 : i.val < 24
     · simp only [h1, ↓reduceIte]; rw [mul_div_cancel₀ _ hd0.ne']; ring_nf; exact le_rfl
     · by_cases h2 : i.val = 24
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]; rw [mul_div_cancel₀ _ hd1.ne']; ring_nf;
+      · simp only [h2, ↓reduceIte, lt_self_iff_false]; rw [mul_div_cancel₀ _ hd1.ne']; ring_nf;
           exact le_rfl
-      · simp only [h1, h2, ↓reduceIte, lt_self_iff_false]
+      · simp only [h1, h2, ↓reduceIte]
         obtain rfl : i = i25 := Fin.ext (by rw [i25_val]; omega)
         unfold omk
         by_cases h3 : (s i25 - 2.115) / d1 ≤ lk
-        · rw [max_eq_left h3, if_pos le_rfl]
+        · rw [max_eq_left h3, ite_eq_left le_rfl]
           apply hW25
           rw [div_le_iff₀ hd1] at h3; linarith
         · push Not at h3
-          rw [max_eq_right h3.le, if_neg (not_le.2 h3), mul_div_cancel₀ _ hd1.ne']; ring_nf;
+          rw [max_eq_right h3.le, ite_eq_right (not_le.2 h3), mul_div_cancel₀ _ hd1.ne']; ring_nf;
               exact le_rfl
   obtain ⟨t', ht', hvle⟩ := H _ hbox hL'
   refine lt_of_le_of_lt (le_trans hle hvle) ?_
@@ -257,7 +257,7 @@ theorem vertex_bound (Γ : ℝ → ℝ) (hc : ConvexOn ℝ (Set.Icc 2 2.64) Γ)
   obtain ⟨htb, hts, hcd⟩ := ht'
   obtain ⟨i0, hi0⟩ := vert_split _ _ t' ⟨htb, hts, hcd⟩
   rw [sum26] at hts ⊢
-  simp only [om26, cc_lt, ↓reduceIte, i24_val, i25_val, n24, n25a, n25b, if_true, if_false] at hts ⊢
+  simp only [om26, cc_lt, ↓reduceIte, i24_val, i25_val, n24, n25a, n25b] at hts ⊢
   have hend : ∀ i, i ≠ i0 → (i.val < 24 → t' i = 0 ∨ t' i = c0) ∧
       (i.val = 24 → t' i = lo ∨ t' i = c1) ∧
       (i.val = 25 → t' i = lk ∨ t' i = c1) := by
@@ -270,7 +270,7 @@ theorem vertex_bound (Γ : ℝ → ℝ) (hc : ConvexOn ℝ (Set.Icc 2 2.64) Γ)
     simpa [h', h''] using this
   have hb : ∀ i, lo26 lo lk i ≤ t' i ∧ t' i ≤ hi26 c0 c1 i := htb
   have b24 := hb i24; have b25 := hb i25
-  simp only [lo26, hi26, i24_val, i25_val, n24, n25a, n25b, if_false] at b24 b25
+  simp only [lo26, hi26, i24_val, i25_val, n24, n25a, n25b, ite_false] at b24 b25
   set tin : Fin 24 → ℝ := fun j => t' j.castSucc.castSucc with htin
   by_cases hA : i0.val < 24
   · -- an inner entry is free

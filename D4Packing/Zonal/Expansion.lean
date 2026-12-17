@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Algebra.MvPolynomial.Funext
 import D4Packing.Zonal.Weights
 
 /-!
@@ -112,7 +113,6 @@ theorem moments_coeff (a b c d : R4) (n h i j : ℕ) :
       if h ≤ n ∧ i ≤ n-h ∧ j ≤ n-h then entry a b c d n h i j else 0 := by
   simp only [moments, coeff_sum, term, coeff_monomial, idx_eq, ite_and]
   simp only [← Finset.ite_sum_zero, Finset.sum_ite_eq', mem_range, Nat.lt_succ_iff]
-  all_goals split_ifs <;> simp_all
 
 theorem extReal {p q : P3} (h : ∀ z u v : ℝ,
     eval ![(z:ℂ),(u:ℂ),(v:ℂ)] p = eval ![(z:ℂ),(u:ℂ),(v:ℂ)] q) : p = q := by

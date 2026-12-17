@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
+import Mathlib.GroupTheory.Perm.DomMulAct
 
 /-!
 # Tensor powers of `2 × 2` complex matrices and the symmetrizer
@@ -44,7 +45,7 @@ theorem tp_one (k : ℕ) : tp k (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
   · rw [Matrix.one_apply_ne h]
     obtain ⟨i, hi⟩ : ∃ i, s i ≠ t i := by
       by_contra hc
-      push_neg at hc
+      push Not at hc
       exact h (funext hc)
     exact Finset.prod_eq_zero (Finset.mem_univ i) (Matrix.one_apply_ne hi)
 
@@ -59,10 +60,10 @@ theorem tp_diagonal (k : ℕ) (d : Fin 2 → ℂ) (s t : W k) :
   by_cases h : s = t
   · subst h
     simp
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     obtain ⟨i, hi⟩ : ∃ i, s i ≠ t i := by
       by_contra hc
-      push_neg at hc
+      push Not at hc
       exact h (funext hc)
     exact Finset.prod_eq_zero (Finset.mem_univ i) (Matrix.diagonal_apply_ne d hi)
 
@@ -86,7 +87,7 @@ theorem R_mul (k : ℕ) (π : Equiv.Perm (Fin k)) (M : Matrix (W k) (W k) ℂ) (
   · have e : (s ∘ π.symm) ∘ π = s := by
       funext i
       simp
-    rw [if_pos e, one_mul]
+    rw [ite_eq_left e, one_mul]
   · intro r _ hr
     have e : ¬ r ∘ π = s := by
       intro h
@@ -94,7 +95,7 @@ theorem R_mul (k : ℕ) (π : Equiv.Perm (Fin k)) (M : Matrix (W k) (W k) ℂ) (
       rw [← h]
       funext i
       simp
-    rw [if_neg e, zero_mul]
+    rw [ite_eq_right e, zero_mul]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -102,9 +103,9 @@ theorem mul_R (k : ℕ) (π : Equiv.Perm (Fin k)) (M : Matrix (W k) (W k) ℂ) (
     (M * R k π) s t = M s (t ∘ π) := by
   simp only [Matrix.mul_apply, R_apply]
   rw [Finset.sum_eq_single (t ∘ π)]
-  · rw [if_pos rfl, mul_one]
+  · rw [ite_eq_left rfl, mul_one]
   · intro r _ hr
-    rw [if_neg (fun h => hr h.symm), mul_zero]
+    rw [ite_eq_right (fun h => hr h.symm), mul_zero]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -136,8 +137,8 @@ theorem R_conjTranspose (k : ℕ) (π : Equiv.Perm (Fin k)) : (R k π).conjTrans
       funext i
       simp
   by_cases h1 : s ∘ π = t
-  · rw [if_pos h1, if_pos (h.1 h1), star_one]
-  · rw [if_neg h1, if_neg (fun h2 => h1 (h.2 h2)), star_zero]
+  · rw [ite_eq_left h1, ite_eq_left (h.1 h1), star_one]
+  · rw [ite_eq_right h1, ite_eq_right (fun h2 => h1 (h.2 h2)), star_zero]
 
 theorem R_mul_R (k : ℕ) (π ρ : Equiv.Perm (Fin k)) : R k π * R k ρ = R k (ρ * π) := by
   ext s t
@@ -153,8 +154,8 @@ theorem R_mul_R (k : ℕ) (π ρ : Equiv.Perm (Fin k)) : R k π * R k ρ = R k (
       funext i
       simp
   by_cases h1 : t ∘ ρ = s ∘ π.symm
-  · rw [if_pos h1, if_pos (h.1 h1)]
-  · rw [if_neg h1, if_neg (fun h2 => h1 (h.2 h2))]
+  · rw [ite_eq_left h1, ite_eq_left (h.1 h1)]
+  · rw [ite_eq_right h1, ite_eq_right (fun h2 => h1 (h.2 h2))]
 
 theorem S_conjTranspose (k : ℕ) : (S k).conjTranspose = S k := by
   unfold S
@@ -229,9 +230,9 @@ theorem trace_S_diag (k : ℕ) (d : Fin 2 → ℂ) :
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, tp_diagonal]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [Finset.sum_eq_single s]
-  · rw [if_pos rfl]
+  · rw [ite_eq_left rfl]
   · intro r _ hr
-    rw [if_neg hr, mul_zero]
+    rw [ite_eq_right hr, mul_zero]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -244,7 +245,7 @@ def toSet (k : ℕ) : W k ≃ Finset (Fin k) where
     by_cases h : s i = 0
     · simp [h]
     · have h1 : ∀ a : Fin 2, ¬ a = 0 → a = 1 := by decide
-      simp [h, h1 _ h]
+      simp [h1 _ h]
   right_inv T := by
     ext i
     by_cases h : i ∈ T <;> simp [h]

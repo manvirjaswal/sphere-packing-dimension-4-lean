@@ -26,7 +26,7 @@ theorem sign_lemma {κ : Type} (s : Finset κ) (u : κ → V4) (c : κ → ℝ)
     (∀ i ∈ s, 0 ≤ c i) ∨ (∀ i ∈ s, c i ≤ 0) := by
   classical
   by_contra h
-  push_neg at h
+  push Not at h
   obtain ⟨⟨i0, hi0s, hi0⟩, ⟨j0, hj0s, hj0⟩⟩ := h
   set P := s.filter (fun i => 0 < c i) with hP
   set N := s.filter (fun i => c i < 0) with hN
@@ -37,11 +37,11 @@ theorem sign_lemma {κ : Type} (s : Finset κ) (u : κ → V4) (c : κ → ℝ)
     refine Finset.sum_congr rfl fun i _ => ?_
     by_cases h1 : 0 < c i
     · have h2 : ¬ c i < 0 := by linarith
-      rw [if_pos h1, if_neg h2, sub_zero]
+      rw [ite_eq_left h1, ite_eq_right h2, sub_zero]
     · by_cases h2 : c i < 0
-      · rw [if_neg h1, if_pos h2, zero_sub, neg_smul, neg_neg]
+      · rw [ite_eq_right h1, ite_eq_left h2, zero_sub, neg_smul, neg_neg]
       · have h3 : c i = 0 := by linarith
-        rw [if_neg h1, if_neg h2, h3, zero_smul, sub_zero]
+        rw [ite_eq_right h1, ite_eq_right h2, h3, zero_smul, sub_zero]
   have hξη : ξ = η := by
     have := hrel
     rw [hsplit] at this
@@ -130,7 +130,7 @@ theorem core {κ : Type} [Fintype κ] [Nonempty κ] (X : Set V4) (u : κ → V4)
   -- (c): `q` is the orthogonal projection of `o` on the affine span `A`
   set A := affineSpan ℝ (Set.range u) with hA
   have hmem : ∀ i, u i ∈ A := fun i => subset_affineSpan ℝ _ ⟨i, rfl⟩
-  haveI : Nonempty A := ⟨⟨u i0, hmem i0⟩⟩
+  have : Nonempty A := ⟨⟨u i0, hmem i0⟩⟩
   set q : V4 := (EuclideanGeometry.orthogonalProjection A o : V4) with hq
   have hqA : q ∈ A := EuclideanGeometry.orthogonalProjection_mem o
   have hPy : ∀ i, dist (u i) q ^ 2 = r ^ 2 - dist o q ^ 2 := by
@@ -214,7 +214,7 @@ theorem core {κ : Type} [Fintype κ] [Nonempty κ] (X : Set V4) (u : κ → V4)
   have hV : ∀ z ∈ X, z ∉ Set.range u → ρ < dist z q := by
     intro z hz hzr
     by_contra hle
-    push_neg at hle
+    push Not at hle
     have hzq2 : dist z q ^ 2 ≤ ρ ^ 2 := by nlinarith [mul_le_mul hle hle dist_nonneg hρ0]
     have hneg_z : ∀ i, inner ℝ (z - q) (u i - q) < 0 := by
       intro i
@@ -239,7 +239,7 @@ theorem lem_sites : LemSites := by
   unfold LemSites
   intro ι _ X v hX hinj hvX h2 o r hr hd
   classical
-  haveI : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
+  have : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨i0⟩ := ‹Nonempty ι›
   obtain ⟨hI, hr2, hind, q, ρ, hcirc, horth, huniq, hnegq, hβ, hV⟩ := core X v hX hinj hvX o r hr hd
   -- every circumcenter of `v` is `(q, ρ)`
@@ -259,12 +259,12 @@ theorem lem_sites : LemSites := by
     intro q₁ ρ₁ h₁ T hTne hTu q' ρ' h'
     obtain ⟨-, hρ₁⟩ := hsame q₁ ρ₁ h₁
     rw [hρ₁]
-    haveI : Nonempty T := hTne.to_subtype
-    haveI : Fintype T := Fintype.ofFinite T
+    have : Nonempty T := hTne.to_subtype
+    have : Fintype T := Fintype.ofFinite T
     obtain ⟨t0, ht0⟩ := hTne
     have hj : ∃ j, j ∉ T := by
       by_contra hc
-      push_neg at hc
+      push Not at hc
       exact hTu (Set.eq_univ_of_forall hc)
     obtain ⟨j, hjT⟩ := hj
     -- `ρ² = ρ'² + |q − q'|²`, by Pythagoras
@@ -274,7 +274,7 @@ theorem lem_sites : LemSites := by
     have hρ'0 : 0 ≤ ρ' := by rw [← h'.2 ⟨t0, ht0⟩]; exact dist_nonneg
     have hρ0 : 0 ≤ ρ := by rw [← hcirc.2 i0]; exact dist_nonneg
     by_contra hle
-    push_neg at hle
+    push Not at hle
     have hqq : ‖q - q'‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖q - q'‖]
     have hqq' : q = q' := by
       have : ‖q - q'‖ = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hqq

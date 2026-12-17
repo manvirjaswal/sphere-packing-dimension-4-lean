@@ -134,14 +134,14 @@ theorem deg_bound (x : XB) (β0 β1 β2 : ℝ) (h1 : 0 ≤ β1) (h2 : 0 ≤ β2)
     rw [Finset.sum_Ico_eq_sum_range, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Finset.mem_range] at hk
-    simp only [mB, show ¬ (1 + k = 0) by omega, show 1 + k ≤ 90 by omega, if_false, if_true,
+    simp only [mB, show ¬ (1 + k = 0) by omega, show 1 + k ≤ 90 by omega, ite_false, ite_true,
       Nat.add_sub_cancel_left]
   have e2 : ∑ a ∈ Ico 91 4162, (if a = 0 then β0 else if a ≤ 90 then β1 else β2) * mB x a ^ 2 =
       β2 * ∑ k ∈ range 4071,
           (pairs2.toList[k]?).elim 0 fun p => (xFree x p.1 * xFree x p.2) ^ 2 := by
     rw [Finset.sum_Ico_eq_sum_range, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k hk => ?_
-    simp only [mB, show ¬ (91 + k = 0) by omega, show ¬ (91 + k ≤ 90) by omega, if_false,
+    simp only [mB, show ¬ (91 + k = 0) by omega, show ¬ (91 + k ≤ 90) by omega, ite_false,
       Nat.add_sub_cancel_left, Array.getElem?_toList]
     rcases pairs2[k]? with _ | ⟨v, w⟩ <;> simp
   rw [e0, e1, e2]

@@ -106,11 +106,11 @@ theorem lt_count_iff (h : Fin n → ℝ) (hm : Monotone h) (r : ℝ) (i : Fin n)
     have := card_le_card hsub
     rw [Fin.card_Iic] at this; omega
   · intro hi
-    by_contra hc; push_neg at hc
+    by_contra hc; push Not at hc
     have hsub : univ.filter (fun j => h j ≤ r) ⊆ Iio i := by
       intro j hj; simp only [mem_filter, mem_univ, true_and] at hj
       simp only [mem_Iio]
-      by_contra hji; push_neg at hji
+      by_contra hji; push Not at hji
       have := hm hji; linarith
     have := card_le_card hsub
     rw [Fin.card_Iio] at this; omega
@@ -128,7 +128,7 @@ theorem last_step_a (H : PropMixed) (hm : Monotone (fun i => ‖z i‖)) (hr : �
     (hs : Sep 1 z) (hsum : 24 ≤ ∑ i, g ‖z i‖) (R : ℝ) (hrow : (n, R) ∈
       ([(25, 1.021), (26, 1.070), (27, 1.100)] : List (ℕ × ℝ))) (hn : 0 < n) :
     R < ‖z ⟨n - 1, by omega⟩‖ := by
-  by_contra hle; push_neg at hle
+  by_contra hle; push Not at hle
   have hz := injective_of_sep one_pos hs
   have h1 := H.1 n R hrow (univ.image z) (by rw [card_image_of_injective _ hz]; simp)
     (by

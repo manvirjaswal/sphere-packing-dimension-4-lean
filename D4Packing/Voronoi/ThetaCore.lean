@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.MeasureTheory.Function.Jacobian
+import D4Packing.StatementDefs
 
 /-!
 # The change of variables for the fraction `Θ`
@@ -38,19 +39,19 @@ theorem hasFDerivAt_phi3 (f2 f3 f4 : ℝ) (x : Fin 3 → ℝ) :
     have e : (fun y => phi3 f2 f3 f4 y 0) = fun y => y 0 * f2 := by funext y; simp [phi3]
     rw [e]
     refine (h0.mul_const f2).congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
-    simp [jac3, dotProduct, Fin.sum_univ_three] <;> ring
+    simp [jac3, dotProduct, Fin.sum_univ_three]
   have c1 : HasFDerivAt (fun y => phi3 f2 f3 f4 y 1) ((ContinuousLinearMap.proj 1).comp
       (Matrix.toLin' (jac3 f2 f3 f4 x)).toContinuousLinearMap) x := by
     have e : (fun y => phi3 f2 f3 f4 y 1) = fun y => y 0 * y 1 * f3 := by funext y; simp [phi3]
     rw [e]
     refine ((h0.mul h1).mul_const f3).congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
-    simp [jac3, dotProduct, Fin.sum_univ_three] <;> ring
+    simp [jac3, dotProduct, Fin.sum_univ_three]; ring
   have c2 : HasFDerivAt (fun y => phi3 f2 f3 f4 y 2) ((ContinuousLinearMap.proj 2).comp
       (Matrix.toLin' (jac3 f2 f3 f4 x)).toContinuousLinearMap) x := by
     have e : (fun y => phi3 f2 f3 f4 y 2) = fun y => y 0 * y 2 * f4 := by funext y; simp [phi3]
     rw [e]
     refine ((h0.mul h2).mul_const f4).congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
-    simp [jac3, dotProduct, Fin.sum_univ_three] <;> ring
+    simp [jac3, dotProduct, Fin.sum_univ_three]; ring
   intro i
   fin_cases i
   exacts [c0, c1, c2]

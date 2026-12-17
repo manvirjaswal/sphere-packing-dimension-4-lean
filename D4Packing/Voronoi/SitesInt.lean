@@ -72,7 +72,7 @@ theorem lintegral_PX1 (hh : 0 < h) (hρ : 0 < ρ) :
     · rw [Set.indicator_of_mem hc]
       have e : {r : ℝ | 0 < r ∧ (c, r) ∈ PX1 h ρ} = Ioc 0 (ρ * c / h) := by
         ext r
-        simp only [PX1, mem_setOf_eq, mem_Ioc]
+        simp only [PX1, mem_ofPred_eq, mem_Ioc]
         rw [le_div_iff₀ hh]
         exact ⟨fun h' => ⟨h'.1, h'.2.1⟩, fun h' => ⟨h'.1, h'.2, hc.2⟩⟩
       rw [e]
@@ -85,7 +85,7 @@ theorem lintegral_PX1 (hh : 0 < h) (hρ : 0 < ρ) :
     · rw [Set.indicator_of_notMem hc]
       have e : {r : ℝ | 0 < r ∧ (c, r) ∈ PX1 h ρ} = ∅ := by
         ext r
-        simp only [PX1, mem_setOf_eq, mem_empty_iff_false, iff_false]
+        simp only [PX1, mem_ofPred_eq, mem_empty_iff_false, iff_false]
         rintro ⟨hr, h1, h2⟩
         apply hc
         refine ⟨?_, h2⟩
@@ -118,7 +118,7 @@ theorem lintegral_PX2 (hh : 0 < h) (h2 : 0 < f2) (hρ : 0 < ρ) :
     · rw [Set.indicator_of_mem hp]
       have e : {r : ℝ | 0 < r ∧ (p, r) ∈ PX2 h f2 ρ} = Ioc 0 (ρ * p.2 / f2) := by
         ext r
-        simp only [PX2, mem_setOf_eq, mem_Ioc]
+        simp only [PX2, mem_ofPred_eq, mem_Ioc]
         rw [le_div_iff₀ h2]
         exact ⟨fun h' => ⟨h'.1, h'.2.1⟩, fun h' => ⟨h'.1, h'.2, hp.2.1, hp.2.2⟩⟩
       rw [e]
@@ -133,7 +133,7 @@ theorem lintegral_PX2 (hh : 0 < h) (h2 : 0 < f2) (hρ : 0 < ρ) :
     · rw [Set.indicator_of_notMem hp]
       have e : {r : ℝ | 0 < r ∧ (p, r) ∈ PX2 h f2 ρ} = ∅ := by
         ext r
-        simp only [PX2, mem_setOf_eq, mem_empty_iff_false, iff_false]
+        simp only [PX2, mem_ofPred_eq, mem_empty_iff_false, iff_false]
         rintro ⟨hr, h1, h1', h1''⟩
         apply hp
         refine ⟨?_, h1', h1''⟩
@@ -169,7 +169,7 @@ theorem lintegral_PX2 (hh : 0 < h) (h2 : 0 < f2) (hρ : 0 < ρ) :
     · rw [Set.indicator_of_mem hc]
       have e : {c1 : ℝ | (c0, c1) ∈ S} = Icc 0 (f2 * c0 / h) := by
         ext c1
-        simp only [hS, mem_setOf_eq, mem_Icc]
+        simp only [hS, mem_ofPred_eq, mem_Icc]
         rw [le_div_iff₀ hh]
         exact ⟨fun h' => ⟨h'.1, h'.2.1⟩, fun h' => ⟨h'.1, h'.2, hc.2⟩⟩
       rw [e, lintegral_pow_Icc 2 (by positivity) (by have := hc.1; positivity)]
@@ -179,7 +179,7 @@ theorem lintegral_PX2 (hh : 0 < h) (h2 : 0 < f2) (hρ : 0 < ρ) :
     · rw [Set.indicator_of_notMem hc]
       have e : {c1 : ℝ | (c0, c1) ∈ S} = ∅ := by
         ext c1
-        simp only [hS, mem_setOf_eq, mem_empty_iff_false, iff_false]
+        simp only [hS, mem_ofPred_eq, mem_empty_iff_false, iff_false]
         rintro ⟨h0, h1, h1'⟩
         apply hc
         refine ⟨?_, h1'⟩

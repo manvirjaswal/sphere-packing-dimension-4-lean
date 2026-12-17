@@ -3,39 +3,18 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.FromRows
 import D4Packing.Capture.MidRangeCoeffs
 
 /-!
 # Proposition 5.3 from rational certificates
 
-The certificates of Proposition 5.3 as rational data: the class A identities with their rational
-parameters and coefficients, and the class B certificates on their three intervals. Only the
-parameters of the class A identities and the ends of the class B intervals are fixed; the rest is
-any data that passes the checks.
+The rational class A and B checks give the certified rows and Proposition 5.3. The
+fixed class A parameters are in `D4Packing.StatementData.Capture`.
 -/
 
 namespace D4Packing.Capture.Files
-
-/-- A class A identity of Section D.6 with the real parameters `P` has a rational certificate:
-rational parameters equal to `P`, the shift included, and coefficients that pass the check
-`CheckAC`. -/
-def ARowDataCheck (P : RowP) : Prop :=
-  ∃ q d, RowPQ.toReal q = P ∧ CheckAC q d
-
-/-- The rational certificates of the 48 class A identities on cells and of the three along
-`ρ = 3/5, 9/20, 3/10`. -/
-def CapADataCheck : Prop :=
-  (∀ k : Fin 48, ARowDataCheck (cellP k)) ∧
-    ARowDataCheck ladder1 ∧ ARowDataCheck ladder2 ∧ ARowDataCheck ladder3
-
-/-- The three class B certificates of Section D.6, on `[49/100, 1521/2500]`, `[1521/2500, 289/400]`
-and `[289/400, 3/4]`, each passing the check `CheckBC` of its identity and of the weighted row-sum
-bound. -/
-def CapBDataCheck : Prop :=
-  (∃ d, CheckBC (49 / 100) (1521 / 2500) d) ∧
-  (∃ d, CheckBC (1521 / 2500) (289 / 400) d) ∧
-  (∃ d, CheckBC (289 / 400) (3 / 4) d)
 
 lemma capARow_of_data {P : RowP} (hs : 0 ≤ P.s) (h : ARowDataCheck P) : CapARowCheck P := by
   obtain ⟨q, d, rfl, hc⟩ := h

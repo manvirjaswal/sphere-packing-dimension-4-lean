@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import D4Packing.Capture.LowRangeFileDecode
+import D4Packing.StatementDefs
+import Lean.Data.Json
 import D4Packing.Capture.LowRange
 
 /-!
@@ -22,9 +23,5 @@ noncomputable def RowDataQ.toReal (d : RowDataQ) : RowData where
   cs := d.cs.map fun w => (w.1, w.2.1, (w.2.2 : ℝ))
   links := d.links.map fun l => (l.1, l.2.1, (l.2.2 : ℝ))
 
-/-- The parameters of a class A identity, cast from `ℚ` to `ℝ`. -/
-noncomputable def RowPQ.toReal (q : RowPQ) : RowP :=
-  { rho := q.rho, a_lo := q.a_lo, a_hi := q.a_hi, t_lo := q.t_lo, defect_max := q.defect_max,
-    sigma_max := q.sigma_max, gamma := q.gamma, s := q.s }
 
 end D4Packing.Capture.Files

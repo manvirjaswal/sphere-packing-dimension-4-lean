@@ -48,7 +48,7 @@ theorem lem_flag_three (hsites : LemSites) (hsm : SmallSet X x) (hk : k = 2) (Γ
     finrank_dir hsites hX hc (by norm_num)
   have hT := apexMeas_eq_toSphere x (by norm_num) hΓm hΓ (by rw [hdim])
   set D := (affineSpan ℝ (range x)).direction with hD
-  haveI : Nontrivial Dᗮ := Module.nontrivial_of_finrank_pos (by rw [hdim]; norm_num)
+  have : Nontrivial Dᗮ := Module.nontrivial_of_finrank_pos (by rw [hdim]; norm_num)
   have hs1 : 0 < sI x 1 := by
     have := sI_strict hsites hX hc (i := 0) (by norm_num)
     rwa [sI_zero] at this
@@ -118,7 +118,7 @@ theorem lem_flag_three (hsites : LemSites) (hsm : SmallSet X x) (hk : k = 2) (Γ
     rw [orthonormal_iff_ite]
     intro i j
     have h21 : inner ℝ e2 e1 = (0 : ℝ) := by rw [real_inner_comm]; exact h12
-    fin_cases i <;> fin_cases j <;> simp [real_inner_self_eq_norm_sq, hn1, hn2, h12, h21]
+    fin_cases i <;> fin_cases j <;> simp [hn1, hn2, h12, h21]
   obtain ⟨Φ, hΦ, hΦv⟩ := exists_frame_equiv (L := D) (n := 2) hdimD ![e1, e2] hon
     (fun i => by fin_cases i; exacts [he1, he2])
   set κ : ℝ × ℝ ≃ᵐ D := MeasurableEquiv.finTwoArrow.symm.trans Φ with hκdef
@@ -139,7 +139,7 @@ theorem lem_flag_three (hsites : LemSites) (hsm : SmallSet X x) (hk : k = 2) (Γ
     ring
   have hD2 : Dfun 2 s1 s2 2 2 = f2 * ρ ^ 2 := by
     unfold Dfun
-    rw [if_neg (by norm_num), if_pos rfl]
+    rw [ite_eq_right (by norm_num), ite_eq_left rfl]
   have hcast : ((4 : ℝ) - ((2 : ℕ) : ℝ)) = 2 := by norm_num
   refine ⟨?_, ?_, ?_⟩
   · -- the volume

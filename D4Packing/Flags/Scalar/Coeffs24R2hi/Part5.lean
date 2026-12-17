@@ -3,8 +3,10 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import D4Packing.Flags.Scalar.Ineq24Ranges
+import D4Packing.Flags.Scalar.Coeffs24Slices
 import D4Packing.Flags.Scalar.Data24
+
+import D4Packing.Flags.Scalar.Coeffs24G2.Rows
 
 /-!
 # The data of `q4R2hi`, rows 28–34
@@ -16,9 +18,50 @@ kernel reduction.
 namespace D4Packing.Scalar
 
 set_option maxHeartbeats 0 in
+private theorem q4d_R2hi_row28 : okD dR2hi ((q4R2hi.drop 28).take 1) ((data_q4R2hi.drop 28).take 1) = true := by
+  rw [q4R2hi, q4Gk, q4G2, q4G2Coeffs_eq]
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+private theorem q4d_R2hi_row29 : okD dR2hi ((q4R2hi.drop 29).take 1) ((data_q4R2hi.drop 29).take 1) = true := by
+  rw [q4R2hi, q4Gk, q4G2, q4G2Coeffs_eq]
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+private theorem q4d_R2hi_row30 : okD dR2hi ((q4R2hi.drop 30).take 1) ((data_q4R2hi.drop 30).take 1) = true := by
+  rw [q4R2hi, q4Gk, q4G2, q4G2Coeffs_eq]
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+private theorem q4d_R2hi_row31 : okD dR2hi ((q4R2hi.drop 31).take 1) ((data_q4R2hi.drop 31).take 1) = true := by
+  rw [q4R2hi, q4Gk, q4G2, q4G2Coeffs_eq]
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+private theorem q4d_R2hi_row32 : okD dR2hi ((q4R2hi.drop 32).take 1) ((data_q4R2hi.drop 32).take 1) = true := by
+  rw [q4R2hi, q4Gk, q4G2, q4G2Coeffs_eq]
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+private theorem q4d_R2hi_row33 : okD dR2hi ((q4R2hi.drop 33).take 1) ((data_q4R2hi.drop 33).take 1) = true := by
+  rw [q4R2hi, q4Gk, q4G2, q4G2Coeffs_eq]
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+private theorem q4d_R2hi_row34 : okD dR2hi ((q4R2hi.drop 34).take 1) ((data_q4R2hi.drop 34).take 1) = true := by
+  rw [q4R2hi, q4Gk, q4G2, q4G2Coeffs_eq]
+  decide +kernel
+
+set_option maxHeartbeats 0 in
 /-- The rows 28–34 of `dR2hi · q4R2hi` are integers, those of `data_q4R2hi`. -/
 theorem q4d_R2hi_part5 :
-    okD dR2hi ((q4R2hi.drop 28).take 7) ((data_q4R2hi.drop 28).take 7) = true := by
-  decide +kernel
+    okD dR2hi ((q4R2hi.drop 28).take 7) ((data_q4R2hi.drop 28).take 7) = true :=
+  okD_take_next 28 6 29 rfl q4d_R2hi_row28 <|
+    okD_take_next 29 5 30 rfl q4d_R2hi_row29 <|
+    okD_take_next 30 4 31 rfl q4d_R2hi_row30 <|
+    okD_take_next 31 3 32 rfl q4d_R2hi_row31 <|
+    okD_take_next 32 2 33 rfl q4d_R2hi_row32 <|
+    okD_take_next 33 1 34 rfl q4d_R2hi_row33 <|
+    q4d_R2hi_row34
 
 end D4Packing.Scalar

@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Basic.Defs
 
 /-!
@@ -22,10 +23,6 @@ open Real
 
 namespace D4Packing
 
-/-- The point set `√2 D₄ = {√2 v : v ∈ ℤ⁴, v₁ + v₂ + v₃ + v₄ even}` in `EuclideanSpace ℝ (Fin 4)`.
--/
-noncomputable def D4set : Set (EuclideanSpace ℝ (Fin 4)) :=
-  {x | ∃ v ∈ Submodule.evenLattice ℝ 4, x = √2 • (WithLp.equiv 2 (Fin 4 → ℝ)).symm v}
 
 /-- The bound of Theorem 1.1: every packing of unit balls in `ℝ⁴` has density at most `π²/16`. -/
 def DensityBound : Prop :=

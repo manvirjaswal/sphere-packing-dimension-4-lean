@@ -116,8 +116,9 @@ theorem delFacts {ι : Type*} [Fintype ι] [DecidableEq ι] {v : ι → V4} (hS 
     have : 1 < Fintype.card ι := by omega
     obtain ⟨j, hj⟩ := Fintype.exists_ne_of_one_lt_card this i
     exact ⟨⟨j, hj⟩⟩
-  have hsub : ∀ i, ∃ q' s', s' ≤ sOf v ∧ Face (del v i) q' s' := fun i =>
-    @face_del _ _ _ _ _ _ hF i (hne i)
+  have hsub : ∀ i, ∃ q' s', s' ≤ sOf v ∧ Face (del v i) q' s' := fun i => by
+    have : Nonempty {j // j ≠ i} := hne i
+    exact face_del hF i
   choose q' s' _ hF' using hsub
   have hs' : ∀ i, s' i = sOf (del v i) := by
     intro i
@@ -188,7 +189,7 @@ theorem prop_scalar (hF : ScalarIneqs F) {ι : Type*} [Fintype ι] [DecidableEq 
   have hp4 : pm 4 1 = 0 := by unfold pm Lm; norm_num
   have hp5 : pm 5 1 = 0 := by unfold pm Lm; norm_num
   have hH1 := hA.H_nonneg 1 zero_le_one le_rfl
-  simp only [hp4, hp5, mul_zero, add_zero, sub_self, div_one] at h6 h7
+  simp only [hp4, hp5, mul_zero, add_zero, div_one] at h6 h7
   have hF0011 : 0 ≤ F 0 0 1 1 := by linarith
   unfold expF
   split_ifs with c2 c3 c4

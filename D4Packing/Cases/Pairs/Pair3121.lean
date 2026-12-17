@@ -57,7 +57,7 @@ theorem start23 (C : Check2302) : ∀ Y, InOut 23 2 Y → ∑ y ∈ Y, K1 ‖y�
     · obtain ⟨i, hi, hs⟩ := hbig
       have h1 := single_le_sum (f := l) (fun j _ => hl0 j) (mem_univ i)
       have h2 : K1 2.115 - K1 2.274 ≤ l i := by
-        simp only [hl, if_neg (by omega : ¬ i.val < 23)]
+        simp only [hl, ite_eq_right (by omega : ¬ i.val < 23)]
         linarith [K1_anti (by norm_num : (2 : ℝ) ≤ 2.274) hs.le]
       linarith
     · push Not at hbig
@@ -152,7 +152,7 @@ theorem lemma_ladders_c (C : Check2302) (R : Rungs23) :
 
 /-- The pairs `(23 + m, 23)`, `3 ≤ m ≤ 8`, by Lemma E.1 (c). -/
 theorem pair_23 (C : Check2302) (R : Rungs23) (n : ℕ) (hn : n - 23 ∈ [3, 4, 5, 6, 7, 8])
-    (h23 : 23 ≤ n) :
+    (_h23 : 23 ≤ n) :
     PairBound n 23 := by
   intro y hmono hnorm hsep hN
   obtain ⟨hio, hsum⟩ := inout_of_family y hnorm hsep hN

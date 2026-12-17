@@ -47,19 +47,19 @@ theorem lf_ofFn {m : ℕ} (g : Fin (m + 1) → ℤ) (x : ℝ × (Fin m → ℝ))
     simp [List.getD_eq_getElem?_getD, Fin.succ]
 
 theorem getD_rep (m t : ℕ) (c : ℤ) (h : t < m) : (List.replicate m c).getD t 0 = c := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_replicate, h]
+  simp [List.getD_eq_getElem?_getD, h]
 
 theorem getD_rep0 (m t : ℕ) : (List.replicate m (0 : ℤ)).getD t 0 = 0 := by
   simp [List.getD_eq_getElem?_getD, List.getElem?_replicate]; split <;> rfl
 
 theorem lf_X {m : ℕ} (c : ℤ) (x : ℝ × (Fin m → ℝ)) : lf (c :: List.replicate m 0) x = c * x.1 := by
-  simp [lf, getD_rep0]
+  simp [lf]
 
 theorem lf_y0 {k : ℕ} (x : ℝ × (Fin (k + 2) → ℝ)) :
     lf (0 :: 1 :: List.replicate (k + 1) 0) x = x.2 0 := by
   simp only [lf, List.getD_cons_zero, Int.cast_zero, zero_mul, zero_add]
   rw [Fin.sum_univ_succ]
-  simp [getD_rep0]
+  simp
 
 theorem lf_chain {k : ℕ} (t : ℕ) (ht : t < k + 1) (x : ℝ × (Fin (k + 2) → ℝ)) :
     lf (chainRow (k + 2) t) x = x.2 ⟨t + 1, by omega⟩ - x.2 ⟨t, by omega⟩ := by
@@ -88,7 +88,7 @@ theorem lf_F {k : ℕ} (x : ℝ × (Fin (k + 2) → ℝ)) :
       15900000000 * x.1 + 12162000000 * (x.2 0 + x.2 1) := by
   simp only [lf, List.getD_cons_zero]
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
-  simp [getD_rep0]; ring
+  simp; ring
 
 theorem lf_G {m : ℕ} (x : ℝ × (Fin m → ℝ)) :
     lf (1000000 :: List.replicate m 560000) x = 1000000 * x.1 + 560000 * ∑ t, x.2 t := by
@@ -102,7 +102,7 @@ theorem lf_G {m : ℕ} (x : ℝ × (Fin m → ℝ)) :
 theorem poly23_eq (k Rn dn j : ℕ) :
     Poly23 k ((Rn : ℝ) / 1000) ((dn : ℝ) / 1000000) j = poly (k + 2) (rows23 (k + 2) Rn dn j) := by
   ext x
-  simp only [Poly23, poly, rows23, Set.mem_setOf_eq, List.forall_mem_append, List.forall_mem_cons,
+  simp only [Poly23, poly, rows23, Set.mem_ofPred_eq, List.forall_mem_append, List.forall_mem_cons,
     List.forall_mem_map, List.mem_range, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
         and_true,
     show k + 2 - 1 = k + 1 by omega, show k + 2 - 2 = k by omega]

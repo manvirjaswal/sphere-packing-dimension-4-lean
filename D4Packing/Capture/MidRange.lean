@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.MidRangeGeometry
 import D4Packing.Capture.LowRangeConfig
 import D4Packing.Capture.RowConclusions
@@ -52,25 +53,9 @@ def StatB (x : XB) : Prop := ∀ k l : Fin 4, k < l → ∑ i, ∑ a, x.τ i a *
 /-- `M = Σ_i (n_i² + |τ_i|²)`, which is `t` on `V`. -/
 def MB (x : XB) : ℝ := ∑ i, (x.n i ^ 2 + ∑ a, x.τ i a ^ 2)
 
-/-- Adjacency of two roots: inner product `1/2`. -/
-def Adj (i j : Fin 24) : Prop := ∑ k, ckI i k * ckI j k = 2
-
-/-- Adjacency of two roots is decidable. -/
-instance (i j : Fin 24) : Decidable (Adj i j) := by unfold Adj; infer_instance
-
 /-- The form `c_ij = 318/625 − ⟨w_i, w_j⟩`. -/
 noncomputable def capB (x : XB) (i j : Fin 24) : ℝ := CAP - ⟪U i + eB x i, U j + eB x j⟫
 
-/-- The names of the forms of a class B certificate. -/
-inductive BForm
-  /-- `t − T₀`. -/
-  | a
-  /-- `T₁ − t`. -/
-  | b
-  /-- The mean `c̄` of the 96 forms `c_ij` on adjacent roots. -/
-  | cbar
-  /-- `c_ij`, for adjacent roots `i`, `j`. -/
-  | cap (i j : Fin 24)
 
 /-- The values of the forms: `a = t − T₀`, `b = T₁ − t`, `c̄ = (1/96) Σ_{edges} c`, `c_ij`. -/
 noncomputable def bval (T0 T1 : ℝ) (x : XB) : BForm → ℝ

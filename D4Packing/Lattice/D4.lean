@@ -79,7 +79,7 @@ theorem mem_evenLatticeInt {v : Fin 4 → ℤ} : v ∈ Submodule.evenLatticeInt 
 
 theorem D4set_eq : D4set = (D4lat : Set E4) := by
   ext x
-  simp only [D4set, Set.mem_setOf_eq, SetLike.mem_coe, mem_D4lat]
+  simp only [D4set, Set.mem_ofPred_eq, SetLike.mem_coe, mem_D4lat]
   constructor
   · rintro ⟨v, hv, rfl⟩
     simp only [Submodule.evenLattice, Submodule.mem_map] at hv
@@ -90,7 +90,7 @@ theorem D4set_eq : D4set = (D4lat : Set E4) := by
     refine ⟨![n 0, n 0 + n 1, k - n 3, k], ?_⟩
     ext j
     rw [sum_d4vec]
-    fin_cases j <;> simp [Fin.sum_univ_four, d4row, WithLp.equiv, LinearMap.intCast] <;> linarith
+    fin_cases j <;> simp [Fin.sum_univ_four, d4row, WithLp.equiv, LinearMap.intCast]; linarith
   · rintro ⟨g, rfl⟩
     refine ⟨fun j => ∑ i, (g i : ℝ) * d4row i j, ?_, ?_⟩
     · simp only [Submodule.evenLattice, Submodule.mem_map]
@@ -109,7 +109,7 @@ theorem d4_min_int (g : Fin 4 → ℤ) (hg : g ≠ 0) :
     2 ≤ g 0 ^ 2 + (g 1 - g 0) ^ 2 + (g 2 + g 3 - g 1) ^ 2 + (g 3 - g 2) ^ 2 := by
   have hnz : g 0 ≠ 0 ∨ g 1 - g 0 ≠ 0 ∨ g 2 + g 3 - g 1 ≠ 0 ∨ g 3 - g 2 ≠ 0 := by
     by_contra h
-    push_neg at h
+    push Not at h
     apply hg
     funext i
     fin_cases i <;> simp <;> omega

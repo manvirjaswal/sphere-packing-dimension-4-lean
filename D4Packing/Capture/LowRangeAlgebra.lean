@@ -3,19 +3,16 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.LowRangeFile
 import D4Packing.Capture.RuleGeneric
 import D4Packing.Capture.CoeffTests
 
 /-!
-# The class A quantity `γ − t + ŝG − Q` over any commutative `ℚ`-algebra
+# Evaluation and maps for the class A expression
 
-The functions of `LowRange.lean` (`Xv`, `utau`, `T`, `pairSum`, `fval`, `link`, `G`, `zval`, `Qd`)
-for rational parameters and coefficients, over any commutative `ℚ`-algebra `R`. On `ℝ` they are the
-real ones (`RG_real`), and they commute with `ℚ`-algebra maps (`map_RG`). With `R` a polynomial ring
-this states the identity of a class A certificate as an identity of polynomials. The inner products
-of roots and frame vectors are rational: `⟨f_{j,a}, u_k⟩ = fuQ`, `⟨f_{i,a}, f_{j,b}⟩ = ffQ`,
-`⟨u_i, u_j⟩ = uuQ`.
+On `ℝ` the algebraic functions defined in `D4Packing.StatementDefs` agree with the
+real expressions of Proposition 5.3. They commute with `ℚ`-algebra maps.
 -/
 
 open scoped RealInnerProductSpace
@@ -23,13 +20,6 @@ open Finset
 
 namespace D4Packing.Capture.Files
 
-/-- The inner product `⟨f_{j,a}, u_k⟩`, a rational number. -/
-def fuQ (j : Fin 24) (a : Fin 3) (k : Fin 24) : ℚ := ((∑ m, frI j a m * ckI k m : ℤ) : ℚ) / 4
-/-- The inner product `⟨f_{i,a}, f_{j,b}⟩`, a rational number. -/
-def ffQ (i : Fin 24) (a : Fin 3) (j : Fin 24) (b : Fin 3) : ℚ :=
-    ((∑ m, frI i a m * frI j b m : ℤ) : ℚ) / 4
-/-- The inner product `⟨u_i, u_j⟩`, a rational number. -/
-def uuQ (i j : Fin 24) : ℚ := ((∑ m, ckI i m * ckI j m : ℤ) : ℚ) / 4
 
 lemma F_U_q (j : Fin 24) (a : Fin 3) (k : Fin 24) : ⟪F j a, U k⟫ = (fuQ j a k : ℝ) := by
   rw [inner_eq]; simp only [F, U, PiLp.toLp_apply, fuQ]; push_cast; rw [Finset.sum_div]
@@ -43,14 +33,6 @@ lemma F_F_q (i : Fin 24) (a : Fin 3) (j : Fin 24) (b : Fin 3) :
 lemma U_U_q (i j : Fin 24) : ⟪U i, U j⟫ = (uuQ i j : ℝ) := by
   rw [U_inner, uuQ]; push_cast; rfl
 
-/-- A point `y = (1, c, α, X)` of the coordinates of the class A identities over `R`. -/
-structure YG (R : Type*) where
-  /-- The frame coordinates `c_{r,a}`. -/
-  c : Fin 24 → Fin 3 → R
-  /-- The squared displacements `α_r`. -/
-  al : Fin 24 → R
-  /-- The inner products `X_rs`, used for `r < s`. -/
-  X : Fin 24 → Fin 24 → R
 
 /-- The image of a point under a map of the coordinates. -/
 def YG.map {R S : Type*} (f : R → S) (y : YG R) : YG S :=
@@ -63,64 +45,6 @@ section Gen
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 local notation "q" => algebraMap ℚ R
-
-/-- `Xv` over `R`. -/
-def XvG (y : YG R) (i j : Fin 24) : R :=
-    if i = j then y.al i else if i < j then y.X i j else y.X j i
-
-/-- `utau` over `R`. -/
-def utauG (y : YG R) (k j : Fin 24) : R := ∑ a, q (fuQ j a k) * y.c j a
-
-/-- `T` over `R`. -/
-def TG (y : YG R) : R := ∑ i, y.al i
-
-/-- `pairSum` over `R`. -/
-def pairSumG (y : YG R) : R :=
-  ∑ i, if i < partnerT i then q (1 / 2) * y.al i + q (1 / 2) * y.al (partnerT i) +
-      XvG y i (partnerT i) else 0
-
-/-- `fval` over `R`. -/
-def fvalG (P : RowPQ) (y : YG R) : FName → R
-  | .cap i j => q (318 / 625 - 1 / 2) - utauG y i j - utauG y j i + q (1 / 4) * y.al i +
-      q (1 / 4) * y.al j - XvG y i j
-  | .defect j => q P.defect_max - q (1 / 2) * y.al j - q (1 / 2) * y.al (partnerT j) -
-      XvG y j (partnerT j)
-  | .amax j => y.al 0 - y.al j
-  | .sum i j => y.al i + y.al j + q 2 * XvG y i j
-  | .diff i j => y.al i + y.al j - q 2 * XvG y i j
-  | .one => 1
-  | .a_hi => q P.a_hi - y.al 0
-  | .a_lo => y.al 0 - q P.a_lo
-  | .t_lo => TG y - q P.t_lo
-  | .t_hi => q (P.rho ^ 2) - TG y
-  | .t24 => q 24 * y.al 0 - TG y
-  | .sigma => q P.sigma_max - pairSumG y
-
-/-- `link` over `R`. -/
-def linkG (y : YG R) (i j : Fin 24) : R :=
-  if i = j then y.al i - q (1 / 4) * y.al i ^ 2 - ∑ a, y.c i a ^ 2
-  else XvG y i j - (∑ a, ∑ b, q (ffQ i a j b) * (y.c i a * y.c j b)) +
-    q (1 / 2) * y.al j * utauG y j i + q (1 / 2) * y.al i * utauG y i j -
-    q (uuQ i j / 4) * (y.al i * y.al j)
-
-/-- `G` over `R`. -/
-def GG (y : YG R) : R :=
-  1 + ∑ r, ∑ a, y.c r a ^ 2 + ∑ r, y.al r ^ 2 + ∑ i, ∑ j, if i < j then y.X i j ^ 2 else 0
-
-/-- `zval` over `R`, for a rational matrix `Z`. -/
-def zvalG (y : YG R) (p : Fin 24 → Fin 24) (Z : Fin 24 → Fin 24 → ℚ) : R :=
-  ∑ i, ∑ j, q (Z i j) * XvG y (p i) (p j)
-
-/-- `Qd` over `R`, for rational parameters and coefficients. -/
-def QdG (P : RowPQ) (D : RowDataQ) (y : YG R) : R :=
-  (D.prods.map fun x => q x.2.2 * (fvalG P y x.1 * fvalG P y x.2.1)).sum +
-  (D.zs.map fun z => fvalG P y z.1 * zvalG y z.2.1 z.2.2).sum +
-  (D.cs.map fun w => q w.2.2 * (y.al w.1 * y.al w.2.1 - XvG y w.1 w.2.1 ^ 2)).sum +
-  (D.links.map fun l => q l.2.2 * linkG y l.1 l.2.1).sum
-
-/-- `γ − t + ŝG − Q`, which the identity of a class A certificate shows to be nonnegative at every
-stationary point. -/
-def RG (P : RowPQ) (D : RowDataQ) (y : YG R) : R := q P.gamma - TG y + q P.s * GG y - QdG P D y
 
 end Gen
 

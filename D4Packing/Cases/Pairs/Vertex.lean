@@ -45,7 +45,7 @@ of class `r`, `Σ_{i ≠ i₀} t_i = Σ_r K_r c_r` and
 `Σ_{i ≠ i₀} W_{r_i}(t_i) = Σ_r (K_r W_r(c_r) + (M_r − K_r) W_r(0))`. -/
 theorem vertex_counts {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (cl : ι → κ)
-    (c : κ → ℝ) (hc : ∀ r, c r ≠ 0) (W : κ → ℝ → ℝ) (t : ι → ℝ) (i0 : ι)
+    (c : κ → ℝ) (_hc : ∀ r, c r ≠ 0) (W : κ → ℝ → ℝ) (t : ι → ℝ) (i0 : ι)
     (ht : ∀ i, i ≠ i0 → t i = 0 ∨ t i = c (cl i)) :
     ∑ i ∈ univ.erase i0, t i =
         ∑ r, ((((univ.erase i0).filter (fun i => cl i = r ∧ t i = c r)).card : ℝ) * c r) ∧

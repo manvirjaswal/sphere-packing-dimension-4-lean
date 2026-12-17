@@ -47,7 +47,7 @@ theorem int_lin_pow (A B : ℝ) (j : ℕ) :
       field_simp
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
         (by apply Continuous.intervalIntegrable; fun_prop)]
-    simp only [sub_zero, mul_one, mul_zero, add_zero, zero_add, sub_self, one_mul]
+    simp only [sub_zero, mul_one, mul_zero, add_zero, zero_add, sub_self]
     have hg := Commute.geom_sum₂_mul (Commute.all B A) (j + 1)
     rw [div_sub_div_same, ← hg, div_eq_div_iff (mul_ne_zero hj.ne' hBA) hj.ne']
     have e3 : ∑ i ∈ range (j + 1), B ^ i * A ^ (j + 1 - 1 - i) = ∑ k ∈ range (j + 1), A ^ (j -

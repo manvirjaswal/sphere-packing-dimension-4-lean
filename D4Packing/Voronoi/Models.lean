@@ -84,7 +84,7 @@ theorem image_Bset_one (hh : 0 < h) (hρ : 0 < ρ) :
     have hK' : x 0 ^ 2 * Kq h ρ 0 0 (x 1) (x 2) (x 3) = (x 0 * h) ^ 2 + (x 0 * x 1 * ρ) ^ 2 := by
       unfold Kq Tq; ring
     have a : 0 ≤ x 0 * x 1 * ρ := by positivity
-    simp only [phi4, Q1, mem_setOf_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+    simp only [phi4, Q1, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
     refine ⟨⟨by positivity, by positivity, ?_, by linarith⟩, by positivity, ?_, ?_⟩
     · nlinarith [mul_le_mul_of_nonneg_left h1' (le_of_lt (mul_pos (mul_pos h0 hρ) hh))]
@@ -96,7 +96,7 @@ theorem image_Bset_one (hh : 0 < h) (hρ : 0 < ρ) :
     have hne := hh.ne'
     have ρne := hρ.ne'
     refine ⟨![y 0 / h, y 1 * h / (y 0 * ρ), y 2 / y 1, y 3 / y 1], ?_, ?_⟩
-    · simp only [Bset, mem_setOf_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+    · simp only [Bset, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       have hK' : (y 0 / h) ^ 2 * Kq h ρ 0 0 (y 1 * h / (y 0 * ρ)) (y 2 / y 1) (y 3 / y 1) =
           y 0 ^ 2 + y 1 ^ 2 := by
@@ -119,7 +119,7 @@ theorem image_Bset_two (hh : 0 < h) (h2 : 0 < f2) (hρ : 0 < ρ) :
       unfold Kq Tq; ring
     have a : 0 ≤ x 0 * x 1 * ρ := by positivity
     have x2 : 0 ≤ x 2 := h3.trans h32
-    simp only [phi4, Q2, mem_setOf_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+    simp only [phi4, Q2, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
     refine ⟨⟨by positivity, by positivity, ?_, by positivity, ?_, by linarith⟩, by positivity, ?_⟩
     · nlinarith [mul_le_mul_of_nonneg_left h1' (le_of_lt (mul_pos (mul_pos h0 h2) hh))]
@@ -132,7 +132,7 @@ theorem image_Bset_two (hh : 0 < h) (h2 : 0 < f2) (hρ : 0 < ρ) :
     have f2ne := h2.ne'
     have ρne := hρ.ne'
     refine ⟨![y 0 / h, y 1 * h / (y 0 * f2), y 2 * f2 / (y 1 * ρ), y 3 * f2 / (y 1 * ρ)], ?_, ?_⟩
-    · simp only [Bset, mem_setOf_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+    · simp only [Bset, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       have hK' : (y 0 / h) ^ 2 * Kq h f2 ρ 0 (y 1 * h / (y 0 * f2)) (y 2 * f2 / (y 1 * ρ))
           (y 3 * f2 / (y 1 * ρ)) = y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2 := by
@@ -155,7 +155,7 @@ theorem image_Aset_two (h2 : 0 < f2) (hρ : 0 < ρ) :
     have hK' : x 0 ^ 2 * Tq f2 ρ 0 (x 1) (x 2) = (x 0 * f2) ^ 2 + (x 0 * x 1 * ρ) ^ 2 := by
       unfold Tq; ring
     have x1 : 0 ≤ x 1 := h3.trans h32
-    simp only [phi3, mem_setOf_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+    simp only [phi3, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
     refine ⟨by positivity, by positivity, ?_, by positivity, ?_, by linarith⟩
     · nlinarith [mul_le_mul_of_nonneg_left h2' (le_of_lt (mul_pos (mul_pos h0 hρ) h2))]
@@ -165,7 +165,7 @@ theorem image_Aset_two (h2 : 0 < f2) (hρ : 0 < ρ) :
     have f2ne := h2.ne'
     have ρne := hρ.ne'
     refine ⟨![z 0 / f2, z 1 * f2 / (z 0 * ρ), z 2 * f2 / (z 0 * ρ)], ?_, ?_⟩
-    · simp only [Aset, mem_setOf_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+    · simp only [Aset, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
       have hK' : (z 0 / f2) ^ 2 * Tq f2 ρ 0 (z 1 * f2 / (z 0 * ρ)) (z 2 * f2 / (z 0 * ρ)) =
           z 0 ^ 2 + z 1 ^ 2 := by
@@ -207,7 +207,7 @@ theorem volume_model_theta (h2 : 0 < f2) (hρ : 0 < ρ) :
       E ⁻¹' (Ioo 0 1 ×ˢ (phi3 f2 ρ ρ '' Aset f2 ρ 0)) := by
     rw [image_Aset_two h2 hρ]
     ext y
-    simp only [Q3, mem_setOf_eq, mem_preimage, mem_prod, mem_Ioo, hE]
+    simp only [Q3, mem_ofPred_eq, mem_preimage, mem_prod, mem_Ioo, hE]
     change _ ↔ (0 < y 0 ∧ y 0 < 1) ∧ 0 < y 1 ∧ 0 ≤ y 2 ∧ y 2 * f2 ≤ ρ * y 1 ∧ 0 ≤ y 3 ∧ y 3 ≤ y 2 ∧
       y 1 ^ 2 + y 2 ^ 2 < 1
     tauto

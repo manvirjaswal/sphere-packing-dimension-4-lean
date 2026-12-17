@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Engine.Positivity
 import D4Packing.Engine.ThreePointForms
 import D4Packing.Engine.PoleTerms
@@ -26,20 +26,11 @@ open scoped Classical
 
 /-! ## The system (𝒮) -/
 
-/-- The data of the system (𝒮): the class `r_i` of each point, the mark bounds `ū_r` (`h r`), the
-set `𝒰` of mark vectors, and the functions `β_rs`. -/
-structure System (C ι : Type) where
-  cls : ι → C
-  h : C → ℝ
-  U : Set (ι → ℝ)
-  β : C → C → ℝ → ℝ → ℝ
 
 variable {C ι : Type} [Fintype C] [Fintype ι]
 
 namespace System
 
-/-- The same data as a `D4Packing.Engine.SysS`. -/
-def toSysS (S : System C ι) : D4Packing.Engine.SysS ι C := ⟨S.cls, S.h, S.U, S.β⟩
 
 /-- The conditions on the data that the proofs use: `0 ≤ u_i ≤ ū_{r_i}` and `Σ u_i = 1` on `𝒰`. -/
 def MarksOK (S : System C ι) : Prop :=
@@ -64,74 +55,11 @@ def Sol (S : System C ι) (x : ι → E4) (u : ι → ℝ) : Prop :=
   (∀ i, ‖x i‖ = 1) ∧ u ∈ S.U ∧
     ∀ i j, i ≠ j → inner ℝ (x i) (x j) ≤ S.β (S.cls i) (S.cls j) (u i) (u j)
 
-/-- The labels: plain `r` (second component `false`) for every class, and marked `r′` (second
-component `true`) for the classes with `ū_r > 0` only. -/
-def Lab (S : System C ι) : Type := {l : C × Bool // l.2 = true → 0 < S.h l.1}
-
-noncomputable instance (S : System C ι) : Fintype S.Lab :=
-  @Fintype.ofFinite _ (Subtype.finite)
-
-/-- The plain label `r`. -/
-def plain (S : System C ι) (r : C) : S.Lab := ⟨(r, false), fun hh => absurd hh (by simp)⟩
-
-/-- The marked label `r′` of a class with `ū_r > 0`. -/
-def marked (S : System C ι) (r : C) (hr : 0 < S.h r) : S.Lab := ⟨(r, true), fun _ => hr⟩
-
-/-- The label `ℓ^M_i` of Lemma 4.3: `r_i′` if `i = M` and `r_i` otherwise, where `ū_{r_M} > 0`. -/
-noncomputable def lab (S : System C ι) (M : ι) (hM : 0 < S.h (S.cls M)) (i : ι) : S.Lab :=
-  if i = M then S.marked (S.cls M) hM else S.plain (S.cls i)
-
-/-- The vector `p_i = (1 − u_i) e_{r_i} + u_i e_{r_i′}` of Lemma 4.3 (without the second term when
-`ū_{r_i} = 0`, as there is no marked label then). -/
-noncomputable def pvec (S : System C ι) (u : ι → ℝ) (i : ι) : S.Lab → ℝ := fun l =>
-  if l.1 = (S.cls i, false) then 1 - u i else if l.1 = (S.cls i, true) then u i else 0
-
 /-! ### (G) Two-point forms
 
 `D4Packing.Engine.Zk k x = U_k(x)/(k + 1)` is `Z_k`, the zonal harmonic of `S³` normalized by
 `Z_k(1) = 1`.
 -/
-
-/-- The random form `G_k^rand = Σ_M u_M Σ_{i,j} Q[ℓ^M_i, ℓ^M_j] Z_k(x_ij)` of Lemma 4.3, `M` running
-over the points of classes with `ū_r > 0` and the inner sums over all ordered pairs, `i = j`
-included. -/
-noncomputable def Grand (S : System C ι) (k : ℕ) (Q : Matrix S.Lab S.Lab ℝ) (x : ι → E4)
-    (u : ι → ℝ) : ℝ :=
-  ∑ M, if hM : 0 < S.h (S.cls M) then
-      u M * ∑ i, ∑ j, Q (S.lab M hM i) (S.lab M hM j) * D4Packing.Engine.Zk k (inner ℝ (x i) (x j))
-    else 0
-
-/-- The mean form `G_k^mean = Σ_{i,j} p_iᵗ Q p_j Z_k(x_ij)` of Lemma 4.3. -/
-noncomputable def Gmean (S : System C ι) (k : ℕ) (Q : Matrix S.Lab S.Lab ℝ) (x : ι → E4)
-    (u : ι → ℝ) : ℝ :=
-  ∑ i, ∑ j, (S.pvec u i ⬝ᵥ Q *ᵥ S.pvec u j) * D4Packing.Engine.Zk k (inner ℝ (x i) (x j))
-
-/-- The numbers `γ_1 = 0.93`, `γ_2 = (4 · 0.93² − 1)/3` and `γ_k = 1/(0.3675(k + 1))` for `k ≥ 3` of
-Lemma C.1. -/
-noncomputable def γ (k : ℕ) : ℝ :=
-  if k = 1 then 0.93 else if k = 2 then (4 * 0.93 ^ 2 - 1) / 3 else 1 / (0.3675 * (k + 1))
-
-/-- `max_s ū_s` (`0` if there is no class). -/
-noncomputable def hmax (S : System C ι) : ℝ :=
-  if hne : (univ : Finset C).Nonempty then univ.sup' hne S.h else 0
-
-/-- `V_k(r, s) = Q[r′, s′] − Q[r′, s] − Q[r, s′] + Q[r, s]` (C.2), for classes with
-`ū_r, ū_s > 0`. -/
-def V (S : System C ι) (Q : Matrix S.Lab S.Lab ℝ) (r s : C) (hr : 0 < S.h r) (hs : 0 < S.h s) : ℝ :=
-  Q (S.marked r hr) (S.marked s hs) - Q (S.marked r hr) (S.plain s) - Q (S.plain r) (S.marked s hs)
-    + Q (S.plain r) (S.plain s)
-
-/-- The condition of Lemma C.1 (b) on the discounts:
-`0 ≤ δ_{r,k} ≤ (1 − ū_r − max_s ū_s)₊ (1 − γ_k)` for each class with `ū_r > 0`. -/
-def DiscountOK (S : System C ι) (k : ℕ) (δ : C → ℝ) : Prop :=
-  ∀ r, 0 < S.h r → 0 ≤ δ r ∧ δ r ≤ max 0 (1 - S.h r - S.hmax) * (1 - γ k)
-
-/-- The discount form `G_k^disc = G_k^rand − Σ_i u_i δ_{r_i,k} V_k(r_i, r_i)` of Lemma C.1 (b), the
-sum running over the points of classes with `ū_r > 0`. -/
-noncomputable def Gdisc (S : System C ι) (k : ℕ) (Q : Matrix S.Lab S.Lab ℝ) (δ : C → ℝ) (x : ι → E4)
-    (u : ι → ℝ) : ℝ :=
-  S.Grand k Q x u
-    - ∑ i, if hi : 0 < S.h (S.cls i) then u i * δ (S.cls i) * S.V Q (S.cls i) (S.cls i) hi hi else 0
 
 /-- The condition (C.1): `x_ij ≤ 1 − 2/2.64²` for `i ≠ j`. -/
 def S3 (x : ι → E4) : Prop := ∀ i j : ι, i ≠ j → inner ℝ (x i) (x j) ≤ 1 - 2 / 2.64 ^ 2
@@ -146,38 +74,11 @@ same powers for each class `s` with `ū_s > 0`. `D4Packing.Engine.formB x i F q 
 `eB a` are the vector `e`, with the value `a` on the first coordinate and `0` elsewhere.
 -/
 
-/-- The three-point form of Lemma 4.4 (a): `Σ_{r_i = r} ω_α(i) Ψ_i`. -/
-noncomputable def RootA (S : System C ι) (r : C) (α : Fin 2) (k : ℕ) (D : C → ℤ)
-    (F : Matrix (D4Packing.Engine.IdxA C D k) (D4Packing.Engine.IdxA C D k) ℝ)
-        (a : Fin (if k = 0 then 1 else 0) → ℝ)
-    (x : ι → E4) (u : ι → ℝ) : ℝ :=
-  ∑ i ∈ univ.filter (fun i => S.cls i = r),
-    D4Packing.Engine.omega S.h r u α i * D4Packing.Engine.formB x i F
-        (D4Packing.Engine.qA D k S.cls x i) k (D4Packing.Engine.eA a)
-
-/-- The three-point form of Lemma 4.4 (b): `Σ_{r_i = r} Σ_M u_M Ψ^M_i`, `M` running over the points
-of classes with `ū_s > 0`. -/
-noncomputable def RootB (S : System C ι) (r : C) (k : ℕ) (D : C → ℤ)
-    (F : Matrix (D4Packing.Engine.IdxB C S.h D k) (D4Packing.Engine.IdxB C S.h D k) ℝ)
-        (a : Fin (if k = 0 then 1 else 0) → ℝ)
-    (x : ι → E4) (u : ι → ℝ) : ℝ :=
-  ∑ i ∈ univ.filter (fun i => S.cls i = r), ∑ M ∈ univ.filter (fun M => 0 < S.h (S.cls M)),
-    u M * D4Packing.Engine.formB x i F (D4Packing.Engine.qB S.h D k S.cls x i M) k
-        (D4Packing.Engine.eB a)
-
 /-! ### (N) Mark moments -/
 
-/-- A polynomial of degree at most `2` in the marks: `c + Σ_i b_i u_i + Σ_{i,j} A_ij u_i u_j`. -/
-def poly2 (c : ℝ) (b : ι → ℝ) (A : ι → ι → ℝ) (u : ι → ℝ) : ℝ :=
-  c + ∑ i, b i * u i + ∑ i, ∑ j, A i j * u i * u j
 
 /-! ### (L) Counts -/
 
-/-- The count of Lemma C.3, `c(u_*) (J̄ − Σ_i J(x_{i*}, u_i))` with pole `*`, the sum running over
-the points `i` of class `s`. -/
-noncomputable def Count (S : System C ι) (pole : ι) (s : C) (Jbar : ℝ) (J : ℝ → ℝ → ℝ) (c : ℝ → ℝ)
-    (x : ι → E4) (u : ι → ℝ) : ℝ :=
-  c (u pole) * (Jbar - ∑ i ∈ univ.filter (fun i => S.cls i = s), J (inner ℝ (x i) (x pole)) (u i))
 
 /-! ### Terms and certificates -/
 
@@ -223,49 +124,9 @@ def IsCertificate (S : System C ι) (Υ : (ι → E4) → (ι → ℝ) → ℝ) 
 
 /-! ### Rows (4.3) -/
 
-/-- The ordered pairs of distinct points with classes `(r, s)`. -/
-noncomputable def pairTuples (S : System C ι) (r s : C) : Finset (ι × ι) :=
-  univ.filter fun p => p.1 ≠ p.2 ∧ S.cls p.1 = r ∧ S.cls p.2 = s
-
-/-- The ordered triples of distinct points with classes `(r, s, t)`. -/
-noncomputable def tripleTuples (S : System C ι) (r s t : C) : Finset (ι × ι × ι) :=
-  univ.filter fun p => p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ S.cls p.1 = r ∧ S.cls p.2.1 = s ∧
-      S.cls p.2.2 = t
-
 end System
 
-/-- A pair row: its type `(r, s)`, the row `R_τ(x_ij, u_i, u_j)`, the set `𝒟_τ` and the bound
-`L_τ`. -/
-structure PairRow (C : Type) where
-  r : C
-  s : C
-  R : ℝ → ℝ → ℝ → ℝ
-  D : Set (ℝ × ℝ × ℝ)
-  L : ℝ
-
-/-- A triple row: its type `(r, s, t)`, the row `R_τ(x_ij, x_il, x_jl, u_i, u_j, u_l)`, the set
-`𝒟_τ` and the bound `L_τ`. -/
-structure TripleRow (C : Type) where
-  r : C
-  s : C
-  t : C
-  R : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ
-  D : Set ((ℝ × ℝ × ℝ) × (ℝ × ℝ × ℝ))
-  L : ℝ
-
 namespace System
-
-/-- `𝔼_τ R_τ` for a pair row: the mean of `R_τ(x_ij, u_i, u_j)` over the pairs of type `τ`. -/
-noncomputable def pairMean (S : System C ι) (ρ : PairRow C) (x : ι → E4) (u : ι → ℝ) : ℝ :=
-  (∑ p ∈ S.pairTuples ρ.r ρ.s, ρ.R (inner ℝ (x p.1) (x p.2)) (u p.1) (u p.2)) /
-      (S.pairTuples ρ.r ρ.s).card
-
-/-- `𝔼_τ R_τ` for a triple row: the mean of `R_τ(x_ij, x_il, x_jl, u_i, u_j, u_l)` over the triples
-of type `τ`. -/
-noncomputable def tripleMean (S : System C ι) (ρ : TripleRow C) (x : ι → E4) (u : ι → ℝ) : ℝ :=
-  (∑ p ∈ S.tripleTuples ρ.r ρ.s ρ.t,
-      ρ.R (inner ℝ (x p.1) (x p.2.1)) (inner ℝ (x p.1) (x p.2.2)) (inner ℝ (x p.2.1) (x p.2.2))
-        (u p.1) (u p.2.1) (u p.2.2)) / (S.tripleTuples ρ.r ρ.s ρ.t).card
 
 end System
 

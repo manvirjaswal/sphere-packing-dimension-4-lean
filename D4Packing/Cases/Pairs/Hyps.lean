@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.Basic
 import D4Packing.Cases.Steps
 import D4Packing.Cases.Finite
@@ -43,10 +44,6 @@ def LemChord : Prop :=
       ∀ i j, i ≠ j → inner ℝ (dir (y i)) (dir (y j)) ≤
         capGen v (kapA a) (slopeW a v (chordD a v (chordT cls a σ))) (cls i) (cls j) (u i) (u j)
 
-/-- The mark bounds `ū_r = min{1, (v_r − a_r)/d_r}` of Lemma 6.3. -/
-noncomputable def stepH (a v d : κ → ℝ) (r : κ) : ℝ := min 1 ((v r - a r) / d r)
-/-- The shortened upper ends `v'_r = min{v_r, a_r + d_r}` of Lemma 6.3. -/
-noncomputable def stepV (a v d : κ → ℝ) (r : κ) : ℝ := min (v r) (a r + d r)
 
 /-- The system of Lemma 6.3 has a solution: the caps (4.2) with the steps `d_r` and `v'_r` in place
 of `v_r`, and the mark bounds `ū_r = min{1, (v_r − a_r)/d_r}`. -/

@@ -302,7 +302,7 @@ theorem lvl_step (hsites : LemSites) (hX : PackingSet X) {p y : E4} {i : ℕ} (h
       refine ⟨⟨i, x, hc.smallSet hsites hX hpos, hx0⟩, ?_⟩
       show y ∈ piece X x
       unfold piece
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       exact mem_iUnion₂.2 ⟨e, he, hfl⟩
   · right
     refine ⟨ext1 x z, w', hc', by rw [ext1_zero]; exact hx0, hw', by rw [← hx0]; exact hw2', ?_⟩
@@ -325,7 +325,7 @@ theorem lvl_four (hsites : LemSites) (hX : PackingSet X) {p y : E4} (h :
   refine ⟨⟨4, x, hc.smallSet hsites hX (by norm_num), hx0⟩, ?_⟩
   show y ∈ piece X x
   unfold piece
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   refine convexHull_min ?_ (convex_flag x 0) hy
   rintro v (rfl | ⟨j, hj, rfl⟩)
   · rw [hwq, ← pre_self]
@@ -355,6 +355,6 @@ theorem Zcell_subset_cover (hsites : LemSites) (hX : PackingSet X) {p : E4} (hp 
 by `U_p` and the flags. -/
 theorem volume_Zcell_diff_cover (hsites : LemSites) (hX : PackingSet X) {p : E4} (hp : p ∈ X) :
     volume (Zcell X p \ (Uset X p ∪ ⋃ a : OrdAll X p, piece X a.2.1)) = 0 := by
-  rw [diff_eq_empty.2 (Zcell_subset_cover hsites hX hp), measure_empty]
+  rw [sdiff_eq_empty.2 (Zcell_subset_cover hsites hX hp), measure_empty]
 
 end D4Packing.Voronoi

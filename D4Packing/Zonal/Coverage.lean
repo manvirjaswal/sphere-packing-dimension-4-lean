@@ -47,7 +47,7 @@ theorem in_rule {n h i j : ℕ} (e1 : h ≤ n) (e2 : n+h ≤ 14) (e3 : j ≤ i)
     refine List.mem_flatMap.mpr ⟨n, List.mem_range.mpr (by omega), ?_⟩
     refine List.mem_map.mpr ⟨h, ?_, rfl⟩
     simp [e2]
-    <;> omega
+   ; omega
   refine List.mem_map.mpr ⟨(n,h,i,j), ?_, rfl⟩
   refine List.mem_flatMap.mpr ⟨(n,h), hl, ?_⟩
   refine List.mem_flatMap.mpr ⟨i, hi, ?_⟩

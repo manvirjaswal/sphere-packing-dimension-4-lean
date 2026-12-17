@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.Residuals
 
 /-!
@@ -20,9 +21,6 @@ open SA Matrix
 
 lemma ofRat_real (q : ℚ) : (ofRat q : ℝ) = (q : ℝ) := rfl
 
-/-- A stored block as a rational symmetric matrix of size `n`. -/
-def symMat (B : Array (Array Int)) (n : Nat) : Matrix (Fin n) (Fin n) ℚ :=
-    fun i j => (symEntry B i j : ℚ)
 
 lemma symEntry_comm (B : Array (Array Int)) (i j : Nat) : symEntry B i j = symEntry B j i := by
   unfold symEntry
@@ -35,8 +33,6 @@ lemma symMat_symm (B : Array (Array Int)) (n : Nat) (i j : Fin n) :
     symMat B n i j = symMat B n j i := by
   unfold symMat; rw [symEntry_comm]
 
-/-- The test of positive definiteness of a stored block of size `n`. -/
-def BlockPD (B : Array (Array Int)) (n : Nat) : Prop := DomTest (symMat B n)
 
 lemma foldl_add_range (f : Nat → ℝ) (a : ℝ) : ∀ n,
     (List.range n).foldl (fun s i => s + f i) a = a + ∑ i ∈ Finset.range n, f i

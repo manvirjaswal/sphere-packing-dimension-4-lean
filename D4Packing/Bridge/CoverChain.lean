@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.CoverBlock
 
 /-!
@@ -34,7 +34,7 @@ theorem exists_erase (v : Fin 12 → E4) (S : Finset (Fin 12)) (m : ℕ)
   have hne : S.Nonempty := Finset.card_pos.mp (by omega)
   have hrow : ∃ x ∈ S, EnS v S ≤ (m : ℝ) * ∑ j ∈ S, gE v x j := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have h1 := Finset.sum_lt_sum_of_nonempty hne hcon
     rw [← Finset.mul_sum, Finset.sum_const, hm, nsmul_eq_mul] at h1
     unfold EnS at h1
@@ -57,7 +57,7 @@ theorem gE_comp (u : Fin 12 → E4) (τ : Equiv.Perm (Fin 12)) (i j : Fin 12) :
   unfold gE
   by_cases h : i = j
   · subst h; simp
-  · rw [if_pos h, if_pos (fun h' => h (τ.injective h'))]
+  · rw [ite_eq_left h, ite_eq_left (fun h' => h (τ.injective h'))]
     rfl
 
 theorem enS_comp (u : Fin 12 → E4) (τ : Equiv.Perm (Fin 12)) (S : Finset (Fin 12)) :

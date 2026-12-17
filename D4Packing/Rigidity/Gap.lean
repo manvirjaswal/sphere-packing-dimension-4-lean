@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Rigidity.Rigidity
 
 /-!
@@ -48,7 +48,7 @@ lemma coef_radial (v : Fin 24 → Fin 4 → ℝ) (k : Fin 24) : coef v k.val = 2
     intro i
     simp only [hB]
     split_ifs with h <;> simp
-  rw [Finset.sum_congr rfl fun i _ => h i, Finset.sum_ite_eq', if_pos (Finset.mem_univ _)]
+  rw [Finset.sum_congr rfl fun i _ => h i, Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
   simp only [dotProduct, u, Finset.mul_sum]
   exact Finset.sum_congr rfl fun a _ => by ring
 

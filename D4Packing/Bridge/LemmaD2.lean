@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Matching
 
 /-!
@@ -115,7 +116,7 @@ theorem two_defects_le_sigma (W : Fin 24 → E4) (hW : IsCode (318 / 625) W) {i 
   rw [Finset.sum_congr rfl fun i _ => hdiag i] at h
   simp only [Finset.sum_const_zero, add_zero] at h
   have hrow : ∀ k k', Strong W k k' → 1 + inner ℝ (W k) (W k') ≤ ∑ l, f k l := fun k k' hs => by
-    have : f k k' = 1 + inner ℝ (W k) (W k') := if_pos hs
+    have : f k k' = 1 + inner ℝ (W k) (W k') := ite_eq_left hs
     rw [← this]
     exact Finset.single_le_sum (fun l _ => hnn k l) (Finset.mem_univ k')
   have hi'j' : i' ≠ j' := fun e => hij (strong_unique hW hi.symm (e ▸ hj.symm))

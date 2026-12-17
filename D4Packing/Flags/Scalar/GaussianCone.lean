@@ -3,7 +3,10 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.MeasureTheory.Integral.Pi
+import D4Packing.StatementDefs
 
 /-!
 # The Gaussian measure of a cone in `ℝ⁴`
@@ -85,9 +88,9 @@ theorem coord_null (i : Fin 4) : volume {x : E4 | x i = 0} = 0 := by
 
 theorem diff_null {i j : Fin 4} (hij : i ≠ j) : volume {x : E4 | x i = x j} = 0 := by
   have := hyper_null (Pi.single i 1 - Pi.single j 1) (by
-    intro h; have := congrFun h i; simp [Pi.single_apply, hij] at this)
+    intro h; have := congrFun h i; simp [hij] at this)
   convert this using 2
-  ext x; simp [Pi.single_apply, sub_mul, sum_sub_distrib, hij, sub_eq_zero]
+  ext x; simp [Pi.single_apply, sub_mul, sum_sub_distrib, sub_eq_zero]
 
 theorem gd_eq_prod (x : E4) : gd x = ∏ i, Real.exp (-(x i ^ 2)) := by
   unfold gd; rw [← Real.exp_sum, ← sum_neg_distrib]
@@ -145,10 +148,10 @@ theorem positive_mass_bound : 16 * gν Pos ≤ gν Set.univ := by
       (Matrix.toLin' (sgnM s)) ⁻¹' Pos) hA
     (fun s _ t _ hst => by
       obtain ⟨i, hi⟩ : ∃ i, s i ≠ t i := by
-        by_contra h; push_neg at h; exact hst (funext h)
+        by_contra h; push Not at h; exact hst (funext h)
       apply measure_mono_null _ (coord_null i)
       intro x ⟨h1, h2⟩
-      simp only [Set.mem_preimage, Pos, Set.mem_setOf_eq, sgnM_apply] at h1 h2 ⊢
+      simp only [Set.mem_preimage, Pos, Set.mem_ofPred_eq, sgnM_apply] at h1 h2 ⊢
       have a1 := h1 i; have a2 := h2 i
       cases hs : s i <;> cases ht : t i <;> simp_all <;> linarith)
     MeasurableSet.univ (fun _ => Set.subset_univ _)
@@ -222,7 +225,7 @@ theorem chamber_mass_bound : 24 * gν Dch ≤ gν Pos := by
         intro x ⟨h1, h2⟩
         simp only [Set.mem_preimage, perm_apply] at h1 h2
         by_contra hno
-        simp only [Set.mem_iUnion, Set.mem_setOf_eq, not_exists] at hno
+        simp only [Set.mem_iUnion, Set.mem_ofPred_eq, not_exists] at hno
         have hinj : Function.Injective x := by
           intro a b hab; by_contra hne'; exact hno ⟨(a, b), hne'⟩ hab
         exact hne (sort_unique hinj h1 h2)
@@ -318,14 +321,14 @@ theorem Hk_mem (k : Fin 3) (y : E4) : Matrix.toLin' (Hk k) y ∈ Kc ↔
     (k = 1 → y 2 ≤ y 1 ∧ y 3 ≤ y 2 ∧ 0 ≤ y 0 + y 3 - y 1 - y 2 ∧ y 0 ≤ y 1 + y 2 + y 3) ∧
     (k = 2 → y 2 ≤ y 1 ∧ y 1 ≤ y 0 ∧ y 0 + y 3 ≤ y 1 + y 2 ∧ 0 ≤ y 3) := by
   fin_cases k
-  · simp only [Hk, Kc, Set.mem_setOf_eq, Matrix.toLin'_apply]
+  · simp only [Hk, Kc, Set.mem_ofPred_eq, Matrix.toLin'_apply]
     simp
-  · simp only [Hk, Kc, Set.mem_setOf_eq, Matrix.toLin'_apply, mulVec4]
-    simp [Ra, Matrix.vecHead, Matrix.vecTail]
+  · simp only [Hk, Kc, Set.mem_ofPred_eq, Matrix.toLin'_apply, mulVec4]
+    simp [Ra]
     constructor
     · rintro ⟨a, b, c, d⟩; refine ⟨by linarith, by linarith, by linarith, by linarith⟩
     · rintro ⟨a, b, c, d⟩; refine ⟨by linarith, by linarith, by linarith, by linarith⟩
-  · simp only [Hk, Kc, Set.mem_setOf_eq, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, mulVec4]
+  · simp only [Hk, Kc, Set.mem_ofPred_eq, Matrix.toLin'_apply, mulVec4]
     simp [Ra, Rb, Matrix.vecHead, Matrix.vecTail]
     constructor
     · rintro ⟨a, b, c, d⟩; refine ⟨by linarith, by linarith, by linarith, by linarith⟩
@@ -345,7 +348,7 @@ theorem cone_mass_bound : 3 * gν Kc ≤ gν Dch := by
       apply measure_mono_null _ hnull
       intro y ⟨h1, h2⟩
       simp only [Set.mem_preimage, Hk_mem] at h1 h2
-      simp only [Set.mem_union, Set.mem_setOf_eq, Fin.sum_univ_four]
+      simp only [Set.mem_union, Set.mem_ofPred_eq, Fin.sum_univ_four]
       simp
       fin_cases k <;> fin_cases l <;> simp at hkl h1 h2 <;>
         first
@@ -354,7 +357,7 @@ theorem cone_mass_bound : 3 * gν Kc ≤ gν Dch := by
     Dch_meas
     (fun k y hy => by
       simp only [Set.mem_preimage, Hk_mem] at hy
-      simp only [Dch, Set.mem_setOf_eq]
+      simp only [Dch, Set.mem_ofPred_eq]
       fin_cases k <;> simp at hy <;> obtain ⟨a, b, c, d⟩ := hy <;>
         exact ⟨by linarith, by linarith, by linarith, by linarith⟩)
   simp only [heq, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum

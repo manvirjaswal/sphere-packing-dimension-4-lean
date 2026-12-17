@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.LemmaE1c.VertexComparison
 import D4Packing.Cases.Pairs.Pair2624Explicit
 
@@ -18,12 +19,6 @@ namespace D4Packing.CasePairsData
 
 open D4Packing.PackingBounds Real D4Packing.Cases D4Packing.CasePairs
 
-/-- For each rung of Lemma E.1 (c) (Table 3, 23 inner points), a certificate in explicit form for
-the system of Lemma 6.3 with windows `[2, 2.11525]` and `[2.115246, R_m]` and steps `d_m` and
-`d_m/0.56`. -/
-def Cert23StepsF : Prop :=
-  ∀ r ∈ rungs23d, StepCertF (cls2 (n := 23 + (r.1 + 2)) 23) (f2 2 2.115246) (f2 2.11525 r.2.1)
-    (f2 r.2.2.2 (r.2.2.2 / 0.56))
 
 theorem cert23F_of (C : Cert23StepsF) : Cert23F := fun r hr => ⟨C r hr, vertex23_all r hr⟩
 

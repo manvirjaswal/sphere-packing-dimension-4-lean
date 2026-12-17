@@ -3,8 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
-import D4Packing.Bridge.CoverDefs
+import D4Packing.StatementDefs
+import D4Packing.Bridge.CoverBlock
 import D4Packing.Bridge.CoverChain
 
 /-!
@@ -65,11 +65,11 @@ def row0 (k : ℕ) (x : Fin 12 → ℝ) : Fin 12 → ℤ := fun i => if i.val < 
 theorem row0_lt (k : ℕ) (x : Fin 12 → ℝ) (i : Fin 12) (hi : i.val < k) :
     row0 k x i = letter (x i) := by
   unfold row0
-  rw [if_pos hi]
+  rw [ite_eq_left hi]
 
 theorem row0_zero (k : ℕ) (x : Fin 12 → ℝ) (i : Fin 12) (hi : k ≤ i.val) : row0 k x i = 0 := by
   unfold row0
-  rw [if_neg (not_lt.mpr hi)]
+  rw [ite_eq_right (not_lt.mpr hi)]
 
 theorem row0_cases (k : ℕ) (x : Fin 12 → ℝ) (i : Fin 12) :
     row0 k x i = -1 ∨ row0 k x i = 0 ∨ row0 k x i = 1 := by
@@ -141,23 +141,23 @@ theorem row_exists (k : ℕ)
 theorem extZ_lt_lt (P : M12) (kk : Fin 12) (r : Fin 12 → ℤ) {i j : Fin 12} (hi : i.val < kk.val)
     (hj : j.val < kk.val) : extZ P kk r i j = P i j := by
   simp only [extZ, Matrix.of_apply]
-  rw [if_pos ⟨hi, hj⟩]
+  rw [ite_eq_left ⟨hi, hj⟩]
 
 theorem extZ_lt_eq (P : M12) (kk : Fin 12) (r : Fin 12 → ℤ) {i : Fin 12} (hi : i.val < kk.val) :
     extZ P kk r i kk = r i := by
   simp only [extZ, Matrix.of_apply]
-  rw [if_neg (fun h => lt_irrefl _ h.2), if_pos ⟨hi, trivial⟩]
+  rw [ite_eq_right (fun h => lt_irrefl _ h.2), ite_eq_left ⟨hi, trivial⟩]
 
 theorem extZ_eq_lt (P : M12) (kk : Fin 12) (r : Fin 12 → ℤ) {j : Fin 12} (hj : j.val < kk.val) :
     extZ P kk r kk j = r j := by
   simp only [extZ, Matrix.of_apply]
-  rw [if_neg (fun h => lt_irrefl _ h.1), if_neg (fun h => lt_irrefl _ h.1), if_pos ⟨trivial, hj⟩]
+  rw [ite_eq_right (fun h => lt_irrefl _ h.1), ite_eq_right (fun h => lt_irrefl _ h.1), ite_eq_left ⟨trivial, hj⟩]
 
 theorem extZ_eq_eq (P : M12) (kk : Fin 12) (r : Fin 12 → ℤ) : extZ P kk r kk kk = 2 := by
   simp only [extZ, Matrix.of_apply]
-  rw [if_neg (fun h => lt_irrefl _ h.1), if_neg (fun h => lt_irrefl _ h.1),
-    if_neg (fun h => lt_irrefl _ h.2),
-    if_pos trivial]
+  rw [ite_eq_right (fun h => lt_irrefl _ h.1), ite_eq_right (fun h => lt_irrefl _ h.1),
+    ite_eq_right (fun h => lt_irrefl _ h.2),
+    ite_eq_left trivial]
 
 theorem pre_val (m : ℕ) (kk : Fin 12) (a : Fin (m + 2)) :
     (pre m kk a).val = if a.val ≤ m then a.val % 12 else kk.val := by
@@ -297,9 +297,9 @@ theorem cells_ext (w : Fin 12 → E4) (P : M12) (k : ℕ) (hk : k < 12) (π : Eq
   refine ⟨fun i => if i = ⟨k, hk⟩ then (σ : ℝ) else s i, fun i => ?_, fun i j hi hj hij => ?_⟩
   · show (if i = ⟨k, hk⟩ then (σ : ℝ) else s i) = 1 ∨ (if i = ⟨k, hk⟩ then (σ : ℝ) else s i) = -1
     by_cases h : i = ⟨k, hk⟩
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact hσR
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact hs i
   · show InCell ((extZ P ⟨k, hk⟩ r i j : ℝ) / 2)
       ((if i = ⟨k, hk⟩ then (σ : ℝ) else s i) * (if j = ⟨k, hk⟩ then (σ : ℝ) else s j)
@@ -313,10 +313,10 @@ theorem cells_ext (w : Fin 12 → E4) (P : M12) (k : ℕ) (hk : k < 12) (π : Eq
       · have hj' : j ≠ ⟨k, hk⟩ := fun h => by
           rw [h] at hjk
           exact lt_irrefl _ hjk
-        rw [extZ_lt_lt P ⟨k, hk⟩ r hik hjk, if_neg hi', if_neg hj']
+        rw [extZ_lt_lt P ⟨k, hk⟩ r hik hjk, ite_eq_right hi', ite_eq_right hj']
         exact hc i j hik hjk hij
       · have hj' : j = ⟨k, hk⟩ := Fin.ext (show j.val = k by omega)
-        rw [hj', extZ_lt_eq P ⟨k, hk⟩ r hik, hr i hik, if_neg hi', if_pos rfl, hkk]
+        rw [hj', extZ_lt_eq P ⟨k, hk⟩ r hik, hr i hik, ite_eq_right hi', ite_eq_left rfl, hkk]
         have e : s i * (σ : ℝ) * inner ℝ (w (π i)) (w ⟨k, hk⟩)
             = (σ : ℝ) * (s i * inner ℝ (w (π i)) (w ⟨k, hk⟩)) := by ring
         rw [e]
@@ -328,7 +328,7 @@ theorem cells_ext (w : Fin 12 → E4) (P : M12) (k : ℕ) (hk : k < 12) (π : Eq
       have hj' : j ≠ ⟨k, hk⟩ := fun h => by
         rw [h] at hjk
         exact lt_irrefl _ hjk
-      rw [hi', extZ_eq_lt P ⟨k, hk⟩ r hjk, hr j hjk, if_pos rfl, if_neg hj', hkk]
+      rw [hi', extZ_eq_lt P ⟨k, hk⟩ r hjk, hr j hjk, ite_eq_left rfl, ite_eq_right hj', hkk]
       have ec : inner ℝ (w ⟨k, hk⟩) (w (π j)) = inner ℝ (w (π j)) (w ⟨k, hk⟩) := real_inner_comm _ _
       have e : (σ : ℝ) * s j * inner ℝ (w ⟨k, hk⟩) (w (π j))
           = (σ : ℝ) * (s j * inner ℝ (w (π j)) (w ⟨k, hk⟩)) := by
@@ -425,10 +425,10 @@ theorem enS_univ (v : Fin 12 → E4) :
       = ∑ i : Fin 12, ∑ j : Fin 12, if i < j then dist2abs (inner ℝ (v i) (v j)) else 0 :=
     Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by
       by_cases hij : i < j
-      · rw [if_pos hij, if_pos hij, dist2abs_eq]
+      · rw [ite_eq_left hij, ite_eq_left hij, dist2abs_eq]
         unfold gE
-        rw [if_pos (ne_of_lt hij)]
-      · rw [if_neg hij, if_neg hij]
+        rw [ite_eq_left (ne_of_lt hij)]
+      · rw [ite_eq_right hij, ite_eq_right hij]
   rw [e1, e2, add_zero]
 
 /-- Lemma D.6 from the certificate of its search: if `CoverCheck Ls E0` holds, then every 12 unit

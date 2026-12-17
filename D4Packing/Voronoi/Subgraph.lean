@@ -139,13 +139,13 @@ theorem lintegral_subgraph2 {Q : Set ((ℝ × ℝ) × ℝ)} (hQ : MeasurableSet 
   · rw [Set.indicator_of_mem h]
     have e : Prod.mk r ⁻¹' (Prod.mk p ⁻¹' Z) = Icc 0 r := by
       ext v
-      simp only [mem_preimage, hZ, mem_setOf_eq, mem_Icc]
+      simp only [mem_preimage, hZ, mem_ofPred_eq, mem_Icc]
       exact ⟨fun h' => h'.2, fun h' => ⟨h, h'⟩⟩
     rw [e, Real.volume_Icc, sub_zero, pow_one]
   · rw [Set.indicator_of_notMem h]
     have e : Prod.mk r ⁻¹' (Prod.mk p ⁻¹' Z) = ∅ := by
       ext v
-      simp only [mem_preimage, hZ, mem_setOf_eq, mem_empty_iff_false, iff_false]
+      simp only [mem_preimage, hZ, mem_ofPred_eq, mem_empty_iff_false, iff_false]
       exact fun h' => h h'.1
     rw [e, measure_empty]
 
@@ -188,7 +188,7 @@ theorem lintegral_subgraph1 {Q : Set (ℝ × ℝ)} (hQ : MeasurableSet Q) (hQ0 :
         measurable_prodMk_left).preimage measurable_prodMk_left
     have hYe : Y = {q : ℝ × ℝ | 0 ≤ q.2 ∧ q.2 ≤ q.1 ∧ q.1 ≤ r} := by
       ext q
-      simp only [hY, hZ, mem_preimage, mem_setOf_eq]
+      simp only [hY, hZ, mem_preimage, mem_ofPred_eq]
       exact ⟨fun h' => h'.2, fun h' => ⟨h, h'⟩⟩
     rw [show (volume : Measure (ℝ × ℝ)) = (volume : Measure ℝ).prod volume from rfl,
       Measure.prod_apply hYm]
@@ -198,13 +198,13 @@ theorem lintegral_subgraph1 {Q : Set (ℝ × ℝ)} (hQ : MeasurableSet Q) (hQ0 :
       · rw [Set.indicator_of_mem hu]
         have : Prod.mk u ⁻¹' Y = Icc 0 u := by
           ext v
-          simp only [hYe, mem_preimage, mem_setOf_eq, mem_Icc]
+          simp only [hYe, mem_preimage, mem_ofPred_eq, mem_Icc]
           exact ⟨fun h' => ⟨h'.1, h'.2.1⟩, fun h' => ⟨h'.1, h'.2, hu.2⟩⟩
         rw [this, Real.volume_Icc, sub_zero]
       · rw [Set.indicator_of_notMem hu]
         have : Prod.mk u ⁻¹' Y = ∅ := by
           ext v
-          simp only [hYe, mem_preimage, mem_setOf_eq, mem_empty_iff_false, iff_false]
+          simp only [hYe, mem_preimage, mem_ofPred_eq, mem_empty_iff_false, iff_false]
           intro h'
           exact hu ⟨h'.1.trans h'.2.1, h'.2.2⟩
         rw [this, measure_empty]
@@ -216,7 +216,7 @@ theorem lintegral_subgraph1 {Q : Set (ℝ × ℝ)} (hQ : MeasurableSet Q) (hQ0 :
   · rw [Set.indicator_of_notMem h]
     have e : Prod.mk r ⁻¹' (Prod.mk c ⁻¹' Z) = ∅ := by
       ext v
-      simp only [mem_preimage, hZ, mem_setOf_eq, mem_empty_iff_false, iff_false]
+      simp only [mem_preimage, hZ, mem_ofPred_eq, mem_empty_iff_false, iff_false]
       exact fun h' => h h'.1
     rw [e, measure_empty, mul_zero]
 

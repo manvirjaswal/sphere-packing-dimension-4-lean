@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.Bridge
 
 /-!
@@ -73,9 +74,9 @@ theorem rung_std (H : LemChord) (N m : ℕ) (hN : 1 ≤ N) (η R : ℝ) (hη : 0
     · exact (hin i h).1
     · linarith [(hout i (by omega)).1]
   · by_cases h : i.val < N
-    · have hc : cls2 (n := N + m) N i = 0 := by unfold cls2; rw [if_pos h]
+    · have hc : cls2 (n := N + m) N i = 0 := by unfold cls2; rw [ite_eq_left h]
       rw [hc]; simp only [aStd, f2, ↓reduceIte]; exact ⟨(hin i h).1, by linarith [(hin i h).2]⟩
-    · have hc : cls2 (n := N + m) N i = 1 := by unfold cls2; rw [if_neg h]
+    · have hc : cls2 (n := N + m) N i = 1 := by unfold cls2; rw [ite_eq_right h]
       rw [hc]; simp only [aStd, f2, Fin.isValue, one_ne_zero, ↓reduceIte]
       exact ⟨by linarith [(hout i (by omega)).1], hR _ (hmem i) (hout i (by omega)).1⟩
   · rcases cls2_cases N i with hc | hc <;> rw [hc] <;>
@@ -84,14 +85,11 @@ theorem rung_std (H : LemChord) (N m : ℕ) (hN : 1 ≤ N) (η R : ℝ) (hη : 0
       simp only [aStd, f2, Fin.isValue, one_ne_zero, ↓reduceIte]
     · exact K1_lt_of_lt le_rfl (by norm_num) (by norm_num)
     · exact K1_lt_of_lt (by norm_num) hR1 hR2
-  · have hc : cls2 (n := N + m) N i = 0 := by unfold cls2; rw [if_pos hi]
+  · have hc : cls2 (n := N + m) N i = 0 := by unfold cls2; rw [ite_eq_left hi]
     rw [hc, hTe]; simp only [aStd, f2, ↓reduceIte]; rw [K1_two]; exact hT2
 
 /-! ### Part (a): the ladder of `N = 21` -/
 
-/-- The rows `(m, R_m, η_m)` of Table 3 for 21 inner points and `m = 6, …, 9`. -/
-noncomputable def rungs21 : List (ℕ × ℝ × ℝ) :=
-  [(6, 2.425, 0.1416), (7, 2.45, 0.08042), (8, 2.470, 0.03345), (9, 2.492, 0.00008)]
 
 /-- The certificates of the ladder of 21 inner points exclude the systems of Lemma 4.2 with
 `ū_r = min{1, A_r}`: for `m = 5`, with the shortened windows `[2, 2.112042]`, `[2.115246, 2.279325]`
@@ -132,9 +130,9 @@ theorem ladder21_start (H : LemChord)
     · exact (hin i h).1
     · linarith [(hout i (by omega)).1]
   · by_cases h : i.val < 21
-    · have hc : cls2 (n := 21 + 5) 21 i = 0 := by unfold cls2; rw [if_pos h]
+    · have hc : cls2 (n := 21 + 5) 21 i = 0 := by unfold cls2; rw [ite_eq_left h]
       rw [hc]; simp only [aStd, f2, ↓reduceIte]; exact ⟨(hin i h).1, by linarith [(hin i h).2]⟩
-    · have hc : cls2 (n := 21 + 5) 21 i = 1 := by unfold cls2; rw [if_neg h]
+    · have hc : cls2 (n := 21 + 5) 21 i = 1 := by unfold cls2; rw [ite_eq_right h]
       rw [hc]; simp only [aStd, f2, Fin.isValue, one_ne_zero, ↓reduceIte]
       exact ⟨by linarith [(hout i (by omega)).1], by linarith [(hout i (by omega)).2]⟩
   · rcases cls2_cases 21 i with hc | hc <;> rw [hc] <;>
@@ -149,7 +147,7 @@ theorem ladder21_start (H : LemChord)
       simp only [aStd, f2, Fin.isValue, one_ne_zero, ↓reduceIte]
     · exact K1_lt_of_lt le_rfl (by norm_num) (by norm_num)
     · exact K1_lt_of_lt (by norm_num) (by norm_num) (by norm_num)
-  · have hc : cls2 (n := 21 + 5) 21 i = 0 := by unfold cls2; rw [if_pos hi]
+  · have hc : cls2 (n := 21 + 5) 21 i = 0 := by unfold cls2; rw [ite_eq_left hi]
     rw [hc, hTe]; simp only [aStd, f2, ↓reduceIte]; rw [K1_two]
     have : 0 ≤ 1 - K1 2.112042 := by linarith
     push_cast; nlinarith
@@ -204,9 +202,6 @@ theorem lemma_ladders_a (H : LemChord) (C : CheckLadder21) :
 
 /-! ### Part (b): the rungs of `N = 22` -/
 
-/-- The rows `(m, R_m, η_m)` of Table 3 for 22 inner points and `m = 6, …, 9`. -/
-noncomputable def rungs22 : List (ℕ × ℝ × ℝ) :=
-  [(6, 2.485, 0.0622), (7, 2.500, 0.0332), (8, 2.517, 0.01265), (9, 2.535, 0.00008)]
 
 /-- The four certificates of Lemma E.1 (b) exclude, for each row of `rungs22`, the system of Lemma
 4.2 with the windows `[2, 2.11525]`, `[2.115246, R_m]`, `σ = η_m` and `ū_r = min{1, A_r}`. -/

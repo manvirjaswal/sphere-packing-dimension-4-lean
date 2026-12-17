@@ -35,7 +35,7 @@ theorem removal_core (P Q : Finset E4 → Prop) (η₁ η₂ R : ℝ) (hR2 : 2 �
   intro Y hQ
   by_cases hall : ∀ y ∈ Y, ρ < ‖y‖ → ‖y‖ ≤ R
   · exact H2 Y hQ hall
-  push_neg at hall
+  push Not at hall
   obtain ⟨y₁, hy₁, hy₁ρ, hy₁R⟩ := hall
   obtain ⟨y₀, hy₀, hmax⟩ := Finset.exists_max_image Y (fun y => ‖y‖) ⟨y₁, hy₁⟩
   have h0R : R < ‖y₀‖ := lt_of_lt_of_le hy₁R (hmax y₁ hy₁)

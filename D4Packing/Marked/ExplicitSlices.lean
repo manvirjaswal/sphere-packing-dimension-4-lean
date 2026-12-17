@@ -3,17 +3,14 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Marked.Explicit
 
 /-!
-# Counts with a bound on the mark sum (the last assertion of Lemma C.5)
+# Soundness of counts with a bound on the mark sum
 
-`MarkedData2` is `MarkedData` with two further kinds of count, from the last assertion of Lemma C.5:
-the counts of Lemma C.4 (b) and Lemma C.5 (a) when the marks of class `s` have sum at most `S` on
-`𝒰`. The slices `2.430 ≤ q ≤ 2.440` and `2.440 ≤ q ≤ 2.445` of Table 4 use them (Section E.2).
-`MarkedData.toData2` embeds `MarkedData`, and `MarkedData2.toCheck`, `markedData2_sound` and
-`IsCertificateF2.nonneg_at` are the results of `Explicit.lean` for the larger class.
+The extra count hypotheses in `MarkedData2`, defined in `D4Packing.StatementDefs`,
+give Theorem 4.5 (b) with the mark-sum bounds of Lemma C.5.
 -/
 
 namespace D4Packing.MarkedExplicit
@@ -23,45 +20,13 @@ open scoped Classical
 
 variable {C ι : Type} [Fintype C] [Fintype ι]
 
-/-- The terms of `IsTermF` and the counts of the last assertion of Lemma C.5 (for the count of Lemma
-C.5 (a), only the test with `m' = 7` uses `S`). -/
-inductive IsTermF2 (S : System C ι) : ((ι → E4) → (ι → ℝ) → ℝ) → Prop
-  /-- A term of `IsTermF`. -/
-  | base {t : (ι → E4) → (ι → ℝ) → ℝ} (h : IsTermF S t) : IsTermF2 S t
-  /-- (L) with Lemma C.4 (b) and the mark sum `Σ_{r_i = s} u_i ≤ S` on `𝒰`: `(q', m', α₀S)` passes
-the count test, `J = [x > q']` and `J̄ = m'`. -/
-  | countBS (pole : ι) (s : C) (α0 : ℝ) (hP : PoleCountOK S pole s α0) (c : ℝ → ℝ)
-      (hc : D4Packing.Engine.CountCoef S.toSysS pole c) (q : ℝ) (m : ℕ) (Sb : ℝ) (hS0 : 0 < Sb)
-          (hS1 : Sb ≤ 1)
-      (hsum : ∀ u ∈ S.U, ∑ i ∈ univ.filter (fun i => S.cls i = s), u i ≤ Sb)
-      (hct : D4Packing.Radial.CountTest q m (α0 * Sb)) : IsTermF2 S
-          (S.Count pole s (m : ℝ) (Jb q) c)
-  /-- (L) with Lemma C.5 (a) and the mark sum `Σ_{r_i = s} u_i ≤ S` on `𝒰`: `(q', 7, α₀S)` and
-`(q', 6, α₀v')` pass the count test, `J = [x > q'](1 − u/v')₊` and `J̄ = 6`. -/
-  | countCS (pole : ι) (s : C) (α0 : ℝ) (hP : PoleCountOK S pole s α0) (c : ℝ → ℝ)
-      (hc : D4Packing.Engine.CountCoef S.toSysS pole c) (q v Sb : ℝ) (hS0 : 0 < Sb) (hS1 : Sb ≤ 1)
-      (hsum : ∀ u ∈ S.U, ∑ i ∈ univ.filter (fun i => S.cls i = s), u i ≤ Sb)
-      (hv : 0 < v) (h7 : D4Packing.Radial.CountTest q 7 (α0 * Sb))
-          (h6 : D4Packing.Radial.CountTest q 6 (α0 * v)) :
-      IsTermF2 S (S.Count pole s 6 (Jc q v) c)
-
-/-- A certificate for (𝒮) whose terms are those of `IsTermF2`. -/
-def IsCertificateF2 (S : System C ι) (Υ : (ι → E4) → (ι → ℝ) → ℝ) : Prop :=
-  ∃ ts : List ((ι → E4) → (ι → ℝ) → ℝ), (∀ t ∈ ts, IsTermF2 S t) ∧ ∀ x u,
-      Υ x u = (ts.map fun t => t x u).sum
-
-/-- `MarkedData` with the terms of `IsTermF2`. -/
-def MarkedData2 (S : System C ι) (Υ : (ι → E4) → (ι → ℝ) → ℝ) (c : ℝ) (P : List (PairRow C))
-    (T : List (TripleRow C)) : Prop :=
-  IsCertificateF2 S Υ ∧ RowIdentity S Υ c P T ∧ DomainsContain S P T ∧ RowsBounded P T ∧
-      BoundNegative c P T
-
 theorem MarkedData.toData2 {S : System C ι} {Υ : (ι → E4) → (ι → ℝ) → ℝ} {c : ℝ}
     {P : List (PairRow C)}
     {T : List (TripleRow C)} (h : MarkedData S Υ c P T) : MarkedData2 S Υ c P T := by
   obtain ⟨⟨ts, hts, hsum⟩, h2⟩ := h
   exact ⟨⟨ts, fun t ht => .base (hts t ht), hsum⟩, h2⟩
 
+omit [Fintype C] in
 /-- The bound of Lemma C.4 (b) under `Σ u_i ≤ S`, from the last assertion of Lemma C.5. -/
 theorem jbS_bound (hT : D4Packing.Radial.TammesValues) (S : System C ι) {pole : ι} {s : C} {α0 : ℝ}
     {x : ι → E4}
@@ -81,6 +46,7 @@ theorem jbS_bound (hT : D4Packing.Radial.TammesValues) (S : System C ι) {pole :
   rw [Finset.sum_boole]
   convert H' using 3
 
+omit [Fintype C] in
 /-- The bound of Lemma C.5 (a) under `Σ u_i ≤ S`, from the last assertion of Lemma C.5. -/
 theorem jcS_bound (hT : D4Packing.Radial.TammesValues) (S : System C ι) {pole : ι} {s : C} {α0 : ℝ}
     {x : ι → E4}

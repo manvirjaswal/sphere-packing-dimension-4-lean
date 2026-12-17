@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Lagrange
 import D4Packing.Bridge.LemmaD5Statement
 
@@ -34,11 +34,11 @@ theorem en_eq_frob {n : ℕ} (u : Fin n → E4) (hu : ∀ i, ‖u i‖ = 1) (L :
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   by_cases hij : i = j
   · subst hij
-    rw [if_neg (not_not.mpr rfl)]
+    rw [ite_eq_right (not_not.mpr rfl)]
     simp only [gramM, Matrix.of_apply]
     rw [inner_self_of_unit (hu i), hLd i]
     ring
-  · rw [if_pos hij, dist3sq_of_cell (hcell i j hij)]
+  · rw [ite_eq_left hij, dist3sq_of_cell (hcell i j hij)]
     simp [gramM]
 
 theorem frob_smul_smul {n : ℕ} (s : ℝ) (X Z : Matrix (Fin n) (Fin n) ℝ) :
@@ -109,32 +109,6 @@ theorem block_bound {n : ℕ} (u : Fin n → E4) (hu : ∀ i, ‖u i‖ = 1)
 
 /-! ### Eigenvalue enclosures of an explicit integer matrix -/
 
-/-- An integer matrix as a real matrix. -/
-def castZ {n : ℕ} (T : Matrix (Fin n) (Fin n) ℤ) : Matrix (Fin n) (Fin n) ℝ :=
-    Matrix.of fun i j => (T i j : ℝ)
-
-/-- An eigenvalue enclosure: the integer matrix `T` is symmetric and its `l`-th largest eigenvalue
-(with multiplicity, `l = 0, …, n − 1`) lies in `[lo_l, hi_l]`, as the deposit's function
-`rawphi_lower` derives from enclosures of the roots of the exact characteristic polynomial. -/
-def EigEncl {n : ℕ} (T : Matrix (Fin n) (Fin n) ℤ) (lo hi : Fin n → ℚ) : Prop :=
-  ∃ hT : (castZ T).IsHermitian, ∀ l : Fin n,
-    (lo l : ℝ) ≤ eigM (castZ T) hT l.val ∧ eigM (castZ T) hT l.val ≤ (hi l : ℝ)
-
-/-- The term of `rawphi_lower` for the `l`-th largest eigenvalue with enclosure `[lo, hi]`: for
-`l ≥ 4`, `lo²` if `lo > 0`, else `hi²` if `hi < 0`, else `0`; for `l < 4`, `hi²` if `hi < 0`, else
-`0`. -/
-def rawTerm (l : ℕ) (lo hi : ℚ) : ℚ :=
-  if 4 ≤ l then (if 0 < lo then lo ^ 2 else if hi < 0 then hi ^ 2
-      else 0) else (if hi < 0 then hi ^ 2 else 0)
-
-/-- The value of `rawphi_lower`: a lower bound for `2𝒟(T) = Σ_{l<4} min{μ_l, 0}² + Σ_{l≥4} μ_l²`
-from the enclosures of the eigenvalues `μ_l`. -/
-def rawLow {n : ℕ} (lo hi : Fin n → ℚ) : ℚ := ∑ l : Fin n, rawTerm l.val (lo l) (hi l)
-
-/-- An eigenvalue enclosure of `T` whose bound `rawLow` exceeds `b`, so that `2𝒟(T) > b`. -/
-def RawPhiGt {n : ℕ} (T : Matrix (Fin n) (Fin n) ℤ) (b : ℚ) : Prop :=
-  ∃ lo hi : Fin n → ℚ, EigEncl T lo hi ∧ b < rawLow lo hi
-
 theorem dlow_fin {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsHermitian) :
     2 * Dlow A hA (min 4 n)
       = ∑ l : Fin n,
@@ -147,13 +121,13 @@ theorem dlow_fin {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsHermitian)
       = ∑ l ∈ Finset.range (min 4 n),
           (if l < 4 then (min (eigM A hA l) 0) ^ 2 else (eigM A hA l) ^ 2) :=
     Finset.sum_congr rfl fun l hl => by
-      rw [if_pos (lt_of_lt_of_le (Finset.mem_range.mp hl) (min_le_left 4 n))]
+      rw [ite_eq_left (lt_of_lt_of_le (Finset.mem_range.mp hl) (min_le_left 4 n))]
   have e2 : ∑ l ∈ Finset.Ico (min 4 n) n, (eigM A hA l) ^ 2
       = ∑ l ∈ Finset.Ico (min 4 n) n,
           (if l < 4 then (min (eigM A hA l) 0) ^ 2 else (eigM A hA l) ^ 2) :=
     Finset.sum_congr rfl fun l hl => by
       have h1 := Finset.mem_Ico.mp hl
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
   rw [e1, e2]
   ring
 
@@ -168,29 +142,29 @@ theorem rawLow_le {n : ℕ} {T : Matrix (Fin n) (Fin n) ℤ} {lo hi : Fin n → 
   obtain ⟨h1, h2⟩ := h l
   unfold rawTerm
   by_cases h4 : l.val < 4
-  · rw [if_neg (by omega), if_pos h4]
+  · rw [ite_eq_right (by omega), ite_eq_left h4]
     by_cases hh : hi l < 0
-    · rw [if_pos hh]
+    · rw [ite_eq_left hh]
       have hhR : ((hi l : ℚ) : ℝ) < 0 := by exact_mod_cast hh
       rw [min_eq_left (by linarith)]
       push_cast
       nlinarith
-    · rw [if_neg hh]
+    · rw [ite_eq_right hh]
       push_cast
       positivity
-  · rw [if_pos (by omega), if_neg h4]
+  · rw [ite_eq_left (by omega), ite_eq_right h4]
     by_cases hl : 0 < lo l
-    · rw [if_pos hl]
+    · rw [ite_eq_left hl]
       have hlR : (0 : ℝ) < ((lo l : ℚ) : ℝ) := by exact_mod_cast hl
       push_cast
       nlinarith
-    · rw [if_neg hl]
+    · rw [ite_eq_right hl]
       by_cases hh : hi l < 0
-      · rw [if_pos hh]
+      · rw [ite_eq_left hh]
         have hhR : ((hi l : ℚ) : ℝ) < 0 := by exact_mod_cast hh
         push_cast
         nlinarith
-      · rw [if_neg hh]
+      · rw [ite_eq_right hh]
         push_cast
         positivity
 
@@ -233,22 +207,12 @@ theorem inCell_negone {x : ℝ} (h : InCell (((-1 : ℤ) : ℝ) / 2) x) : x ≤ 
   · norm_num at h
   · norm_num at h
 
-/-- The cap `a = 891/1024 = 3564/4096` of Lemma D.6. -/
-def a26 : ℚ := 891 / 1024
-
-/-- The end `B_ij` of the cell of the letter `l ∈ {−1, 0, 1}` chosen by the sign of `y ≠ 0`, as in
-the deposit's function `check_lagr`: for `y > 0` the upper end (`a`, `¼`, `−¼` for `l = 1, 0, −1`),
-for `y < 0` the lower end (`¼`, `−¼`, `−a`). -/
-def endB (l y : ℤ) : ℚ :=
-  if 0 < y then (if l = 1 then a26 else if l = 0 then 1 / 4 else -(1 / 4))
-  else (if l = 1 then 1 / 4 else if l = 0 then -(1 / 4) else -a26)
-
 theorem end_ok {l y : ℤ} {x : ℝ} (hl : l = -1 ∨ l = 0 ∨ l = 1) (hc : InCell ((l : ℝ) / 2) x)
     (hx : |x| ≤ 891 / 1024) (hy : y ≠ 0) : (y : ℝ) * (x - ((endB l y : ℚ) : ℝ)) ≤ 0 := by
   have hx' := abs_le.mp hx
   unfold endB
   rcases lt_or_gt_of_ne hy with hneg | hpos
-  · rw [if_neg (not_lt.mpr hneg.le)]
+  · rw [ite_eq_right (not_lt.mpr hneg.le)]
     have hyR : (y : ℝ) ≤ 0 := by exact_mod_cast hneg.le
     refine mul_nonpos_of_nonpos_of_nonneg hyR ?_
     rcases hl with rfl | rfl | rfl
@@ -260,7 +224,7 @@ theorem end_ok {l y : ℤ} {x : ℝ} (hl : l = -1 ∨ l = 0 ∨ l = 1) (hc : InC
     · have := inCell_one hc
       norm_num
       linarith
-  · rw [if_pos hpos]
+  · rw [ite_eq_left hpos]
     have hyR : (0 : ℝ) ≤ (y : ℝ) := by exact_mod_cast hpos.le
     refine mul_nonpos_of_nonneg_of_nonpos hyR ?_
     rcases hl with rfl | rfl | rfl
@@ -273,19 +237,6 @@ theorem end_ok {l y : ℤ} {x : ℝ} (hl : l = -1 ∨ l = 0 ∨ l = 1) (hc : InC
     · norm_num [a26]
       linarith [hx'.2]
 
-/-- A Lagrangian discard, as the deposit's function `check_lagr` tests it: a symmetric integer
-matrix `y` (`Y = y/2^q`) with an eigenvalue enclosure of `T = 2^q U − y = 2^{q+1}(L − Y/2)`
-(`L = U/2`) such that `b < rawLow(T)/(2·4^{q+1}) + lin/(2·2^q) − sq/(8·4^q)`, where
-`lin = Σ_{i≠j, y_ij≠0} y_ij (U_ij/2 − B_ij)` and `sq = Σ_{i,j} y_ij²`; the right side is at most
-`𝒟(L − Y/2) + ½⟨Y, L − B⟩ − ⅛‖Y‖_F²`, the right side of (D.5) with `M = Y`. -/
-def LagGt {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ) (b : ℚ) : Prop :=
-  ∃ (q : ℕ) (y : Matrix (Fin n) (Fin n) ℤ) (lo hi : Fin n → ℚ),
-    (∀ i j, y i j = y j i)
-    ∧ EigEncl (Matrix.of fun i j => 2 ^ q * U i j - y i j) lo hi
-    ∧ b < rawLow lo hi / (2 * 4 ^ (q + 1))
-        + (∑ i, ∑ j, if i = j ∨ y i j = 0 then 0
-            else (y i j : ℚ) * ((U i j : ℚ) / 2 - endB (U i j) (y i j))) / (2 * 2 ^ q)
-        - (∑ i, ∑ j, (y i j : ℚ) ^ 2) / (8 * 4 ^ q)
 
 /-- A Lagrangian discard (Section D.6, proof of Lemma D.6): if the inner products of `n` unit
 vectors lie in the cells of `U/2` at cap `891/1024` and `LagGt U b`, then the line energy exceeds
@@ -309,11 +260,11 @@ theorem lag_dead {n : ℕ} (u : Fin n → E4) (hu : ∀ i, ‖u i‖ = 1) (U : M
     simp only [hYr, hB, Matrix.of_apply]
     by_cases hij : i = j
     · subst hij
-      rw [if_pos (Or.inl rfl), inner_self_of_unit (hu i), hd i]
+      rw [ite_eq_left (Or.inl rfl), inner_self_of_unit (hu i), hd i]
       norm_num
     · by_cases hy0 : y i j = 0
       · rw [hy0]; simp
-      · rw [if_neg (not_or.mpr ⟨hij, hy0⟩), div_mul_eq_mul_div]
+      · rw [ite_eq_right (not_or.mpr ⟨hij, hy0⟩), div_mul_eq_mul_div]
         exact div_nonpos_of_nonpos_of_nonneg
           (end_ok (hlet i j hij) (hcell i j hij) (hcap i j hij) hy0) hq.le
   have hblock := block_bound u hu L Yr B hLd hcell hY (2 ^ (q + 1)) (by positivity)
@@ -332,9 +283,9 @@ theorem lag_dead {n : ℕ} (u : Fin n → E4) (hu : ∀ i, ‖u i‖ = 1) (U : M
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [hYr, hL, hB, Matrix.of_apply]
     by_cases hc : i = j ∨ y i j = 0
-    · rw [if_pos hc, if_pos hc, sub_self, mul_zero]
+    · rw [ite_eq_left hc, ite_eq_left hc, sub_self, mul_zero]
       norm_num
-    · rw [if_neg hc, if_neg hc]
+    · rw [ite_eq_right hc, ite_eq_right hc]
       push_cast
       field_simp
   have Esq : ((∑ i, ∑ j, (y i j : ℚ) ^ 2 : ℚ) : ℝ) = 4 ^ q * frob Yr Yr := by
@@ -388,11 +339,11 @@ theorem gE_symm (v : Fin 12 → E4) (i j : Fin 12) : gE v i j = gE v j i := by
   unfold gE
   by_cases h : i = j
   · subst h; rfl
-  · rw [if_pos h, if_pos (Ne.symm h), real_inner_comm]
+  · rw [ite_eq_left h, ite_eq_left (Ne.symm h), real_inner_comm]
 
 theorem gE_self (v : Fin 12 → E4) (i : Fin 12) : gE v i i = 0 := by
   unfold gE
-  rw [if_neg (not_not.mpr rfl)]
+  rw [ite_eq_right (not_not.mpr rfl)]
 
 /-- Twice the line energy of the vectors with index in `S`. -/
 def EnS (v : Fin 12 → E4) (S : Finset (Fin 12)) : ℝ := ∑ i ∈ S, ∑ j ∈ S, gE v i j
@@ -409,7 +360,7 @@ theorem en_le_enS {n : ℕ} (v : Fin 12 → E4) (S : Finset (Fin 12)) (f : Fin n
     unfold gE
     by_cases hab : a = b
     · subst hab; simp
-    · rw [if_pos hab, if_pos (fun h => hab (hf h)), real_inner_smul_left, real_inner_smul_right]
+    · rw [ite_eq_left hab, ite_eq_left (fun h => hab (hf h)), real_inner_smul_left, real_inner_smul_right]
       rcases ht a with h1 | h1 <;> rcases ht b with h2 | h2 <;> rw [h1, h2] <;> simp [dist3sq_neg]
   have hsub : (Finset.univ.image f) ⊆ S := fun i hi => by
     obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hi

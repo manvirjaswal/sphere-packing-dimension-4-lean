@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Count
 
 /-!
@@ -31,12 +31,12 @@ def partner (W : Fin 24 → E4) (i : Fin 24) : Fin 24 :=
 theorem strong_partner {W : Fin 24 → E4} {i : Fin 24} (h : Matched W i) :
     Strong W i (partner W i) := by
   unfold partner
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Classical.choose_spec h
 
 theorem partner_unmatched {W : Fin 24 → E4} {i : Fin 24} (h : ¬ Matched W i) : partner W i = i := by
   unfold partner
-  rw [dif_neg h]
+  rw [dite_eq_right h]
 
 theorem partner_eq {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) {i j : Fin 24} (h : Strong W i j) :
     partner W i = j :=
@@ -110,8 +110,8 @@ def iE (i j : Fin 24) : ℝ := if j = i then 1 else 0
 -/
 def iB (W : Fin 24 → E4) (i j : Fin 24) : ℝ := iM W j - iE i j - iE (partner W i) j
 
-theorem iM_pos {W : Fin 24 → E4} {j : Fin 24} (h : Matched W j) : iM W j = 1 := if_pos h
-theorem iM_neg {W : Fin 24 → E4} {j : Fin 24} (h : ¬ Matched W j) : iM W j = 0 := if_neg h
+theorem iM_pos {W : Fin 24 → E4} {j : Fin 24} (h : Matched W j) : iM W j = 1 := ite_eq_left h
+theorem iM_neg {W : Fin 24 → E4} {j : Fin 24} (h : ¬ Matched W j) : iM W j = 0 := ite_eq_right h
 theorem iU_pos {W : Fin 24 → E4} {j : Fin 24} (h : ¬ Matched W j) : iU W j = 1 := by
   unfold iU; rw [iM_neg h]; ring
 theorem iU_neg {W : Fin 24 → E4} {j : Fin 24} (h : Matched W j) : iU W j = 0 := by
@@ -143,8 +143,8 @@ theorem sum_iB {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (i : Fin 24) :
 theorem iM_partner {W : Fin 24 → E4} (i : Fin 24) : iM W (partner W i) = iM W i := by
   unfold iM
   by_cases h : Matched W i
-  · rw [if_pos h, if_pos (matched_partner h)]
-  · rw [if_neg h, if_neg (fun h' => h ((matched_partner_iff i).mp h'))]
+  · rw [ite_eq_left h, ite_eq_left (matched_partner h)]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h ((matched_partner_iff i).mp h'))]
 
 theorem iB_partner {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (i j : Fin 24) :
     iB W (partner W i) j = iB W i j := by

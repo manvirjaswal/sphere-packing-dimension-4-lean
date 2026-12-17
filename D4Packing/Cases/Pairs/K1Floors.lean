@@ -169,7 +169,7 @@ theorem k1floors_step (H : PropNear) (hn : n ≤ 32) (hmono : Monotone (fun i =>
 for `28 ≤ j ≤ n`, where `(R₂₈, …, R₃₂) = (0.220, 0.320, 0.400, 0.470, 0.530)`. The paper assumes
 `Σ K₁(s_i) ≥ 24`, which implies the hypothesis here, so this is the stronger statement. (From
 Proposition 3.5; the point of rank `j` is `y ⟨j − 1, _⟩`, and `s_n < 2.64` is not needed.) -/
-theorem lem_K1floors (H : PropNear) (hn1 : 28 ≤ n) (hn : n ≤ 32) (hmono : Monotone (fun i => ‖y i‖))
+theorem lem_K1floors (H : PropNear) (_hn1 : 28 ≤ n) (hn : n ≤ 32) (hmono : Monotone (fun i => ‖y i‖))
     (hnorm : ∀ i, 2 ≤ ‖y i‖) (hsep : Sep 2 y) (hsum : 24 - 0.0203 < ∑ i, K1 ‖y i‖) :
     ∀ j (hj1 : 28 ≤ j) (hjn : j ≤ n), 2 + Rf j < ‖y ⟨j - 1, by omega⟩‖ := by
   have key : ∀ m, ∀ j (hj1 : 28 ≤ j) (hjn : j ≤ n),

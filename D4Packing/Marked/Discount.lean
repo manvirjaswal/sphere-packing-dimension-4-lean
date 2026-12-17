@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Marked.TwoClass.SmallForms
 import D4Packing.Marked.Defs
 import D4Packing.Marked.Marked
@@ -73,7 +73,7 @@ theorem Uk_neg_one : ∀ k : ℕ, D4Packing.TwoClass.Uk k (-1) = (-1) ^ k * ((k 
     D4Packing.TwoClass.Uk (k + 1) (-1) = (-1) ^ (k + 1) * ((k : ℝ) + 2) := by
   intro k
   induction k with
-  | zero => constructor <;> simp [D4Packing.TwoClass.Uk] <;> norm_num
+  | zero => constructor <;> simp [D4Packing.TwoClass.Uk]
   | succ k ih =>
     refine ⟨by rw [ih.2]; push_cast; ring, ?_⟩
     simp only [D4Packing.TwoClass.Uk, ih.1, ih.2]
@@ -149,6 +149,7 @@ theorem abs_Zk_le_γ (k : ℕ) (hk : 1 ≤ k) (t : ℝ) (ht : |t| ≤ 0.93) :
 
 /-! ## Part (a) -/
 
+omit [Fintype ι] in
 /-- The step of the proof of Lemma C.1 (a): under (C.1), at most one point `j` has
 `x_ij < −0.93`. -/
 theorem far_unique (x : ι → E4) (hx : ∀ i, ‖x i‖ = 1) (hS3 : System.S3 x) (i j l : ι) (hjl : j ≠ l)
@@ -177,9 +178,10 @@ theorem far_unique (x : ι → E4) (hx : ∀ i, ‖x i‖ = 1) (hS3 : System.S3 
   have h4 : 0.1518 * 0.1518 < (a * b - c) * (a * b - c) := by nlinarith
   nlinarith
 
+omit [Fintype ι] in
 theorem System.le_hmax (S : System C ι) (r : C) : S.h r ≤ S.hmax := by
   unfold System.hmax
-  rw [dif_pos ⟨r, Finset.mem_univ r⟩]
+  rw [dite_eq_left ⟨r, Finset.mem_univ r⟩]
   exact Finset.le_sup' S.h (Finset.mem_univ r)
 
 /-- **Lemma C.1 (a).** Suppose that `x_ij ≤ 1 − 2/2.64²` for `i ≠ j` (C.1), and that
@@ -360,37 +362,40 @@ noncomputable def dv (S : System C ι) (i : ι) : S.Lab → ℝ :=
   if hi : 0 < S.h (S.cls i) then Pi.single (S.marked (S.cls i) hi) 1 - Pi.single (S.plain
       (S.cls i)) 1 else 0
 
+omit [Fintype C] [Fintype ι] in
 theorem lab_vec (S : System C ι) (M : ι) (hM : 0 < S.h (S.cls M)) (i : ι) :
     (Pi.single (S.lab M hM i) (1 : ℝ) : S.Lab → ℝ) = S.Pv i + if i = M then S.dv M else 0 := by
   by_cases hi : i = M
   · subst hi
-    simp only [System.lab, Pv, dv, dif_pos hM, if_true]
+    simp only [System.lab, Pv, dv, dite_eq_left hM, ite_true]
     abel
-  · simp only [System.lab, Pv, hi, if_false, add_zero]
+  · simp only [System.lab, Pv, hi, ite_false, add_zero]
 
+omit [Fintype C] [Fintype ι] in
 theorem pvec_vec (S : System C ι) (u : ι → ℝ) (i : ι) (hu0 : ¬ 0 < S.h (S.cls i) → u i = 0) :
     S.pvec u i = S.Pv i + u i • S.dv i := by
   funext l
   have e1 : (l = S.plain (S.cls i)) ↔ l.1 = (S.cls i, false) := Subtype.ext_iff
   by_cases hi : 0 < S.h (S.cls i)
   · have e2 : (l = S.marked (S.cls i) hi) ↔ l.1 = (S.cls i, true) := Subtype.ext_iff
-    simp only [System.pvec, Pv, dv, dif_pos hi, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    simp only [System.pvec, Pv, dv, dite_eq_left hi, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
         Pi.sub_apply,
       Pi.single_apply, e1, e2]
     by_cases h1 : l.1 = (S.cls i, false)
     · have h2 : ¬ l.1 = (S.cls i, true) := by rw [h1]; simp
-      simp only [if_pos h1, if_neg h2]; ring
+      simp only [ite_eq_left h1, ite_eq_right h2]; ring
     · by_cases h2 : l.1 = (S.cls i, true)
-      · simp only [if_neg h1, if_pos h2]; ring
-      · simp only [if_neg h1, if_neg h2]; ring
-  · simp only [System.pvec, Pv, dv, dif_neg hi, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      · simp only [ite_eq_right h1, ite_eq_left h2]; ring
+      · simp only [ite_eq_right h1, ite_eq_right h2]; ring
+  · simp only [System.pvec, Pv, dv, dite_eq_right hi, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Pi.zero_apply,
       Pi.single_apply, e1, hu0 hi]
     split_ifs <;> ring
 
+omit [Fintype ι] in
 theorem dv_form (S : System C ι) (Q : Matrix S.Lab S.Lab ℝ) (i : ι) (hi : 0 < S.h (S.cls i)) :
     bf Q (S.dv i) (S.dv i) = S.V Q (S.cls i) (S.cls i) hi hi := by
-  simp only [dv, dif_pos hi]
+  simp only [dv, dite_eq_left hi]
   rw [bf_sub_left, bf_sub_right, bf_sub_right]
   simp only [bf, single_form, System.V]
   ring
@@ -427,16 +432,16 @@ theorem lem_discount_b (S : System C ι) (k : ℕ) (hk : 1 ≤ k) (Q : Matrix S.
     unfold System.Grand
     refine Finset.sum_congr rfl fun M _ => ?_
     by_cases hM : 0 < S.h (S.cls M)
-    · rw [dif_pos hM]
+    · rw [dite_eq_left hM]
       congr 1
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       congr 1
       rw [← single_form Q, S.lab_vec M hM i, S.lab_vec M hM j]
       simp only [ha, hb, hc, he]
       by_cases hi : i = M <;> by_cases hj : j = M <;>
-        simp only [hi, hj, if_true, if_false, add_zero, ← bf.eq_1, bf_add_left,
-            bf_add_right] <;> ring
-    · rw [dif_neg hM, hu0 M hM, zero_mul]
+        simp only [hi, hj, ite_true, ite_false, add_zero, ← bf.eq_1, bf_add_left,
+            bf_add_right]; ring
+    · rw [dite_eq_right hM, hu0 M hM, zero_mul]
   -- the mean form
   have hG2 : S.Gmean k Q x u
       = ∑ i, ∑ j, (a i j + u i * b i j + u j * c i j + u i * u j * e i j) * K i j := by
@@ -452,8 +457,8 @@ theorem lem_discount_b (S : System C ι) (k : ℕ) (hk : 1 ≤ k) (Q : Matrix S.
       = ∑ i, u i * δ (S.cls i) * e i i := by
     refine Finset.sum_congr rfl fun i _ => ?_
     by_cases hi : 0 < S.h (S.cls i)
-    · rw [dif_pos hi, ← S.dv_form Q i hi]
-    · rw [dif_neg hi, hu0 i hi]; ring
+    · rw [dite_eq_left hi, ← S.dv_form Q i hi]
+    · rw [dite_eq_right hi, hu0 i hi]; ring
   have hmean := (lem_global S k hk Q hQ x hx u (fun i => (hu i).1)).2
   have hid := rand_mean_identity u hsum a b c e K
   have heii : ∀ i, 0 ≤ e i i := fun i => bf_nonneg Q hQ _

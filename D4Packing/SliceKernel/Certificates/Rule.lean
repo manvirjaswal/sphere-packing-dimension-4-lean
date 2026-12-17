@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.SliceKernel.Certificates.Zonal
 import D4Packing.SliceKernel.Certificates.Replaced
 
@@ -46,18 +46,6 @@ def zRule (l1 l2 w1 w2 : ℕ) (u : Fin 6 → ℝ) : ℝ :=
 
 /-! ### Labeled sets of at most two of `k` points, and the vector `u` -/
 
-/-- A set of at most two of the points `1, …, k`, with its points listed. -/
-inductive LS (k : ℕ) : Type
-  | empty : LS k
-  | single : Fin k → LS k
-  | pair : Fin k → Fin k → LS k
-
-/-- The size of a labeled set. -/
-def LS.card {k : ℕ} : LS k → ℕ
-  | .empty => 0
-  | .single _ => 1
-  | .pair _ _ => 2
-
 /-- The vector `u` of six inner products at two sets `J₁`, `J₂`, from the inner products `g` of the
 points: with `J(2) = J(1)` for a singleton,
 `u = (⟨J₁(1),J₁(2)⟩, ⟨J₂(1),J₂(2)⟩, ⟨J₁(1),J₂(1)⟩, ⟨J₁(1),J₂(2)⟩, ⟨J₁(2),J₂(1)⟩, ⟨J₁(2),J₂(2)⟩)`
@@ -75,16 +63,6 @@ def uRule {k : ℕ} (g : Fin k → Fin k → ℝ) : LS k → LS k → Fin 6 → 
   | .pair i j, .pair i' j' => ![g i j, g i' j', g i i', g i j', g j i', g j j']
 
 /-! ### The certificate's blocks -/
-
-/-- The kernel signatures other than `(0,0)`. -/
-def lamS : Finset (ℕ × ℕ) := lamList.toFinset.erase (0, 0)
-
-/-- The number of index tuples of a signature. -/
-abbrev lenL (l : ℕ × ℕ) : ℕ := (tupsRule l.1 l.2).length
-
-/-- The index tuple in row `r` of the block of signature `l`. -/
-def tupL (l : ℕ × ℕ) (r : Fin (lenL l)) : Tup :=
-  ⟨((tupsRule l.1 l.2).get r).1, ((tupsRule l.1 l.2).get r).2.1, ((tupsRule l.1 l.2).get r).2.2⟩
 
 /-- The numbers of a level-two certificate, as real numbers. -/
 structure CertBlocks where

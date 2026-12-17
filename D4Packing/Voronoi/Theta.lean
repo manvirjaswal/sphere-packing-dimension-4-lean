@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import D4Packing.Voronoi.Face
 
 /-!
@@ -324,7 +325,7 @@ theorem dirFracPerp_set_eq (p p' : E4) (K : Set E4) :
     {w : perpSp (p' - p) | ‖w‖ < 1 ∧ ∃ t : ℝ, 0 < t ∧ midpoint ℝ p p' + t • (w : E4) ∈ K} =
       cone0 (faceSet p p' K) ∩ ball 0 1 := by
   ext w
-  simp only [mem_setOf_eq, mem_inter_iff, mem_ball_zero_iff, cone0, faceSet, Submodule.coe_smul]
+  simp only [mem_ofPred_eq, mem_inter_iff, mem_ball_zero_iff, cone0, faceSet, Submodule.coe_smul]
   tauto
 
 /-- Clause 7 of `StatedOnly.PropPartition` (Proposition 2.9) for any packing set, from Lemma 2.2:
@@ -367,6 +368,6 @@ theorem prop_partition_clause_7 (hsites : LemSites) (D : PeriodicSet) (p : E4) (
     ∀ p' ∈ D.X, p' ≠ p → dist p p' < 2 * √2 →
       ∑' a : {a : OrdAll D.X p // a.2.1 1 = p'},
         dirFracPerp (p' - p) (midpoint ℝ p p') (pieceFace D.X a.1.2.1) = 1 :=
-  fun p' hp' hne hd => dirFracPerp_sum hsites D.sep hp hp' hne hd
+  fun _ hp' hne hd => dirFracPerp_sum hsites D.sep hp hp' hne hd
 
 end D4Packing.Voronoi

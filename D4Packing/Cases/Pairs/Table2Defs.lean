@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.Vertex
 
 /-!
@@ -20,16 +21,6 @@ discharger. -/
 theorem K1_P' {s : ℝ} (h2 : 2 ≤ s) (hs : s ≤ 2.572729) : K1 s = P (s - 2) :=
   K1_eq_P_of_lt h2 (by linarith [ζ_bounds.1])
 
-/-- A slice of Table 2: the norm of the pole in `[ℓ, R]`, the numbers `d`, `ū` (`h`), `a`, `b` of
-(6.1) and (6.2), and `j = ⌊d/δ̄⌋`, `δ̄ = 0.11525`. -/
-structure Slice241 where
-  ℓ : ℝ
-  R : ℝ
-  d : ℝ
-  h : ℝ
-  a : ℝ
-  b : ℝ
-  j : ℕ
 
 /-- The hypotheses of Lemma 6.5 for a slice, with `N = 24` and `I = 2.11525`, among them (6.1); and
 `j δ̄ < d < (j + 1) δ̄` and `2 ≤ ℓ ≤ R`. -/

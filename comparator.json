@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "D4Packing.Comparison.theorem_1_1",
+    "D4Packing.Comparison.spherePackingConstant_four",
+    "D4Packing.Comparison.theorem_1_2",
+    "D4Packing.Comparison.corollary_1_3",
+    "D4Packing.Comparison.theorem_1_4",
+    "D4Packing.Comparison.cor_union",
+    "D4Packing.Comparison.integer_box_packing_four"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

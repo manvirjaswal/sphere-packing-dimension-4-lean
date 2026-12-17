@@ -62,7 +62,7 @@ theorem bern25 (μ : ℝ) (h0 : 0.060 ≤ μ) (h1 : μ ≤ 0.11525) :
     μ * (4282192404234217983/4194304000000000000 : ℝ) ≤ (μ + 0.236416) * (1 - P μ) := by
   obtain ⟨t, rfl, t0, t1⟩ : ∃ t : ℝ, μ = (3/50 : ℝ) + (221/4000 : ℝ) * t ∧ 0 ≤ t ∧ t ≤ 1 :=
     ⟨(μ - (3/50 : ℝ)) / (221/4000 : ℝ), by field_simp; ring,
-        by apply div_nonneg <;> norm_num <;> linarith,
+        by apply div_nonneg <;> norm_num; linarith,
       by rw [div_le_one (by norm_num)]; norm_num at h1 ⊢; linarith⟩
   have u0 : 0 ≤ 1 - t := by linarith
   have key : ((3/50 : ℝ) + (221/4000 : ℝ) * t + 0.236416) *
@@ -101,7 +101,7 @@ section
 variable {y : Fin 25 → E4}
 
 theorem sep_init (hsep : Sep 2 y) : Sep 2 (fun i : Fin 24 => y i.castSucc) :=
-  fun i j hij => hsep _ _ (fun h => hij (Fin.castSucc_injective _ h))
+  fun _i _j hij => hsep _ _ (fun h => hij (Fin.castSucc_injective _ h))
 
 theorem sep_last (hsep : Sep 2 y) (i : Fin 24) : 2 ≤ dist (y i.castSucc) (y (Fin.last 24)) :=
   hsep _ _ (Fin.castSucc_ne_last i)
@@ -166,9 +166,9 @@ theorem prop_25 (hmixed : PropMixed) (hstab : LemStabpoleRestricted) (C2302 : Ch
         18781 / 20000 * G ‖y i‖ + (if i.val < 23 then 1219 / 20000 else 0) := by
       intro i
       by_cases hi : i.val < 23
-      · simp only [hi, if_true]
+      · simp only [hi, ite_true]
         have := K1_le_G (hn2 i); have := G_le_one (hn2 i); linarith
-      · simp only [hi, if_false, add_zero]; exact K1_le_thetaG (hout i (by omega)).1 (hn3 i)
+      · simp only [hi, ite_false, add_zero]; exact K1_le_thetaG (hout i (by omega)).1 (hn3 i)
     have hs := sum_le_sum (fun i _ => key i : ∀ i ∈ univ, K1 ‖y i‖ ≤ _)
     rw [sum_add_distrib, ← mul_sum, sum_ite, sum_const_zero, add_zero, sum_const,
       card_filter_val_lt (by norm_num : 23 ≤ 25), nsmul_eq_mul] at hs

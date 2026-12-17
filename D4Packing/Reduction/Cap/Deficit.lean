@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Chebyshev
+import D4Packing.StatementDefs
 
 /-!
 # A deficit of five vectors, in the proof of Lemma 3.2
@@ -39,7 +40,7 @@ theorem gram_expand (z : ℕ → E) (S : Finset ℕ) (hu : ∀ i ∈ S, ‖z i�
     by_cases hij : i = j
     · subst hij
       have h0 : dd z i i = 0 := by simp [dd]
-      rw [h0, real_inner_self_eq_norm_sq, hu i hi, if_pos rfl]; ring
+      rw [h0, real_inner_self_eq_norm_sq, hu i hi, ite_eq_left rfl]; ring
     · simp only [dd, hij, ite_false]; ring
   rw [Finset.sum_congr rfl (fun i hi => Finset.sum_congr rfl (fun j hj => pt i hi j hj))]
   simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib]
@@ -49,7 +50,7 @@ theorem gram_expand (z : ℕ → E) (S : Finset ℕ) (hu : ∀ i ∈ S, ‖z i�
   have B : ∑ i ∈ S, ∑ j ∈ S, (if i = j then c i * c j / 2 else 0) = (∑ i ∈ S, c i ^ 2) / 2 := by
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl (fun i hi => ?_)
-    rw [Finset.sum_ite_eq S i (fun j => c i * c j / 2), if_pos hi, sq]
+    rw [Finset.sum_ite_eq S i (fun j => c i * c j / 2), ite_eq_left hi, sq]
   rw [A, B]
 
 /-- The step `J ≥ 3u_iu_j` of the deficit bound, for two distinct indices of five. -/
@@ -103,7 +104,7 @@ theorem five_deficit (z : ℕ → E) (S : Finset ℕ) (hS : S.card = 5) (hu : �
     apply Finset.sum_le_sum; intro i hi; apply Finset.sum_le_sum; intro j hj
     by_cases hij : i = j
     · simp [dd, hij]
-    · have hd : 0 ≤ dd z i j := by simp only [dd, if_neg hij]; linarith [hp i hi j hj hij]
+    · have hd : 0 ≤ dd z i j := by simp only [dd, ite_eq_right hij]; linarith [hp i hi j hj hij]
       have := J_ge S hS u hi hj hij
       rw [← hJ] at this
       nlinarith

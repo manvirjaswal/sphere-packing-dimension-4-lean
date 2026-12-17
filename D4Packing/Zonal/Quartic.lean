@@ -35,7 +35,7 @@ theorem det4 (A : Mat) : A.det =
   rw [det_succ_row_zero, Fin.sum_univ_four]
   simp only [det_fin_three, submatrix_apply]
   norm_num [Fin.succAbove, Fin.lt_def, Fin.succ, Fin.castSucc]
-  <;> ring
+ ; ring
 
 theorem newton (M : Mat) : M.charpoly = quart (-M.trace)
     ((M.trace^2 - (M^2).trace)/2)
@@ -45,7 +45,7 @@ theorem newton (M : Mat) : M.charpoly = quart (-M.trace)
   rw [eval_charpoly, det4, quart, det4]
   simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, Matrix.sub_apply, scalar_apply,
     diagonal_apply, Matrix.trace, diag_apply, pow_two, pow_succ M 2, Matrix.mul_apply,
-    Fin.sum_univ_four, Matrix.one_apply]
+    Fin.sum_univ_four]
   norm_num
   ring
 

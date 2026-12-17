@@ -3,19 +3,18 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
-import D4Packing.Engine.Radial.Tammes
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import D4Packing.StatementDefs
 import D4Packing.Engine.Radial.Contraction
 import D4Packing.Counts.Defs
 
 /-!
 # Lemma C.4 and Lemma C.5 (a): counts of points near a pole
 
-The count test (C.4) (`CountTest`), the inequalities (C.3) (`eq_rm`), the projection from the pole
-to `S²` (`project`, with the cosines `Π(x̄; η, η')`, `PiF`), and Lemma C.4 (a), (b) and Lemma C.5
-(a) with its last assertion. The Tammes values for 7 and 8 points (`TammesValues`, `Tammes.lean`)
-are a hypothesis. The number `λ` of (C.4) is `Acoef` here, and the 24 points of the lemmas are any
-number `N` of points.
+The inequalities (C.3), the projection from the pole to `S²`, and the count bounds
+of Lemma C.4 and Lemma C.5 (a). The count test and the Tammes hypotheses for seven
+and eight points are in `D4Packing.StatementDefs`.
 -/
 
 namespace D4Packing.Radial
@@ -25,24 +24,6 @@ open Real Finset D4Packing.PackingBounds
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
 
 /-! ## The count test -/
-
-/-- The values `θ₆ = 0.210` and `θ₇ = 0.2612` of Section C.3. -/
-noncomputable def thetaC (m : ℕ) : ℝ := if m = 6 then 0.210 else 0.2612
-/-- The numbers `r̃₆ = 0.4335` and `r̃₇ = 0.417` of Section C.3. -/
-noncomputable def rtC (m : ℕ) : ℝ := if m = 6 then 0.4335 else 0.417
-/-- The number `λ = (½ − q'²)/(1 − q'²)` of the count test. -/
-noncomputable def Acoef (q : ℝ) : ℝ := (1 / 2 - q ^ 2) / (1 - q ^ 2)
-/-- The number `B = α'/(1 − q'²)` of the count test. -/
-noncomputable def Bcoef (q α : ℝ) : ℝ := α / (1 - q ^ 2)
-
-/-- `(q', m', α')` passes the count test (C.4): `½ + α' < q' < 1`, `0 < λ < θ_{m'}`, `λ + B < 1` and
-`(θ_{m'} − λ)² (1 − (λ + B)²) > r̃_{m'}² B² (1 − λ²)`. (With `m' ∈ {6, 7}` and `q', α' > 0`, which
-the paper assumes in the text before (C.4).) -/
-def CountTest (q : ℝ) (m : ℕ) (α : ℝ) : Prop :=
-  (m = 6 ∨ m = 7) ∧ 0 < q ∧ 0 < α ∧ 1 / 2 + α < q ∧ q < 1 ∧ 0 < Acoef q ∧ Acoef q < thetaC m ∧
-    Acoef q + Bcoef q α < 1 ∧
-    rtC m ^ 2 * Bcoef q α ^ 2 * (1 - Acoef q ^ 2) <
-        (thetaC m - Acoef q) ^ 2 * (1 - (Acoef q + Bcoef q α) ^ 2)
 
 /-- (C.3): `cos(r̃_{m'} π) < θ_{m'}` for `m' = 6, 7`, through `(22/7)(½ − r̃_{m'})`. -/
 theorem eq_rm {m : ℕ} (hm : m = 6 ∨ m = 7) : cos (rtC m * π) < thetaC m := by
@@ -180,7 +161,7 @@ theorem core_count (hT : TammesValues) {m : ℕ} (hm : m = 6 ∨ m = 7) (w : Fin
     have h4 : arccos θ < arccos A / (1 + H / π) := by
       rw [lt_div_iff₀ (by positivity)]; exact hkey
     have h5 : arccos θ < ell (w' a) (w' b) := by linarith
-    by_contra hc; push_neg at hc
+    by_contra hc; push Not at hc
     have := Real.arccos_le_arccos hc
     unfold ell at h5; linarith
   rcases hm with rfl | rfl
@@ -218,7 +199,7 @@ theorem project {ι : Type} (xs : E4) (hxs : ‖xs‖ = 1) (x : ι → E4) (hx :
     (hη : ∀ i, inner ℝ xs (x i) ^ 2 < 1) :
     ∃ p : ι → R3, (∀ i, ‖p i‖ = 1) ∧ ∀ i j,
       inner ℝ (p i) (p j) = PiF (inner ℝ (x i) (x j)) (inner ℝ xs (x i)) (inner ℝ xs (x j)) := by
-  haveI : Fact (Module.finrank ℝ E4 = 3 + 1) := ⟨by simp⟩
+  have : Fact (Module.finrank ℝ E4 = 3 + 1) := ⟨by simp⟩
   have h3 : Module.finrank ℝ (ℝ ∙ xs)ᗮ = 3 :=
     Submodule.finrank_orthogonal_span_singleton
         (by intro h; rw [h, norm_zero] at hxs; norm_num at hxs)
@@ -245,7 +226,7 @@ theorem project {ι : Type} (xs : E4) (hxs : ‖xs‖ = 1) (x : ι → E4) (hx :
   refine ⟨fun i => ((stdOrthonormalBasis ℝ (ℝ ∙ xs)ᗮ).reindex (finCongr h3)).repr
     ⟨‖x i - inner ℝ xs (x i) • xs‖⁻¹ • (x i - inner ℝ xs (x i) • xs), hmem i⟩, ?_, ?_⟩
   · intro i
-    rw [LinearIsometryEquiv.norm_map, Submodule.coe_norm]
+    rw [LinearIsometryEquiv.norm_map, ← Submodule.norm_coe]
     exact norm_smul_inv_norm (norm_pos_iff.mp (hvpos i))
   · intro i j
     rw [LinearIsometryEquiv.inner_map_map, Submodule.coe_inner]
@@ -271,7 +252,7 @@ theorem num_nonpos (x η η' s : ℝ) (hs : 0 < s) (hs2 : s ^ 2 = (1 - η ^ 2) *
     rw [this, e1, hs2]; ring
   have : (1 - η' ^ 2) * (x * η - η') ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
-  by_contra h; push_neg at h
+  by_contra h; push Not at h
   have := mul_pos h hs
   linarith
 
@@ -391,7 +372,7 @@ theorem lem_counts_b (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : C
     {q : ℝ} {m : ℕ} (hct : CountTest q m α0) :
     ((Finset.univ.filter fun i => q < inner ℝ (x i) xs).card : ℝ) ≤ m := by
   obtain ⟨hxs, hx, hu0, hsum, hcos, hα0, hlt⟩ := hH
-  by_contra hc; push_neg at hc
+  by_contra hc; push Not at hc
   have hc' : m + 1 ≤ (Finset.univ.filter fun i => q < inner ℝ (x i) xs).card := by
     have : (m : ℝ) + 1 ≤ ((Finset.univ.filter fun i => q < inner ℝ (x i) xs).card : ℝ) := by
       have h := hc
@@ -430,11 +411,11 @@ theorem lem_counts_c (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : C
           Finset.sum_le_sum fun i _ => hterm i
       _ = (F.erase i0).card := by simp
       _ = 6 := by rw [Finset.card_erase_of_mem hi0, h7c]; norm_num
-  push_neg at hz
+  push Not at hz
   have hpos : ∀ i ∈ F, 0 < 1 - u i / v := by
     intro i hi
     have := hz i hi
-    by_contra hc; push_neg at hc
+    by_contra hc; push Not at hc
     exact this (max_eq_right hc)
   have hsum_eq : ∑ i ∈ F, max (1 - u i / v) 0 = 7 - (∑ i ∈ F, u i) / v := by
     rw [Finset.sum_congr rfl fun i hi => max_eq_left (hpos i hi).le, Finset.sum_sub_distrib,
@@ -450,7 +431,7 @@ theorem lem_counts_c (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : C
       have := hcos i j hij
       have e : α0 * v * (u i / v + u j / v) = α0 * (u i + u j) := by field_simp
       rw [e]; exact this
-  · push_neg at hsv
+  · push Not at hsv
     rw [hsum_eq]
     have : 1 < (∑ i ∈ F, u i) / v := by rw [lt_div_iff₀ hv]; linarith
     linarith
@@ -458,7 +439,7 @@ theorem lem_counts_c (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : C
 /-- **Lemma C.5**, last assertion, for Lemma C.4 (b): if moreover `Σ u_i ≤ S` for some `0 < S ≤ 1`,
 then Lemma C.4 (b) holds as soon as `(q', m', α₀S)` passes the count test. -/
 theorem lem_counts_last_b (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : CountHyp xs x u α0)
-    {S : ℝ} (hS0 : 0 < S) (hS1 : S ≤ 1) (huS : ∑ i, u i ≤ S)
+    {S : ℝ} (hS0 : 0 < S) (_hS1 : S ≤ 1) (huS : ∑ i, u i ≤ S)
     {q : ℝ} {m : ℕ} (hct : CountTest q m (α0 * S)) :
     ((Finset.univ.filter fun i => q < inner ℝ (x i) xs).card : ℝ) ≤ m := by
   obtain ⟨hxs, hx, hu0, hsum, hcos, hα0, hlt⟩ := hH
@@ -472,7 +453,7 @@ theorem lem_counts_last_b (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (h
 /-- **Lemma C.5**, last assertion, for (a): if moreover `Σ u_i ≤ S` for some `0 < S ≤ 1`, then (a)
 holds as soon as `(q', 7, α₀S)` and `(q', 6, α₀v')` pass the count test. -/
 theorem lem_counts_last_c (hT : TammesValues) {u : Fin N → ℝ} {α0 : ℝ} (hH : CountHyp xs x u α0)
-    {S : ℝ} (hS0 : 0 < S) (hS1 : S ≤ 1) (huS : ∑ i, u i ≤ S)
+    {S : ℝ} (hS0 : 0 < S) (_hS1 : S ≤ 1) (huS : ∑ i, u i ≤ S)
     {q v : ℝ} (hv : 0 < v) (h7 : CountTest q 7 (α0 * S)) (h6 : CountTest q 6 (α0 * v)) :
     ∑ i ∈ Finset.univ.filter (fun i => q < inner ℝ (x i) xs), max (1 - u i / v) 0 ≤ 6 := by
   obtain ⟨hxs, hx, hu0, hsum, hcos, hα0, hlt⟩ := hH

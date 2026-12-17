@@ -72,9 +72,9 @@ theorem slice_floor2624 (Γ : ℝ → ℝ) (hΓc : ConvexOn ℝ (Set.Icc 2 2.64)
       have p25 : 0 ≤ (‖y i25‖ - aSl (cls26 i25)) / dSl Γ 0 q1 (cls26 i25) :=
         div_nonneg (by linarith [hY.mem_lo i25]) (hd _).le
       exact le_min (le_trans p24 h24) (le_trans p25 h25)
-    · simp only [if_true] at hU3
+    · simp only [ite_true] at hU3
       refine le_trans ?_ (le_max_right _ _)
-      simp only [if_true]; exact hU3
+      simp only [ite_true]; exact hU3
   -- Lemma 6.4 for the summands of `L_ℓ`
   rw [sum_erase25, e1 i25 (by simp [i25]), e1 i24 (by simp [i24])] at hLℓ
   rw [sum_congr rfl (fun j _ => e0 _ (cc_lt j))] at hLℓ

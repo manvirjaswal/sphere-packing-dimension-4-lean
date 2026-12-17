@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
 import D4Packing.Flags.Scalar.IntegralTestColumn
-import D4Packing.Flags.Scalar.IntegralTestChecks
+import D4Packing.StatementDefs
+import D4Packing.Flags.Scalar.IntegralTest
 
 /-!
 # The integral test with subdivision is sound

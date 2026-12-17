@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.EigMat
 import D4Packing.Bridge.Lagrange
 
@@ -25,7 +25,8 @@ open Finset Module
 noncomputable section
 
 section op
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E]
 variable {n : ℕ} {T : E →ₗ[ℝ] E}
 
 /-- The other half of the min-max principle: if `⟨Tx, x⟩ ≤ t‖x‖²` on a subspace of dimension at
@@ -48,6 +49,7 @@ theorem eigenvalue_le_of_subspace (hT : T.IsSymmetric) (hn : finrank ℝ E = n) 
 /-- The combination `Σ_a c_a z_a`. -/
 def comb (z : Fin n → E) (c : Fin n → ℝ) : E := ∑ a, c a • z a
 
+omit [FiniteDimensional ℝ E] in
 theorem norm_comb (z : Fin n → E) (c : Fin n → ℝ) :
     ‖comb z c‖ ^ 2 = ∑ a, ∑ b, c a * c b * inner ℝ (z a) (z b) := by
   unfold comb
@@ -57,6 +59,7 @@ theorem norm_comb (z : Fin n → E) (c : Fin n → ℝ) :
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [real_inner_smul_left, real_inner_smul_right]; ring
 
+omit [FiniteDimensional ℝ E] in
 theorem inner_T_comb (T : E →ₗ[ℝ] E) (z : Fin n → E) (c : Fin n → ℝ) :
     inner ℝ (T (comb z c)) (comb z c) = ∑ a, ∑ b, c a * c b * inner ℝ (T (z a)) (z b) := by
   unfold comb
@@ -96,12 +99,13 @@ theorem diag_split (c : Fin n → ℝ) (M : Fin n → Fin n → ℝ) :
       = (if a = b then c a ^ 2 * M a a else 0) + c a * c b * (if a = b then 0 else M a b) := by
     intro b
     by_cases h : a = b
-    · subst h; rw [if_pos rfl, if_pos rfl]; ring
-    · rw [if_neg h, if_neg h]; ring
+    · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]; ring
+    · rw [ite_eq_right h, ite_eq_right h]; ring
   rw [Finset.sum_congr rfl fun b _ => h1 b, Finset.sum_add_distrib]
   congr 1
-  rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ a)]
+  rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ a)]
 
+omit [FiniteDimensional ℝ E] in
 theorem norm_comb_bounds (z : Fin n → E) (c : Fin n → ℝ) (f : ℝ) (hf0 : 0 ≤ f)
     (hF : ∑ a, ∑ b, (inner ℝ (z a) (z b) - if a = b then 1 else 0) ^ 2 ≤ f ^ 2) :
     (1 - f) * ∑ a, c a ^ 2 ≤ ‖comb z c‖ ^ 2 ∧ ‖comb z c‖ ^ 2 ≤ (1 + f) * ∑ a, c a ^ 2 := by
@@ -115,15 +119,16 @@ theorem norm_comb_bounds (z : Fin n → E) (c : Fin n → ℝ) (f : ℝ) (hf0 : 
           + c a * c b * (inner ℝ (z a) (z b) - if a = b then 1 else 0) := by
       intro b
       by_cases h : a = b
-      · subst h; rw [if_pos rfl, if_pos rfl]; ring
-      · rw [if_neg h, if_neg h]; ring
+      · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]; ring
+      · rw [ite_eq_right h, ite_eq_right h]; ring
     rw [Finset.sum_congr rfl fun b _ => h1 b, Finset.sum_add_distrib]
     congr 1
-    rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ a)]
+    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ a)]
   obtain ⟨h1, h2⟩ := abs_le.mp h
   rw [e]
   constructor <;> linarith
 
+omit [FiniteDimensional ℝ E] in
 theorem linInd_of_gram (z : Fin n → E) (f : ℝ) (hf0 : 0 ≤ f) (hf1 : f < 1)
     (hF : ∑ a, ∑ b, (inner ℝ (z a) (z b) - if a = b then 1 else 0) ^ 2 ≤ f ^ 2) :
     LinearIndependent ℝ z := by
@@ -141,6 +146,7 @@ theorem linInd_of_gram (z : Fin n → E) (f : ℝ) (hf0 : 0 ≤ f) (hf1 : f < 1)
   have h3 : c i ^ 2 ≤ 0 := h2.trans hs
   exact pow_eq_zero_iff (two_ne_zero) |>.mp (le_antisymm h3 (sq_nonneg _))
 
+omit [FiniteDimensional ℝ E] in
 theorem mem_span_comb (z : Fin n → E) (J : Finset (Fin n)) {y : E}
     (hy : y ∈ Submodule.span ℝ (Set.range fun j : J => z j)) :
     ∃ c : Fin n → ℝ, (∀ a, a ∉ J → c a = 0) ∧ y = comb z c := by
@@ -148,7 +154,7 @@ theorem mem_span_comb (z : Fin n → E) (J : Finset (Fin n)) {y : E}
   | mem y hy =>
     obtain ⟨j, rfl⟩ := hy
     refine ⟨Pi.single j.1 1, fun a ha => ?_, ?_⟩
-    · rw [Pi.single_apply, if_neg]
+    · rw [Pi.single_apply, ite_eq_right]
       rintro rfl
       exact ha j.2
     · unfold comb
@@ -260,14 +266,6 @@ end op
 
 variable {n : ℕ}
 
-/-- `(Ẑᵗ A Ẑ)_ab = Σ_i Σ_l Ẑ_ia A_il Ẑ_lb`. -/
-def congrM {K : Type*} [CommRing K] (Z A : Matrix (Fin n) (Fin n) K) (a b : Fin n) : K :=
-  ∑ i, ∑ l, Z i a * A i l * Z l b
-
-/-- `(Ẑᵗ Ẑ)_ab`. -/
-def gramCol {K : Type*} [CommRing K] (Z : Matrix (Fin n) (Fin n) K) (a b : Fin n) : K :=
-  ∑ i, Z i a * Z i b
-
 /-- The column `a` of a matrix as a vector. -/
 def colV (Z : Matrix (Fin n) (Fin n) ℝ) (a : Fin n) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i => Z i a
@@ -362,7 +360,7 @@ theorem eigM_enclosure (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsHermitian)
     (rayleigh_abs_le A hA R hRow) ?_ k
   · rw [inner_colV] at key
     unfold eigM eigN
-    rw [dif_pos k.2]
+    rw [dite_eq_left k.2]
     exact key
   · have e1 : ∑ a, ∑ b, (if a = b then 0
           else inner ℝ (Matrix.toEuclideanLin A (colV Z (σ a))) (colV Z (σ b))) ^ 2
@@ -374,8 +372,8 @@ theorem eigM_enclosure (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsHermitian)
         show _ = (if σ b = σ a then 0 else congrM Z A (σ b) (σ a)) ^ 2
         rw [inner_colV]
         by_cases h : a = b
-        · subst h; rw [if_pos rfl, if_pos rfl]
-        · rw [if_neg h, if_neg (fun h' => h (σ.injective h').symm)]
+        · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]
+        · rw [ite_eq_right h, ite_eq_right (fun h' => h (σ.injective h').symm)]
       rw [Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => e2 a b]
       rw [Equiv.sum_comp σ
           (fun p => ∑ b, (fun p q : Fin n => (if q = p then 0 else congrM Z A q p) ^ 2) p (σ b))]
@@ -393,8 +391,8 @@ theorem eigM_enclosure (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsHermitian)
         show _ = (gramCol Z (σ a) (σ b) - if σ a = σ b then 1 else 0) ^ 2
         rw [inner_colV_self]
         by_cases h : a = b
-        · subst h; rw [if_pos rfl, if_pos rfl]
-        · rw [if_neg h, if_neg (fun h' => h (σ.injective h'))]
+        · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]
+        · rw [ite_eq_right h, ite_eq_right (fun h' => h (σ.injective h'))]
       rw [Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => e2 a b]
       rw [Equiv.sum_comp σ
         (fun p => ∑ b, (fun p q : Fin n => (gramCol Z p q - if p = q then 1 else 0) ^ 2) p (σ b))]
@@ -437,22 +435,6 @@ theorem dlow_ge_of_enclosure (A : Matrix (Fin 12) (Fin 12) ℝ) (hA : A.IsHermit
       nlinarith [abs_nonneg (eigM A hA k)]
   linarith
 
-/-- The eigenvalue certificate for an integer symmetric matrix `T` and a rational `tot`, as the
-deposit's functions `phi_low` (`check_lines.py`) and `rawphi_low` (`checker.py`) test it: there are
-an integer matrix `Z` (the eigenvectors scaled by `2^60`), rationals `e, f, R` and an order `σ` of
-the columns with `(e·2^120)² ≥ Σ_{a≠b} (ZᵗTZ)_ab²`, `(f·2^120)² ≥ Σ_{a,b} ((ZᵗZ)_ab − 2^120 δ_ab)²`,
-`f < 1`, `R` at least every absolute row sum of `T`, the diagonal `c_k = (ZᵗTZ)_σ(k)σ(k) / 2^120` in
-decreasing order, and `tot ≤ Σ_{k<4} max(−c_k − δ, 0)² + Σ_{k≥4} max(|c_k| − δ, 0)²` with
-`δ = e + R f`. -/
-def PhiCert (T : Matrix (Fin 12) (Fin 12) ℤ) (tot : ℚ) : Prop :=
-  ∃ (Z : Matrix (Fin 12) (Fin 12) ℤ) (σ : Equiv.Perm (Fin 12)) (e f R : ℚ),
-    0 ≤ e ∧ 0 ≤ f ∧ f < 1
-    ∧ ((∑ a, ∑ b, (if a = b then 0 else congrM Z T a b) ^ 2 : ℤ) : ℚ) ≤ (e * 2 ^ 120) ^ 2
-    ∧ ((∑ a, ∑ b, (gramCol Z a b - if a = b then 2 ^ 120 else 0) ^ 2 : ℤ) : ℚ) ≤ (f * 2 ^ 120) ^ 2
-    ∧ (∀ i, ((∑ j, |T i j| : ℤ) : ℚ) ≤ R)
-    ∧ (∀ a b : Fin 12, a ≤ b → congrM Z T (σ b) (σ b) ≤ congrM Z T (σ a) (σ a))
-    ∧ tot ≤ ∑ k : Fin 12, (max ((if (k : ℕ) < 4 then -((congrM Z T (σ k) (σ k) : ℤ) : ℚ) / 2 ^ 120
-        else |((congrM Z T (σ k) (σ k) : ℤ) : ℚ) / 2 ^ 120|) - (e + R * f)) 0) ^ 2
 
 /-- The lower bound for `𝒟` from an eigenvalue certificate: if `A = T/D` with `D > 0`, then
 `tot/(2D²) ≤ 𝒟(A)` (through its eigenvalue bound `Dlow` at rank 4). -/
@@ -494,15 +476,15 @@ theorem phiCert_sound {T : Matrix (Fin 12) (Fin 12) ℤ} {tot : ℚ} (h : PhiCer
       rw [Finset.sum_div]
       refine Finset.sum_congr rfl fun b _ => ?_
       by_cases hab : a = b
-      · rw [if_pos hab, if_pos hab]; simp
-      · rw [if_neg hab, if_neg hab, hC, div_pow]
+      · rw [ite_eq_left hab, ite_eq_left hab]; simp
+      · rw [ite_eq_right hab, ite_eq_right hab, hC, div_pow]
     rw [e1, div_le_iff₀ (by positivity)]
     have e2 : ((e : ℝ) / Dn) ^ 2 * (2 ^ 120 * Dn) ^ 2 = ((e : ℝ) * 2 ^ 120) ^ 2 := by
       field_simp
     rw [e2]
     refine le_trans (le_of_eq ?_) hER
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    by_cases hab : a = b <;> simp [hab] <;> norm_num
+    by_cases hab : a = b <;> simp [hab]
   have hF' : ∑ a, ∑ b, (gramCol Zh a b - if a = b then 1 else 0) ^ 2 ≤ (f : ℝ) ^ 2 := by
     have e1 : ∑ a, ∑ b, (gramCol Zh a b - if a = b then 1 else 0) ^ 2
         = (∑ a : Fin 12, ∑ b : Fin 12,
@@ -515,14 +497,14 @@ theorem phiCert_sound {T : Matrix (Fin 12) (Fin 12) ℤ} {tot : ℚ} (h : PhiCer
       rw [hS, ← div_pow]
       congr 1
       by_cases hab : a = b
-      · rw [if_pos hab, if_pos hab]; field_simp
-      · rw [if_neg hab, if_neg hab]; ring
+      · rw [ite_eq_left hab, ite_eq_left hab]; field_simp
+      · rw [ite_eq_right hab, ite_eq_right hab]; ring
     rw [e1, div_le_iff₀ (by positivity)]
     have e2 : (f : ℝ) ^ 2 * (2 ^ 120) ^ 2 = ((f : ℝ) * 2 ^ 120) ^ 2 := by ring
     rw [e2]
     refine le_trans (le_of_eq ?_) hFR
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    by_cases hab : a = b <;> simp [hab] <;> norm_num
+    by_cases hab : a = b <;> simp [hab]; norm_num
   have hRow' : ∀ i, ∑ j, |A i j| ≤ (R : ℝ) / Dn := by
     intro i
     have h1 : (((∑ j, |T i j| : ℤ) : ℚ) : ℝ) ≤ (R : ℝ) := Rat.cast_le.mpr (hRow i)
@@ -545,7 +527,7 @@ theorem phiCert_sound {T : Matrix (Fin 12) (Fin 12) ℤ} {tot : ℚ} (h : PhiCer
   set dd : ℕ → ℝ := fun k => if hk : k < 12 then congrM Zh A (σ ⟨k, hk⟩) (σ ⟨k, hk⟩) else 0 with hdd
   have hbound := dlow_ge_of_enclosure A hA dd ((e : ℝ) / Dn + (R : ℝ) / Dn * f) (fun k hk => by
     have := hencl ⟨k, hk⟩
-    simp only [hdd, dif_pos hk]
+    simp only [hdd, dite_eq_left hk]
     exact this)
   refine le_trans ?_ hbound
   have htotR : (tot : ℝ) ≤ ((∑ k : Fin 12, (max ((if (k : ℕ) < 4
@@ -560,7 +542,7 @@ theorem phiCert_sound {T : Matrix (Fin 12) (Fin 12) ℤ} {tot : ℚ} (h : PhiCer
     intro k
     have hk := k.2
     have hddk : dd k = ((congrM Z T (σ k) (σ k) : ℤ) : ℝ) / (2 ^ 120 * Dn) := by
-      simp only [hdd, dif_pos hk]
+      simp only [hdd, dite_eq_left hk]
       rw [hC]
     have hmax : ∀ x : ℝ, (max x 0) ^ 2 / Dn ^ 2 = (max (x / Dn) 0) ^ 2 := by
       intro x
@@ -568,19 +550,17 @@ theorem phiCert_sound {T : Matrix (Fin 12) (Fin 12) ℤ} {tot : ℚ} (h : PhiCer
       · rw [max_eq_right h0, max_eq_right (div_nonpos_of_nonpos_of_nonneg h0 hDn.le)]; simp
       · rw [max_eq_left h0, max_eq_left (div_nonneg h0 hDn.le), div_pow]
     by_cases h4 : (k : ℕ) < 4
-    · rw [if_pos h4, if_pos h4]
+    · rw [ite_eq_left h4, ite_eq_left h4]
       push_cast
       rw [hmax, hddk]
       congr 2
       field_simp
-      try ring
-    · rw [if_neg h4, if_neg h4]
+    · rw [ite_eq_right h4, ite_eq_right h4]
       push_cast
       rw [hmax, hddk, abs_div, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ 120 * Dn),
         abs_of_pos (by positivity : (0 : ℝ) < 2 ^ 120)]
       congr 2
       field_simp
-      try ring
   have hsplit : ∑ k ∈ Finset.range 4, (max (-dd k - ((e : ℝ) / Dn + (R : ℝ) / Dn * f)) 0) ^ 2
         + ∑ k ∈ Finset.Ico 4 12, (max (|dd k| - ((e : ℝ) / Dn + (R : ℝ) / Dn * f)) 0) ^ 2
       = ∑ k : Fin 12, (if (k : ℕ) < 4 then (max (-dd k - ((e : ℝ) / Dn + (R : ℝ) / Dn * f)) 0) ^ 2
@@ -591,8 +571,8 @@ theorem phiCert_sound {T : Matrix (Fin 12) (Fin 12) ℤ} {tot : ℚ} (h : PhiCer
       ← Finset.sum_range_add_sum_Ico _ (by norm_num : 4 ≤ 12)]
     refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun k hk => ?_)
         (Finset.sum_congr rfl fun k hk => ?_)
-    · rw [if_pos (Finset.mem_range.mp hk)]
-    · rw [if_neg (by have := (Finset.mem_Ico.mp hk).1; omega)]
+    · rw [ite_eq_left (Finset.mem_range.mp hk)]
+    · rw [ite_eq_right (by have := (Finset.mem_Ico.mp hk).1; omega)]
   rw [hsplit, ← Finset.sum_congr rfl fun k _ => hterm k, ← Finset.sum_div]
   have hpos : (0 : ℝ) < Dn ^ 2 := by positivity
   have h9 := div_le_div_of_nonneg_right htotR hpos.le

@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Marked.Defs
 
 /-!
@@ -39,15 +39,6 @@ def DomainsCover (S : System C ι) (P : List (PairRow C)) (T : List (TripleRow C
     ∀ ρ ∈ T, ∀ x u, S.Sol x u → ∀ i j l, i ≠ j → i ≠ l → j ≠ l → S.cls i = ρ.r → S.cls j = ρ.s →
       S.cls l = ρ.t →
       ((inner ℝ (x i) (x j), inner ℝ (x i) (x l), inner ℝ (x j) (x l)), (u i, u j, u l)) ∈ ρ.D
-
-/-- `R_τ ≤ L_τ` on `𝒟_τ`, for every row. -/
-def RowsBounded (P : List (PairRow C)) (T : List (TripleRow C)) : Prop :=
-  (∀ ρ ∈ P, ∀ d ∈ ρ.D, ρ.R d.1 d.2.1 d.2.2 ≤ ρ.L) ∧
-    ∀ ρ ∈ T, ∀ d ∈ ρ.D, ρ.R d.1.1 d.1.2.1 d.1.2.2 d.2.1 d.2.2.1 d.2.2.2 ≤ ρ.L
-
-/-- `C + Σ_τ L_τ < 0`. -/
-def BoundNegative (c : ℝ) (P : List (PairRow C)) (T : List (TripleRow C)) : Prop :=
-  c + (P.map fun ρ => ρ.L).sum + (T.map fun ρ => ρ.L).sum < 0
 
 /-- The hypotheses of Theorem 4.5 (b) on a certificate `Υ`, with the identity (4.3) asked on the
 solutions of (𝒮) only: `Υ` is a sum of terms of the kinds (G), (R), (N), (L) (`IsCertificate`),

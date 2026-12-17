@@ -72,7 +72,7 @@ theorem zf_le_T3 {T3 T4 T5 : ℝ} (h : Tord T3 T4 T5) {u v : ℝ} (hT :
   nlinarith [mul_le_mul_of_nonneg_right h.h43 e2, mul_le_mul_of_nonneg_right (h.h54.trans h.h43) e3]
 
 /-- The denominators stay positive on the clamped range. -/
-theorem den_clampA {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (y : ℝ) : 0 < 1 - a - clampA a y := by
+theorem den_clampA {a : ℝ} (_ha0 : 0 ≤ a) (ha1 : a < 1) (y : ℝ) : 0 < 1 - a - clampA a y := by
   have := (clampA_mem ha1.le y).2
   have := gapA ha1
   linarith

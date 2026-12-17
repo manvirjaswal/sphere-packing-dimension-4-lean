@@ -3,14 +3,14 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.FirstSlices
 
 /-!
-# Table 2 from `R = 2.398` on, and the part of (26,24) outside Table 4
+# The last 15 slices of Table 2 and the remaining part of (26,24)
 
-The constants of the last 15 slices of Table 2 with the hypotheses of Lemma 6.5 for each, used by
-Lemma 6.7 (a), and the numbers that close the part of the pair (26,24) outside the slices of Table 4
-(Section E.2); the file is written by a program.
+The Table 2 data in `D4Packing.StatementDefs` satisfy the bounds used in Lemma 6.7 (a).
+This file also closes the parts of (26,24) from Section E.2 outside Table 4.
 -/
 
 namespace D4Packing.CasePairs
@@ -28,25 +28,6 @@ def PoleHyp (e : Slice241) : Prop :=
 exceeds `0.00008`. -/
 def Close2624 (e : Slice241) (u : ℝ) : Prop :=
   K1 e.ℓ + K1 (max e.ℓ u) + 0.00008 < (e.j : ℝ) * (1 - K1 2.11525) + (1 - K1 (2 + (e.d - (e.j : ℝ) * 0.11525)))
-
-noncomputable def sA_1 : Slice241 := ⟨(2.385 : ℝ), (2.398 : ℝ), (0.053468 : ℝ), (1 : ℝ), (0.013367 : ℝ), (0.006397 : ℝ), 0⟩
-noncomputable def sA_2 : Slice241 := ⟨(2.398 : ℝ), (2.41 : ℝ), (0.049332 : ℝ), (1 : ℝ), (0.012333 : ℝ), (0.00572 : ℝ), 0⟩
-noncomputable def sA_3 : Slice241 := ⟨(2.41 : ℝ), (2.42 : ℝ), (0.04578 : ℝ), (1 : ℝ), (0.011445 : ℝ), (0.005168 : ℝ), 0⟩
-noncomputable def sA_4 : Slice241 := ⟨(2.42 : ℝ), (2.43 : ℝ), (0.043004 : ℝ), (1 : ℝ), (0.010751 : ℝ), (0.004724 : ℝ), 0⟩
-noncomputable def sA_5 : Slice241 := ⟨(2.43 : ℝ), (2.44 : ℝ), (0.040396 : ℝ), (1 : ℝ), (0.010099 : ℝ), (0.004315 : ℝ), 0⟩
-noncomputable def sA_6 : Slice241 := ⟨(2.44 : ℝ), (2.445 : ℝ), (0.037944 : ℝ), (1 : ℝ), (0.009486 : ℝ), (0.003994 : ℝ), 0⟩
-noncomputable def sA_7 : Slice241 := ⟨(2.445 : ℝ), (2.45 : ℝ), (0.036776 : ℝ), (1 : ℝ), (0.009194 : ℝ), (0.003816 : ℝ), 0⟩
-noncomputable def sA_8 : Slice241 := ⟨(2.45 : ℝ), (2.455 : ℝ), (0.034516 : ℝ), (1 : ℝ), (0.008629 : ℝ), (0.003528 : ℝ), 0⟩
-noncomputable def sA_9 : Slice241 := ⟨(2.455 : ℝ), (2.46 : ℝ), (0.03234 : ℝ), (1 : ℝ), (0.008085 : ℝ), (0.003256 : ℝ), 0⟩
-noncomputable def sA_10 : Slice241 := ⟨(2.46 : ℝ), (2.466 : ℝ), (0.030236 : ℝ), (1 : ℝ), (0.007559 : ℝ), (0.002989 : ℝ), 0⟩
-noncomputable def sA_11 : Slice241 := ⟨(2.466 : ℝ), (2.47 : ℝ), (0.027844 : ℝ), (1 : ℝ), (0.006961 : ℝ), (0.002717 : ℝ), 0⟩
-noncomputable def sA_12 : Slice241 := ⟨(2.47 : ℝ), (2.474 : ℝ), (0.02662 : ℝ), (1 : ℝ), (0.006655 : ℝ), (0.002566 : ℝ), 0⟩
-noncomputable def sA_13 : Slice241 := ⟨(2.474 : ℝ), (2.48 : ℝ), (0.024748 : ℝ), (1 : ℝ), (0.006187 : ℝ), (0.00234 : ℝ), 0⟩
-noncomputable def sA_14 : Slice241 := ⟨(2.48 : ℝ), (2.484 : ℝ), (0.022596 : ℝ), (1 : ℝ), (0.005649 : ℝ), (0.002109 : ℝ), 0⟩
-noncomputable def sA_15 : Slice241 := ⟨(2.484 : ℝ), (2.493552 : ℝ), (0.021168 : ℝ), (1 : ℝ), (0.005292 : ℝ), (0.001916 : ℝ), 0⟩
-
-/-- The last 15 slices of Table 2. -/
-noncomputable def tabA : List Slice241 := [sA_1, sA_2, sA_3, sA_4, sA_5, sA_6, sA_7, sA_8, sA_9, sA_10, sA_11, sA_12, sA_13, sA_14, sA_15]
 
 theorem poleA_1 : PoleHyp sA_1 := by
   refine ⟨by norm_num [sA_1], by norm_num [sA_1], by norm_num [sA_1], by norm_num [sA_1], by norm_num [sA_1],

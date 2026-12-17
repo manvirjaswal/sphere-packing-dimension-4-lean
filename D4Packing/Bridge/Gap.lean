@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.PairSum
 import D4Packing.Bridge.Matched
 import D4Packing.Bridge.HalfFrame
@@ -122,7 +122,7 @@ theorem sum_flip (n : ℕ) (k l : Fin n) (hkl : k ≠ l) (g : Bool → Bool → 
     simp [Function.Involutive.toPerm, Function.update_of_ne hkl]
   have e4 : ∀ x y : Bool, g x y + g (!x) y + g x (!y) + g (!x) (!y) = ∑ a, ∑ b, g a b := by
     intro x y
-    cases x <;> cases y <;> simp [Fintype.sum_bool] <;> ring
+    cases x <;> cases y <;> simp [] <;> ring
   have e1 := E1 g
   have e2 := E2 g
   have e3 := E1 fun a b => g a (!b)
@@ -148,7 +148,7 @@ theorem cross_sum {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing W
     simp only [hF]
     by_cases h : i = j
     · simp [h]
-    · rw [if_neg h, if_neg (fun e : j = i => h e.symm), real_inner_comm]
+    · rw [ite_eq_right h, ite_eq_right (fun e : j = i => h e.symm), real_inner_comm]
   have hps : pairSum crs W = psum F := by
     unfold pairSum psum
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
@@ -181,9 +181,9 @@ theorem cross_sum {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing W
       have hs := P.strong' k a
       rw [← hb] at hs
       have hne : P.e (k, a) ≠ P.e (k, b) := hs.ne hW.unit
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       simp only [hcrs]
-      exact if_pos hs
+      exact ite_eq_left hs
   have hHc : ∀ k l, k ≠ l →
       H k l = ∑ a, ∑ b, dist3sq (inner ℝ (W (P.e (k, a))) (W (P.e (l, b)))) := by
     intro k l hkl
@@ -197,9 +197,9 @@ theorem cross_sum {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing W
       have h3 := partner_eq hW (P.strong' k a)
       rw [h1] at h3
       exact hkl (congrArg Prod.fst (P.e.injective h3)).symm
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
     simp only [hcrs]
-    exact if_neg hns
+    exact ite_eq_right hns
   have h3 := sum_sum_eq_two_lt H hHs
   have hd2 : ∑ k, H k k = 0 := Finset.sum_eq_zero fun k _ => hHd k
   have h4 : ∑ k, ∑ l, (if k < l then H k l else 0)
@@ -207,8 +207,8 @@ theorem cross_sum {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing W
           ∑ a, ∑ b, dist3sq (inner ℝ (W (P.e (k, a))) (W (P.e (l, b)))) else 0 := by
     refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
     by_cases h : k < l
-    · rw [if_pos h, if_pos h, hHc k l h.ne]
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_left h, ite_eq_left h, hHc k l h.ne]
+    · rw [ite_eq_right h, ite_eq_right h]
   rw [hps]
   rw [hre, h3, hd2, h4] at h2
   rw [hd] at h2
@@ -230,7 +230,7 @@ theorem sum_LamT {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing W)
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun l _ => ?_
     by_cases h : k < l
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       have := sum_flip 12 k l h.ne
         (fun a b => dist3sq (inner ℝ (W (P.e (k, a))) (W (P.e (l, b)))))
       norm_num at this ⊢
@@ -243,8 +243,8 @@ theorem sum_LamT {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (P : Pairing W)
           ∑ a, ∑ b, dist3sq (inner ℝ (W (P.e (k, a))) (W (P.e (l, b)))) else 0) := by
     intro k l
     by_cases h : k < l
-    · rw [if_pos h, if_pos h]
-    · rw [if_neg h, if_neg h, mul_zero]
+    · rw [ite_eq_left h, ite_eq_left h]
+    · rw [ite_eq_right h, ite_eq_right h, mul_zero]
   simp only [h2, ← Finset.mul_sum]
   ring
 
@@ -253,7 +253,7 @@ theorem exists_transversal_le {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (h
     ∃ t, IsTransversal W t ∧ LamT W t ≤ Emean W := by
   obtain ⟨P⟩ := exists_pairing hW hm
   by_contra h
-  push_neg at h
+  push Not at h
   have hlt := Finset.sum_lt_sum_of_nonempty (s := (Finset.univ : Finset (Fin 12 → Bool)))
     Finset.univ_nonempty (fun s _ => h (P.tr s) (P.isTransversal hW s))
   rw [sum_LamT hW P] at hlt

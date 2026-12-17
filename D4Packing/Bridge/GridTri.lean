@@ -3,17 +3,15 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.GridCell
 import D4Packing.Bridge.TriDefs
 
 /-!
-# The grid test of the minima of (D.3)
+# Soundness of the grid test of (D.3)
 
-The minima of (D.3) are checked on a grid of width `1/ω` (Section D.6, "Bounds on 𝓕"): the range
-of `y` for given cells of `p` and `x` is enclosed by integer arithmetic (`Compat`), and each
-residual is bounded below on each cell by the grid bound. `TriGridCheck` is this finite test, and
-`tri_grid_sound` proves that it gives the minima of (D.3) in the form `TriangleMin`.
+Integer bounds on compatible cells and rational bounds on the residual polynomials imply
+the real inequality of (D.3). The finite test is defined in `D4Packing.StatementDefs`.
 -/
 
 namespace D4Packing.Bridge
@@ -23,8 +21,6 @@ open Classical
 
 /-! ### The polynomials -/
 
-/-- `𝓗` as a polynomial with rational coefficients. -/
-def hP : ℚ[X] := C (4096 / 81) * ((X + 1) * (X + C (1 / 2)) * X * (X - C (1 / 2))) ^ 2
 
 theorem hP_eval (t : ℝ) : (toR hP).eval t = hfun t := by
   unfold toR hP hfun
@@ -50,9 +46,6 @@ theorem Uk_eq_eval (t : ℝ) :
     rw [e, Chebyshev.U_add_two, h0, h1]
     simp
 
-/-- The residual `𝓗 − 2 Σ_s w_s c_s Z_{k_s}` (`mixR`) as a polynomial with rational coefficients. -/
-def mixP (T : ℕ) (kk : Fin T → ℕ) (ww cc : Fin T → ℚ) : ℚ[X] :=
-  hP - C 2 * ∑ s, C (ww s * cc s / ((kk s : ℚ) + 1)) * Chebyshev.U ℚ (kk s : ℤ)
 
 theorem mixP_eval (T : ℕ) (kk : Fin T → ℕ) (ww cc : Fin T → ℚ) (t : ℝ) :
     (toR (mixP T kk ww cc)).eval t = mixR T kk (fun s => (ww s : ℝ)) (fun s => (cc s : ℝ)) t := by
@@ -78,24 +71,6 @@ theorem mixP_eval (T : ℕ) (kk : Fin T → ℕ) (ww cc : Fin T → ℚ) (t : �
   ring
 
 /-! ### The enclosure of y -/
-
-/-- A lower bound for `D² x²` on the cell `[X/D, (X + 1)/D]` of `x`. -/
-def qCell (X : ℤ) : ℤ := if X ≤ 0 ∧ 0 ≤ X + 1 then 0 else min (X ^ 2) ((X + 1) ^ 2)
-
-/-- An upper bound for `D⁴ (1 − p²)(1 − x²)` on the cells `pp` of `p ≤ 0` and `X` of `x`. -/
-def radT (D pp X : ℤ) : ℤ := (D ^ 2 - (pp + 1) ^ 2) * (D ^ 2 - qCell X)
-
-/-- A lower bound for `D² p x` on the two cells. -/
-def qMin (pp X : ℤ) : ℤ := min (pp * (X + 1)) ((pp + 1) * (X + 1))
-
-/-- An upper bound for `D² p x` on the two cells. -/
-def qMax (pp X : ℤ) : ℤ := max (pp * X) ((pp + 1) * X)
-
-/-- The cell `Y` of `y` is not excluded by `(y − px)² ≤ (1 − p²)(1 − x²)` on the cells `pp` of `p`
-and `X` of `x`: neither `D² y < D² px − √rad` nor `D² y > D² px + √rad` on the whole cell. -/
-def Compat (D pp X Y : ℤ) : Prop :=
-  ¬ (0 ≤ qMin pp X - (Y + 1) * D ∧ radT D pp X ≤ (qMin pp X - (Y + 1) * D) ^ 2) ∧
-  ¬ (0 < Y * D - qMax pp X ∧ radT D pp X < (Y * D - qMax pp X) ^ 2)
 
 theorem qCell_le_sq (X : ℤ) {Xr : ℝ} (ha : (X : ℝ) ≤ Xr) (hb : Xr ≤ (X : ℝ) + 1) :
     (qCell X : ℝ) ≤ Xr ^ 2 := by
@@ -221,32 +196,6 @@ theorem cell_p {D pd : ℤ} (hD : 0 < D) (hpd : -D < pd) {p : ℝ} (h1 : -1 ≤ 
 
 /-! ### The finite test and what it gives -/
 
-/-- The grid test of Section D.6 for the minima of (D.3), with the terms `w_s ‖F_𝖬 + v_s F_𝖴‖²`
-of degrees `k_s`, `m` nearly antipodal pairs, `n` unmatched points, grid width `1/D`, `pd = −c_* D`,
-`ad = ⌈aD⌉` and bound `B`: the residuals `g_𝖠 = g_𝖡 = 𝓗 − 2 Σ_s w_s Z_{k_s}`,
-`g_𝖢 = 𝓗 − 2 Σ_s w_s v_s Z_{k_s}` and `g_𝖣 = 𝓗 − 2 Σ_s w_s v_s² Z_{k_s}` have Chebyshev bounds
-`M_𝖠, M_𝖢, M_𝖣` for their second derivatives, with lower values `lowA`, `lowC`, `lowD` on the
-cells (`cellLow`), such that for every cell `pp` of `p ∈ [−1, −c_*]`, all cells `X, Y` and
-`X′, Y′` of `[−c_*, a]` with `Y` compatible with `(pp, X)` and `Y′` with `(pp, X′)`, and every
-cell `Z` of `[−c_*, a]`,
-`B ≤ C₀ + (m [lowA(pp) + (m − 1)(lowA(X) + lowA(Y)) + n(lowC(X′) + lowC(Y′))] +`
-`n(n − 1)/2 · lowD(Z))/10⁹`, where `C₀ = −Σ_s w_s (2m + n v_s²)`. -/
-def TriGridCheck (T : ℕ) (kk : Fin T → ℕ) (vv ww : Fin T → ℚ) (m n : ℕ) (D pd ad : ℤ)
-    (B : ℚ) : Prop :=
-  ∃ MA MC MD : ℚ,
-    ChebBound (mixP T kk ww fun _ => 1) MA ∧ ChebBound (mixP T kk ww vv) MC ∧
-    ChebBound (mixP T kk ww fun s => vv s ^ 2) MD ∧
-    ∀ pp X Y X' Y' Z : ℤ, -D ≤ pp → pp < pd → pd ≤ X → X < ad → pd ≤ Y → Y < ad →
-      pd ≤ X' → X' < ad →
-      pd ≤ Y' → Y' < ad → pd ≤ Z → Z < ad → Compat D pp X Y → Compat D pp X' Y' →
-      B ≤ -(∑ s, ww s * (2 * (m : ℚ) + (n : ℚ) * vv s ^ 2))
-        + ((m : ℚ) * ((cellLow (mixP T kk ww fun _ => 1) MA D pp : ℚ)
-              + ((m : ℚ) - 1) * ((cellLow (mixP T kk ww fun _ => 1) MA D X : ℚ)
-                + (cellLow (mixP T kk ww fun _ => 1) MA D Y : ℚ))
-              + (n : ℚ) * ((cellLow (mixP T kk ww vv) MC D X' : ℚ) +
-                  (cellLow (mixP T kk ww vv) MC D Y' : ℚ)))
-            + (n : ℚ) * ((n : ℚ) - 1) / 2 *
-                (cellLow (mixP T kk ww fun s => vv s ^ 2) MD D Z : ℚ)) / 10 ^ 9
 
 /-- The grid test is sound: `TriGridCheck` gives the minima of (D.3) in the form `TriangleMin`. -/
 theorem tri_grid_sound {T : ℕ} {kk : Fin T → ℕ} {vv ww : Fin T → ℚ} {m n : ℕ} {D pd ad : ℤ} {B : ℚ}

@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.AllPairs
 import D4Packing.Marked.Explicit
 
@@ -20,13 +20,6 @@ namespace D4Packing.CasePairsData
 
 open D4Packing.PackingBounds Real Finset D4Packing.Cases D4Packing.CasePairs
 
-/-- A certificate for the system with classes `cls`, mark bounds `ū_r` (`h`) and caps `β`, in
-explicit form: data `Υ`, `C` and rows `(R_τ, L_τ, D_τ)` meeting `MarkedData`. -/
-def MarkedCertF {κ : Type} [Fintype κ] {n : ℕ} (cls : Fin n → κ) (h : κ → ℝ)
-    (β : κ → κ → ℝ → ℝ → ℝ) : Prop :=
-  ∃ (Υ : (Fin n → E4) → (Fin n → ℝ) → ℝ) (c : ℝ) (P : List (D4Packing.Marked.PairRow κ))
-      (T : List (D4Packing.Marked.TripleRow κ)),
-    D4Packing.MarkedExplicit.MarkedData (sysOf cls h β) Υ c P T
 
 theorem MarkedCertF.toCert (hT : D4Packing.Radial.TammesValues) {κ : Type} [Fintype κ] {n : ℕ}
     {cls : Fin n → κ} {h : κ → ℝ}
@@ -35,11 +28,6 @@ theorem MarkedCertF.toCert (hT : D4Packing.Radial.TammesValues) {κ : Type} [Fin
   exact ⟨Υ, c, P, T, D4Packing.MarkedExplicit.MarkedData.toCheck (S := sysOf cls h β) hT
       (fun _ h => h) hD⟩
 
-/-- A certificate for the system of Lemma 6.3, as `StepCert`, in explicit form: mark bounds `h` in
-`[min{1, (v_r − a_r)/d_r}, 1]` and a certificate in explicit form for the system with them. -/
-def StepCertF {κ : Type} [Fintype κ] {n : ℕ} (cls : Fin n → κ) (a v d : κ → ℝ) : Prop :=
-  ∃ h : κ → ℝ, (∀ r, stepH a v d r ≤ h r ∧ h r ≤ 1) ∧
-    MarkedCertF cls h (capGen (stepV a v d) (kapA a) (slopeW a (stepV a v d) d))
 
 theorem StepCertF.toCert (hT : D4Packing.Radial.TammesValues) {κ : Type} [Fintype κ] {n : ℕ}
     {cls : Fin n → κ} {a v d : κ → ℝ}
@@ -47,11 +35,6 @@ theorem StepCertF.toCert (hT : D4Packing.Radial.TammesValues) {κ : Type} [Finty
   obtain ⟨h, hh, C⟩ := C
   exact ⟨h, hh, MarkedCertF.toCert hT C⟩
 
-/-- A certificate for the system of Lemma 4.2, as `ChordCert`, in explicit form: mark bounds `h` in
-`[min{1, A_r}, 1]` and a certificate in explicit form for the system with them. -/
-def ChordCertF {κ : Type} [Fintype κ] {n : ℕ} (cls : Fin n → κ) (a v : κ → ℝ) (σ : ℝ) : Prop :=
-  ∃ h : κ → ℝ, (∀ r, hmin cls a v σ r ≤ h r ∧ h r ≤ 1) ∧
-    MarkedCertF cls h (capGen v (kapA a) (slopeW a v (chordD a v (chordT cls a σ))))
 
 theorem ChordCertF.toCert (hT : D4Packing.Radial.TammesValues) {κ : Type} [Fintype κ] {n : ℕ}
     {cls : Fin n → κ} {a v : κ → ℝ}
@@ -59,9 +42,6 @@ theorem ChordCertF.toCert (hT : D4Packing.Radial.TammesValues) {κ : Type} [Fint
   obtain ⟨h, hh, C⟩ := C
   exact ⟨h, hh, MarkedCertF.toCert hT C⟩
 
-/-- A certificate for the system (6.2), as `PoleCert`, in explicit form. -/
-def PoleCertF (N : ℕ) (h a b R : ℝ) : Prop :=
-  MarkedCertF (poleCls N) (fun r => if r = 0 then h else 0) (poleCap a b R)
 
 theorem PoleCertF.toCert (hT : D4Packing.Radial.TammesValues) {N : ℕ} {h a b R : ℝ}
     (C : PoleCertF N h a b R) :
@@ -88,56 +68,11 @@ theorem BentCertF.toCert (hT : D4Packing.Radial.TammesValues) {a v d : Fin 2 →
 
 /-! ### The certificates of `thm_cases_done` in explicit form -/
 
-/-- The certificate of Lemma 6.6, in explicit form. -/
-def Cert2302F : Prop := StepCertF (cls2 (n := 25) 23) a2302 v2302 d2302
-/-- The certificates of the first 24 slices of Table 2 (Lemma 6.7 (a)), in explicit form. -/
-def Cert241F : Prop := ∀ e ∈ tab241, PoleCertF 24 e.h e.a e.b e.R
-/-- The certificate of row (i) of the proof of Proposition 6.10, in explicit form. -/
-def Cert25iF : Prop := PoleCertF 24 0.238282 0.062951 0.057504 2.060
-/-- The certificate of Proposition 6.1, in explicit form. -/
-def Cert2725F : Prop := MarkedCertF (cls2 (n := 27) 25) h2725 (capGen vStd b2725 w2725)
-/-- The ten certificates of Proposition 6.2, in explicit form. -/
-def Cert2724F : Prop :=
-  (∀ p ∈ win2724A, ChordCertF (cls2 (n := 27) 25) (f2 2 p.1) (f2 p.2 2.572730) 0) ∧
-  (∀ p ∈ win2724B, ChordCertF cls3 (f3 2 p.1 p.1) (f3 2.11525 p.2 2.572730) 0) ∧
-  ChordCertF (cls2 (n := 27) 24) (f2 2 2.30) (f2 2.11525 2.572730) 0
-/-- The five certificates of the ladder of 21 inner points (Lemma E.1 (a)), in explicit form. -/
-def CertLadder21F : Prop :=
-  ChordCertF (cls2 (n := 21 + 5) 21) aStd (f2 2.112042 2.279325) 0.22314 ∧
-  ∀ r ∈ rungs21, ChordCertF (cls2 (n := 21 + r.1) 21) aStd (f2 2.11525 r.2.1) r.2.2
-/-- The four certificates of the ladder of 22 inner points (Lemma E.1 (b)), in explicit form. -/
-def CertLadder22F : Prop :=
-  ∀ r ∈ rungs22, ChordCertF (cls2 (n := 22 + r.1) 22) aStd (f2 2.11525 r.2.1) r.2.2
-/-- The three step certificates of 22 inner points (Section E.4), in explicit form. -/
-def Cert22F : Prop :=
-  StepCertF (cls2 (n := 22 + 3) 22) (f2 2 2.115) (f2 2.11525 2.64) (f2 0.04577 0.05688) ∧
-  StepCertF (cls2 (n := 22 + 4) 22) (f2 2 2.115) (f2 2.11525 2.42) (f2 0.24358 0.38082) ∧
-  StepCertF (cls2 (n := 22 + 5) 22) (f2 2 2.115) (f2 2.11525 2.43249) (f2 0.3850791 0.7129518)
 /-- For each `m` of Lemma E.1 (c), the step certificate in explicit form and the vertex
 comparison. -/
 def Cert23F : Prop :=
   ∀ r ∈ rungs23d, StepCertF (cls2 (n := 23 + (r.1 + 2)) 23) (f2 2 2.115246) (f2 2.11525 r.2.1)
       (f2 r.2.2.2 (r.2.2.2 / 0.56)) ∧ Vertex23Check r.1 r.2.1 r.2.2.2 r.2.2.1
-/-- The certificate of an ordinary pair of Section 6.1, in explicit form. -/
-def CertStdF (n N : ℕ) : Prop :=
-  MarkedCertF (cls2 (n := n) N) (hStd N (n - N) 0)
-    (capGen vStd (kapA aStd) (slopeW aStd vStd
-        (chordD aStd vStd (chordT (cls2 (n := n) N) aStd 0))))
-/-- The six certificates of the pair (28,24) (Section 6.1), in explicit form. -/
-def Cert2824F : Prop :=
-  (∀ p ∈ win2824, ChordCertF (cls2 (n := 28) 25) (f2 2 p.1) (f2 p.2 2.572730) 0) ∧
-  ChordCertF (cls2 (n := 28) 24) (f2 2 2.25) (f2 2.11525 2.572730) 0
-/-- The two step certificates of the pair (27,20) (Section E.3), in explicit form. -/
-def Cert2720F : Prop :=
-  StepCertF (cls2 (n := 27) 20) (f2 2 2.115) (f2 2.11525 2.35) (f2 0.25017 0.35753) ∧
-  StepCertF (cls2 (n := 26) 20) (f2 2 2.115) (f2 2.11525 2.64) (f2 0.0844 0.128)
-/-- The three step certificates of the pair (28,20) (Table 5), in explicit form. -/
-def Cert2820F : Prop :=
-  StepCertF (cls2 (n := 28) 20) (f2 2 2.115) (f2 2.11525 2.42) (f2 0.4864564 0.760537) ∧
-  StepCertF (cls2 (n := 27) 20) (f2 2 2.115) (f2 2.11525 2.34) (f2 0.2913716 0.4113637) ∧
-  StepCertF (cls2 (n := 26) 20) (f2 2 2.115) (f2 2.11525 2.2912661) (f2 0.1322255 0.1762661)
-/-- The certificates of the last 15 slices of Table 2, in explicit form. -/
-def CertAF : Prop := ∀ e ∈ tabA, PoleCertF 24 e.h e.a e.b e.R
 
 /-- The certificates of the pair (26,24), as `Cert2624`, in explicit form. -/
 structure Cert2624F : Prop where

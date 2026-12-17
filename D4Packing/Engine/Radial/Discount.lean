@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Engine.Radial.Basic
 import D4Packing.Marked.Discount
 
@@ -25,7 +25,10 @@ open Finset Matrix D4Packing.PackingBounds Real
 noncomputable def gam (k : ℕ) : ℝ :=
   if k = 1 then 0.93 else if k = 2 then (4 * 0.93 ^ 2 - 1) / 3 else 1 / (0.3675 * ((k : ℝ) + 1))
 
-variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [Nonempty κ]
+variable {ι κ : Type} [Fintype ι]
+  [DecidableEq ι]
+  [Fintype κ]
+  [Nonempty κ]
 
 /-- `max_s h_s`. -/
 noncomputable def hmax (h : κ → ℝ) : ℝ := Finset.univ.sup' Finset.univ_nonempty h
@@ -61,11 +64,13 @@ def sysOf (cls : ι → κ) (h : κ → ℝ) : D4Packing.Marked.System κ ι :=
 theorem gam_eq (k : ℕ) : gam k = D4Packing.Marked.System.γ k := by
   unfold gam D4Packing.Marked.System.γ; rfl
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- `hmax h` is the `max_s h_s` of the system `sysOf cls h`. -/
 theorem hmax_eq (cls : ι → κ) (h : κ → ℝ) : hmax h = (sysOf cls h).hmax := by
   unfold hmax D4Packing.Marked.System.hmax
-  rw [dif_pos Finset.univ_nonempty]; rfl
+  rw [dite_eq_left Finset.univ_nonempty]; rfl
 
+omit [Fintype ι] [Fintype κ] [Nonempty κ] in
 /-- The labels of `D4Packing.Marked` (a subtype of `κ × Bool`: a marked label only for `h_r > 0`)
 carry the same pair as `labOf`. -/
 theorem lab_val (cls : ι → κ) (h : κ → ℝ) (M : ι) (hM : 0 < h (cls M)) (i : ι) :
@@ -75,6 +80,7 @@ theorem lab_val (cls : ι → κ) (h : κ → ℝ) (M : ι) (hM : 0 < h (cls M))
   · subst hiM; simp [D4Packing.Marked.System.marked, sysOf]
   · simp [hiM, D4Packing.Marked.System.plain, sysOf]
 
+omit [Fintype κ] [Nonempty κ] in
 /-- `G^rand` of `D4Packing.Marked` for the restriction of `Q` to its labels equals the class-form
 `G^rand`. -/
 theorem Grand_eq (x : ι → E4) (cls : ι → κ) (h : κ → ℝ) (u : ι → ℝ) (Q : Matrix (Lab κ) (Lab κ) ℝ)
@@ -86,7 +92,7 @@ theorem Grand_eq (x : ι → E4) (cls : ι → κ) (h : κ → ℝ) (u : ι → 
   intro M _
   by_cases hM : 0 < h (cls M)
   · have hM' : 0 < (sysOf cls h).h ((sysOf cls h).cls M) := hM
-    rw [dif_pos hM', if_pos hM]
+    rw [dite_eq_left hM', ite_eq_left hM]
     congr 1
     apply Finset.sum_congr rfl; intro i _
     apply Finset.sum_congr rfl; intro j _
@@ -96,8 +102,9 @@ theorem Grand_eq (x : ι → E4) (cls : ι → κ) (h : κ → ℝ) (u : ι → 
       show ((sysOf cls h).lab M hM' j).val = labOf cls M j from lab_val cls h M hM j]
     try rfl
   · have hM' : ¬ 0 < (sysOf cls h).h ((sysOf cls h).cls M) := hM
-    rw [dif_neg hM', if_neg hM]
+    rw [dite_eq_right hM', ite_eq_right hM]
 
+omit [Fintype κ] [Nonempty κ] in
 /-- The discount form of `D4Packing.Marked` for the restriction of `Q` equals the class-form
 discount form. -/
 theorem Gdisc_eq (x : ι → E4) (cls : ι → κ) (h : κ → ℝ) (u : ι → ℝ) (Q : Matrix (Lab κ) (Lab κ) ℝ)
@@ -112,6 +119,7 @@ theorem Gdisc_eq (x : ι → E4) (cls : ι → κ) (h : κ → ℝ) (u : ι → 
 
 /-! ## Lemma C.1, class form -/
 
+omit [DecidableEq ι] in
 /-- **Lemma C.1 (a).** Under (S3), with marks `0 ≤ u_i ≤ h_{r_i}` of sum 1, for every point `i` and
 every `k ≥ 1`, `Σ_j u_j |Z_k(x_ij)| ≤ 1 − (1 − γ_k)(1 − h_{r_i} − max_s h_s)₊`, the sum over all
 `j`, `j = i` included. Derived from `D4Packing.Marked.lem_discount_a`. -/

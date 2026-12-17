@@ -29,7 +29,7 @@ theorem sep_inter_ball_finite {Y : Set E4} (hY : ∀ y ∈ Y, ∀ y' ∈ Y, y �
     have h : ∃ c ∈ t, y ∈ Metric.ball c 1 := by
       have := hcov hy; simp only [Set.mem_iUnion] at this
       obtain ⟨c, hc, hyc⟩ := this; exact ⟨c, hc, hyc⟩
-    simp only [f, dif_pos h]; exact Classical.choose_spec h
+    simp only [f, dite_eq_left h]; exact Classical.choose_spec h
   apply Set.Finite.of_finite_image (f := f)
   · apply ht.subset; rintro _ ⟨y, hy, rfl⟩; exact (hf y hy.2).1
   · intro y hy y' hy' hyy'
@@ -52,7 +52,7 @@ theorem lem_toG (Y' : Finset E4) (h2 : ∀ y ∈ Y', 2 ≤ ‖y‖ ∧ ‖y‖ <
     have hlt : K1 ‖y‖ < G ‖y‖ := K1_lt_G hy2 (by linarith [(h2 y hy).2])
     have := sum_lt_sum (fun x hx => K1_le_G (h2 x hx).1) ⟨y, hy, hlt⟩
     linarith
-  · push_neg at hex
+  · push Not at hex
     have hall : ∀ y ∈ Y', ‖y‖ = 2 := fun y hy => le_antisymm (hex y hy) (h2 y hy).1
     have hK : ∑ y ∈ Y', K1 ‖y‖ = Y'.card := by
       rw [sum_congr rfl (fun y hy => by rw [hall y hy, K1_two])]; simp
@@ -104,7 +104,7 @@ theorem thm_count (hnear : PropNear) (hmixed : PropMixed) (h33 : Prop33) (hcases
     by_cases hxY : x ∈ Y
     · rw [Set.indicator_of_mem hxY]
       have : ζ ≤ ‖x‖ := by
-        by_contra h; push_neg at h; exact hx ((hTmem x).2 ⟨hxY, h⟩)
+        by_contra h; push Not at h; exact hx ((hTmem x).2 ⟨hxY, h⟩)
       exact K1_zero this
     · exact Set.indicator_of_notMem hxY _
   have hsupp : Function.support (fun y : Y => K1 ‖(y : E4)‖) ⊆ Subtype.val ⁻¹' (T : Set E4) := by
@@ -131,11 +131,11 @@ theorem thm_count (hnear : PropNear) (hmixed : PropMixed) (h33 : Prop33) (hcases
   · calc ∑ y ∈ T, K1 ‖y‖ ≤ ∑ _y ∈ T, (1 : ℝ) := sum_le_sum hK1le
       _ = T.card := by simp
       _ ≤ 24 := by exact_mod_cast hsmall
-  by_contra hgt; push_neg at hgt
+  by_contra hgt; push Not at hgt
   by_cases hbig : 33 ≤ T.card
   · have := h33 T hbig (fun y hy => ⟨(hT2 y hy).1, by linarith [(hT2 y hy).2]⟩) hTsep
     linarith
-  push_neg at hsmall hbig
+  push Not at hsmall hbig
   obtain ⟨y, hyinj, hymono, hysum, hyT⟩ := exists_sorted T
   have hyr : ∀ i, 2 ≤ ‖y i‖ ∧ ‖y i‖ < ζ := fun i => hT2 _ (hyT i)
   have hysep : Sep 2 y := fun i j hij => hTsep _ (hyT i) _ (hyT j) (fun h => hij (hyinj h))

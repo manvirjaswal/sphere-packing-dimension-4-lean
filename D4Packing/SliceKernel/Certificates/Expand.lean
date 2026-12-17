@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.SliceKernel.Certificates.Family
 import D4Packing.Capture.PairSumProduct
 
@@ -80,8 +80,8 @@ theorem pw3 (G : Fin n → Fin n → Fin n → ℝ) (a b c : Fin n) :
   by_cases hA : b.val < c.val
   · rcases lt_trichotomy a.val b.val with h1 | h1 | h1 <;>
     rcases lt_trichotomy a.val c.val with h2 | h2 | h2 <;>
-    first | omega | simp (disch := omega) only [if_pos, if_neg, add_zero, zero_add]
-  · simp (disch := omega) only [if_neg, add_zero]
+    first | omega | simp (disch := omega) only [ite_eq_left, ite_eq_right, add_zero, zero_add]
+  · simp (disch := omega) only [ite_eq_right, add_zero]
 
 /-- `Σ_a Σ_{b<c} G a b c` split by the position of `a`. -/
 theorem split3 (G : Fin n → Fin n → Fin n → ℝ) :

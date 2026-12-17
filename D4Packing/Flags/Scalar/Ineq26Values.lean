@@ -78,7 +78,7 @@ theorem swap3 (N : ℕ) (f : ℕ → ℕ → ℕ → ℝ) :
     · have f1 : (range (N - c + 1)).filter (fun b => b + c ≤ n) = range (n - c + 1) := by
         ext b; simp; omega
       rw [← sum_filter, f1]
-    · symm; apply sum_eq_zero; intro b _; rw [if_neg (by omega)]
+    · symm; apply sum_eq_zero; intro b _; rw [ite_eq_right (by omega)]
   rw [sum_congr rfl step, sum_comm]
   apply sum_congr rfl
   intro c _

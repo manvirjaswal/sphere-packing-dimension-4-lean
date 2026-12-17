@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.EngineBridge
 import D4Packing.Engine.Radial.Final
 import D4Packing.Reduction.Main
@@ -106,58 +107,6 @@ theorem check2820_of (C : Cert2820) : Check2820 :=
   ⟨not_step_of_cert C.1, not_step_of_cert C.2.1, not_step_of_cert C.2.2⟩
 
 /-! ### The radial pairs through Proposition E.4 and Proposition E.5 -/
-
-/-- The classes of Section E.5: inner half-norms in `[1, 1.057624]`, outer ones in
-`[1.057623, 1.286365]`. -/
-noncomputable def radC (n0 n1 : ℕ) :
-    D4Packing.Radial.RadClasses := ⟨n0, n1, f2 1 1.057623, f2 1.057624 1.286365⟩
-
-/-- The floors `φ_i` of `(31,21)`: `1.110`, `1.160`, `1.200`, `1.235` for the four last ranks,
-`1.057623` for the others. -/
-noncomputable def φ3121 (i : Fin (radC 21 10).n1) : ℝ :=
-  if i.val = 6 then 1.110 else if i.val = 7 then 1.160 else if i.val = 8 then 1.200
-  else if i.val = 9 then 1.235 else 1.057623
-
-/-- The floors `φ_i` of `(29,20)`: `1.110`, `1.160` for the two last ranks, `1.057623` for the
-others. -/
-noncomputable def φ2920 (i : Fin (radC 20 9).n1) : ℝ :=
-  if i.val = 7 then 1.110 else if i.val = 8 then 1.160 else 1.057623
-
-/-- A certificate of Proposition E.4 for `(31,21)`: `k_max = 12`, `m = 2`, positive semidefinite
-matrices, the rows `R_r` (by rank, with the floors) and `R_rl` nonpositive on their domains, and the
-right side below `23.9999`. -/
-def RadCert3121 : Prop :=
-  ∃ R : D4Packing.Radial.RadCert 2, R.kmax = 12 ∧ R.psd ∧
-    (∀ ξ ∈ Set.Icc (0 : ℝ) 1, D4Packing.Radial.rowD (radC 21 10) R K1 0 0 ξ ≤ 0) ∧
-    (∀ i : Fin (radC 21 10).n1, ∀ ξ ∈ Set.Icc (0 : ℝ) 1, φ3121 i ≤ (radC 21 10).hOf 1 ξ →
-      D4Packing.Radial.rowD (radC 21 10) R K1 1 (i.val + 1) ξ ≤ 0) ∧
-    (∀ (r l : Fin 2) (ξ ξ' x : ℝ), ξ ∈ Set.Icc (0 : ℝ) 1 → ξ' ∈ Set.Icc (0 : ℝ) 1 → -1 ≤ x →
-      x ≤ D4Packing.Radial.kappaH ((radC 21 10).hOf r ξ) ((radC 21 10).hOf l ξ') →
-          D4Packing.Radial.rowP R r l ξ ξ' x ≤ 0) ∧
-    D4Packing.Radial.eV 2 ⬝ᵥ (R.M0 *ᵥ D4Packing.Radial.eV 2) + ∑ a : (radC 21 10).Pt,
-        R.bstar (D4Packing.Radial.rank a)
-      + 2 * (((radC 21 10).n0.choose 2 : ℝ) * R.eps00 +
-          (((radC 21 10).n0 : ℝ) * (radC 21 10).n1) * R.eps01
-        + ((radC 21 10).n1.choose 2 : ℝ) * R.eps11) < 23.9999
-
-/-- The weight `Γ(s) = P(s − 2) + 10⁻⁶` of Proposition E.5 for `(29,20)`. -/
-noncomputable def Γ2920 (s : ℝ) : ℝ := P (s - 2) + 1 / 1000000
-
-/-- A certificate of Proposition E.5 for `(29,20)`: the weight `Γ`, functions `Ω₀`, `Ω₁`, the rows
-`R°_r` and `R°_rl` nonpositive on their domains, and the left side of (E.3) below `24`. -/
-def LevelCert2920 : Prop :=
-  ∃ (m : ℕ) (R : D4Packing.Radial.RadCert m) (Ω : Fin 2 → ℝ → ℝ), R.psd ∧
-    (∀ ξ ∈ Set.Icc (0 : ℝ) 1, D4Packing.Radial.rowDo (radC 20 9) R Γ2920 Ω 0 0 ξ ≤ 0) ∧
-    (∀ i : Fin (radC 20 9).n1, ∀ ξ ∈ Set.Icc (0 : ℝ) 1, φ2920 i ≤ (radC 20 9).hOf 1 ξ →
-      D4Packing.Radial.rowDo (radC 20 9) R Γ2920 Ω 1 (i.val + 1) ξ ≤ 0) ∧
-    (∀ (r l : Fin 2) (ξ ξ' x : ℝ), ξ ∈ Set.Icc (0 : ℝ) 1 → ξ' ∈ Set.Icc (0 : ℝ) 1 → -1 ≤ x →
-      x ≤ D4Packing.Radial.kappaH ((radC 20 9).hOf r ξ) ((radC 20 9).hOf l ξ') →
-      D4Packing.Radial.rowPo (radC 20 9) R Γ2920 Ω r l ξ ξ' x ≤ 0) ∧
-    D4Packing.Radial.eV m ⬝ᵥ (R.M0 *ᵥ D4Packing.Radial.eV m) + ((radC 20 9).n0 : ℝ) * R.bstar 0
-      + ∑ i ∈ Icc 1 (radC 20 9).n1, R.bstar i
-      + 2 * (((radC 20 9).n0.choose 2 : ℝ) * R.eps00 +
-          (((radC 20 9).n0 : ℝ) * (radC 20 9).n1) * R.eps01
-        + ((radC 20 9).n1.choose 2 : ℝ) * R.eps11) < 24
 
 theorem radC_ok (n0 n1 : ℕ) : (radC n0 n1).ok := fun r => by
   unfold radC f2; dsimp only; split <;> norm_num

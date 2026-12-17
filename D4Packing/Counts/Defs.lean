@@ -3,34 +3,24 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Basic.Weight
 
 /-!
-# The statements of Sections 3 and 6, and the inequality of Theorem 1.4
+# Statements for the count and the weighted kissing bound
 
-The half-norm weight `g`, the inner radius `ρ`, the 51 pairs of Theorem 3.1, and the statements of
-Propositions 3.5, 3.7 and 3.8, of Theorem 6.12 and of the inequality of Theorem 1.4, each as
-printed. As in Section 3, the statements about points with mutual distances at least `1` use the
-half-norm `h = |y|/2`. A point is inner if its norm is at most `ρ = √(2000/447)`, that is, if its
-half-norm is at most `r_w = ρ/2`.
+The inner radius, separation conditions, and the statements of Propositions 3.5, 3.7
+and 3.8, Theorem 6.12, and the inequality of Theorem 1.4. The half-norm weight `g`
+and the 51 pairs of Theorem 3.1 are in `D4Packing.StatementDefs`.
 -/
 
 namespace D4Packing.PackingBounds
 
 open Real Finset
 
-/-- The Euclidean space `ℝ⁴`. -/
-abbrev E4 := EuclideanSpace ℝ (Fin 4)
-
-/-- The weight in half-norms, `g(h) = G(2h)`, which is `((33 − 25h)/8)²` for `1 ≤ h ≤ 1.32` (Section
-3). -/
-noncomputable def g (h : ℝ) : ℝ := G (2 * h)
-
 /-- `ρ = √(2000/447) = 2.1152…`: a point is inner if its norm is at most `ρ`. -/
 noncomputable def ρ : ℝ := √(2000 / 447)
 
-/-- `r_w = ρ/2 = √(500/447)`: a point is inner if its half-norm is at most `r_w`. -/
-noncomputable def r_w : ℝ := √(500 / 447)
 
 /-- The 51 pairs `(n, N)` of Theorem 3.1: `n` points of positive weight, `N` of them inner. -/
 def inTable (n N : ℕ) : Prop :=
@@ -44,9 +34,6 @@ def Sep {n : ℕ} (c : ℝ) (z : Fin n → E4) : Prop := ∀ i j, i ≠ j → c 
 /-- Mutual distances at least `c`, for a finite set of points. -/
 def SepSet (c : ℝ) (Z : Finset E4) : Prop := ∀ z ∈ Z, ∀ w ∈ Z, z ≠ w → c ≤ dist z w
 
-/-- The rows `(m, R)` of Proposition 3.5. -/
-noncomputable def nearRows : List (ℕ × ℝ) :=
-  [(28, 1.110), (29, 1.160), (30, 1.200), (31, 1.235), (32, 1.265)]
 
 /-- **Proposition 3.5.** For `(m, R) = (28, 1.110)`, `(29, 1.160)`, `(30, 1.200)`, `(31, 1.235)` and
 `(32, 1.265)`, every `m` points `z` with norms `h = |z|` in `[1, R]` and mutual distances at least

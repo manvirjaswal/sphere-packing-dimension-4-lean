@@ -10,7 +10,8 @@ import D4Packing.ContactFrames.CapHalf
 import D4Packing.ContactPropagation.Corollary
 import D4Packing.Counts.ContactCriterion
 import D4Packing.Flags.Scalar.AffinePowerIntegral
-import D4Packing.Flags.Scalar.Checks
+import D4Packing.StatementDefs
+import D4Packing.Flags.Scalar.IntegralTest
 import D4Packing.Flags.Scalar.Coeffs24G2
 import D4Packing.Flags.Scalar.Data26
 import D4Packing.Flags.Scalar.Ineq26FromSignTest
@@ -31,6 +32,6 @@ import D4Packing.Zonal.Identity
 /-!
 # The whole package
 
-The default target of `lake build`: the 565 modules of `D4Packing/`, among them the main theorems
-(`D4Packing.Main`), printed with their axioms by `D4Packing.Statements`.
+The default target of `lake build`. It imports every module of `D4Packing/`, among them the main
+theorems (`D4Packing.Main`), printed with their axioms by `D4Packing.Statements`.
 -/

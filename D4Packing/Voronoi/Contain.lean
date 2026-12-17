@@ -127,7 +127,7 @@ theorem apexDirs_perm (X : Set E4) (x : Fin (k + 1) → E4) (σ : Equiv.Perm (Fi
 theorem isClosed_apexDirs (X : Set E4) (x : Fin (k + 1) → E4) : IsClosed (apexDirs X x) := by
   have h1 : IsClosed {e : E4 | ‖e‖ = 1} := isClosed_eq continuous_norm continuous_const
   have h2 : IsClosed {e : E4 | ∀ w ∈ (affineSpan ℝ (range x)).direction, inner ℝ e w = 0} := by
-    simp only [setOf_forall]
+    simp only [ofPred_forall]
     exact isClosed_iInter fun w => isClosed_iInter fun _ =>
       isClosed_eq (by fun_prop) continuous_const
   have h3 : ∀ i, IsClosed {e : E4 | apex x e ∈ voronoiCell X (x i)} := fun i =>

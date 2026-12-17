@@ -57,7 +57,7 @@ theorem le_upperZ (q : ℚ) : (Dep.Sc : ℝ) * q ≤ (Dep.upperZ q : ℝ) := by
   linarith
 
 theorem fdiv_le (c m : ℤ) (hm : 0 < m) : (Int.fdiv c m : ℝ) ≤ (c : ℝ) / m := by
-  rw [Int.fdiv_eq_ediv, if_pos (Or.inl hm.le), sub_zero, le_div_iff₀ (by exact_mod_cast hm)]
+  rw [Int.fdiv_eq_ediv, ite_eq_left (Or.inl hm.le), sub_zero, le_div_iff₀ (by exact_mod_cast hm)]
   have := Int.ediv_mul_le c hm.ne'
   exact_mod_cast this
 

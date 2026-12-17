@@ -76,7 +76,7 @@ noncomputable def total (g : Data) (t : ℂ) (ps : List Poly) :=
 theorem pairs_ev (g : Data) (t : ℂ) (ps : List Poly) : total g t (pairs ps) = total g t ps := by
   induction ps using pairs.induct with
   | case1 a b ps ih => simp [pairs, ih, merge, combine_ev, add_assoc]
-  | case2 ps h => rw [pairs] <;> exact h
+  | case2 ps h => rw [pairs]; exact h
 
 theorem rounds_ev (g : Data) (t : ℂ) (n : ℕ) (ps : List Poly) :
     total g t (rounds n ps) = total g t ps := by

@@ -24,7 +24,7 @@ open Real Finset
 
 theorem Lm2 (x : ℝ) : Lm 2 x = 1 - x := by unfold Lm; norm_num
 
-theorem Lm_one (m : ℕ) (hm : 3 ≤ m) : Lm m 1 = 0 := by unfold Lm; simp
+theorem Lm_one (m : ℕ) (_hm : 3 ≤ m) : Lm m 1 = 0 := by unfold Lm; simp
 
 theorem Fabcd_111 (a : ℝ) : Fabcd a 1 1 1 = Fs (1 + a) 2 2 2 := by
   simp [Fabcd, Lm_one]
@@ -89,7 +89,7 @@ theorem thm_flags (hsites : LemSites) (hlaw : LemLaw) (hineq : Ineqs24to27) : Th
         Fs (sOf (del v i)) (sOf v) 2 2) = K * (wOf v i * Fabcd (xOf (del v i)) (xOf v) 1 1) := by
       intro i
       have e := l3 c3 i
-      have hs1 := s_eq_x2 (D.sub i) (by simp [card_del, c3])
+      have hs1 := s_eq_x2 (D.sub i) (by simp [c3])
       have hs2 := s_eq_x hface
       rw [c3] at hs2
       rw [Fabcd_11, ← hs1, ← hs2]
@@ -106,8 +106,8 @@ theorem thm_flags (hsites : LemSites) (hlaw : LemLaw) (hineq : Ineqs24to27) : Th
           Fabcd (xOf (del (del v i) j)) (xOf (del v i)) (xOf v) 1)) := by
       intro i j
       have e := l4 c4 i j
-      have Di := delFacts (D.sub i) (by simp [card_del, c4])
-      have hs1 := s_eq_x2 (Di.sub j) (by simp [card_del, c4])
+      have Di := delFacts (D.sub i) (by simp [c4])
+      have hs1 := s_eq_x2 (Di.sub j) (by simp [c4])
       have hs2 := s_eq_x (D.sub i)
       rw [card_del, c4] at hs2
       have hs3 := s_eq_x hface
@@ -135,9 +135,9 @@ theorem thm_flags (hsites : LemSites) (hlaw : LemLaw) (hineq : Ineqs24to27) : Th
               (xOf v)))) := by
       intro i j l
       have e := l5 c5 i j l
-      have Di := delFacts (D.sub i) (by simp [card_del, c5])
-      have Dij := delFacts (Di.sub j) (by simp [card_del, c5])
-      have hs1 := s_eq_x2 (Dij.sub l) (by simp [card_del, c5])
+      have Di := delFacts (D.sub i) (by simp [c5])
+      have Dij := delFacts (Di.sub j) (by simp [c5])
+      have hs1 := s_eq_x2 (Dij.sub l) (by simp [c5])
       have hs2 := s_eq_x (Di.sub j)
       rw [card_del, card_del, c5] at hs2
       have hs3 := s_eq_x (D.sub i)

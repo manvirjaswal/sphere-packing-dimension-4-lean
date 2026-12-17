@@ -39,7 +39,7 @@ theorem K1_chord {a v s : ℝ} (ha : 2 ≤ a) (hav : a < v) (hs1 : a ≤ s) (hs2
   have hl0 : 0 ≤ l := div_nonneg (by linarith) hva.le
   have hl1 : l ≤ 1 := by rw [hl, div_le_one hva]; linarith
   have hs : s = (1 - l) * a + l * v := by
-    rw [hl]; first | (field_simp; ring) | field_simp
+    rw [hl]; field_simp; ring
   have h := K1_convexOn.2 (Set.mem_Ici.2 ha) (Set.mem_Ici.2 (by linarith : (2 : ℝ) ≤ v))
     (by linarith : 0 ≤ 1 - l) hl0 (by ring)
   simp only [smul_eq_mul] at h
@@ -86,9 +86,9 @@ theorem classes22 {m : ℕ} (y : Fin (22 + m) → E4) (hsep : Sep 2 y)
       f2 2 2.115 (cls2 22 i) ≤ ‖y i‖ ∧ ‖y i‖ ≤ f2 2.11525 w (cls2 22 i) := by
     intro i
     by_cases h : i.val < 22
-    · have hc : cls2 (n := 22 + m) 22 i = 0 := by unfold cls2; rw [if_pos h]
+    · have hc : cls2 (n := 22 + m) 22 i = 0 := by unfold cls2; rw [ite_eq_left h]
       rw [hc]; simp only [f2, ↓reduceIte]; exact ⟨(hin i h).1, by linarith [(hin i h).2]⟩
-    · have hc : cls2 (n := 22 + m) 22 i = 1 := by unfold cls2; rw [if_neg h]
+    · have hc : cls2 (n := 22 + m) 22 i = 1 := by unfold cls2; rw [ite_eq_right h]
       rw [hc]; simp only [f2, Fin.isValue, one_ne_zero, ↓reduceIte]
       exact ⟨by linarith [(hout i (by omega)).1], hw' i (by omega)⟩
   exact { sep := hsep
@@ -330,7 +330,7 @@ theorem ladder22 (H : LemChord) (C : Check22) (CL : CheckLadder22) :
 four of Lemma E.1 (b). -/
 theorem pair_22 (H : LemChord) (C : Check22) (CL : CheckLadder22) (n : ℕ)
     (hn : n - 22 ∈ [4, 5, 6, 7, 8, 9])
-    (h22 : 22 ≤ n) : PairBound n 22 := by
+    (_h22 : 22 ≤ n) : PairBound n 22 := by
   intro y hmono hnorm hsep hN
   obtain ⟨hio, hsum⟩ := inout_of_family y hnorm hsep hN
   rw [← hsum]

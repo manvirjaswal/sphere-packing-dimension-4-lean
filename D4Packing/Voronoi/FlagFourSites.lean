@@ -22,7 +22,7 @@ variable {X : Set E4} {k : ℕ} {x : Fin (k + 1) → E4}
 
 theorem dirCone_union (c : E4) (A B : Set E4) : dirCone c (A ∪ B) = dirCone c A ∪ dirCone c B := by
   ext w
-  simp only [dirCone, mem_setOf_eq, mem_union]
+  simp only [dirCone, mem_ofPred_eq, mem_union]
   constructor
   · rintro ⟨t, ht, h | h⟩
     · exact Or.inl ⟨t, ht, h⟩
@@ -34,7 +34,7 @@ theorem dirCone_union (c : E4) (A B : Set E4) : dirCone c (A ∪ B) = dirCone c 
 theorem coneSet_union (n0 c : E4) (A B : Set E4) :
     coneSet n0 c (A ∪ B) = coneSet n0 c A ∪ coneSet n0 c B := by
   ext w
-  simp only [coneSet, mem_setOf_eq, mem_union]
+  simp only [coneSet, mem_ofPred_eq, mem_union]
   constructor
   · rintro ⟨hw, t, ht, h | h⟩
     · exact Or.inl ⟨hw, t, ht, h⟩
@@ -62,11 +62,11 @@ theorem measurableSet_coneSet (n0 c : E4) {G : Set E4} (hG : Convex ℝ G) (hGc 
   set K' : Set (perpSp n0) := {w | c + (w : E4) ∈ G} with hK'
   have e : coneSet n0 c G = ball 0 1 ∩ cone0 K' := by
     ext w
-    simp only [coneSet, mem_setOf_eq, mem_inter_iff, mem_ball_zero_iff, cone0, hK',
+    simp only [coneSet, mem_ofPred_eq, mem_inter_iff, mem_ball_zero_iff, cone0, hK',
       Submodule.coe_smul]
   have hstar : Star0 K' := by
     intro v hv θ h0 h1
-    simp only [hK', mem_setOf_eq, Submodule.coe_smul] at hv ⊢
+    simp only [hK', mem_ofPred_eq, Submodule.coe_smul] at hv ⊢
     have := hG hc hv (by linarith : (0 : ℝ) ≤ 1 - θ) h0.le (by ring)
     convert this using 1
     module

@@ -81,10 +81,10 @@ theorem Edep_termsB (r ξ B : ℝ) : Edep (Dep.termsB 42) r ξ B =
   congr 1
   · congr 1
     · congr 1
-      rw [sum_range_succ, if_neg (lt_irrefl _), add_zero]
+      rw [sum_range_succ, ite_eq_right (lt_irrefl _), add_zero]
       apply sum_congr rfl
       intro j hj
-      rw [if_pos (mem_range.mp hj)]
+      rw [ite_eq_left (mem_range.mp hj)]
     · unfold epsT
       rw [Edep_cons, Edep_cons, Edep_nil]
       simp only [evZ_psmul, evZ_pmul, evZ_ppow, ev_02, ev_two_plus_X]

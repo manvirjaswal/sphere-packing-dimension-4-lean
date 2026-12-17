@@ -3,6 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.Vertex
 
 /-!
@@ -17,10 +19,6 @@ namespace D4Packing.CasePairs
 
 open D4Packing.PackingBounds Real Finset D4Packing.Cases
 
-/-- The weight `J(s) = G(s)(1 − 0.45δ)`, `δ = s − 2`. -/
-noncomputable def Jw (s : ℝ) : ℝ := G s * (1 - 0.45 * (s - 2))
-/-- The weight `K₀(s) = G(s)(1 − 0.53δ − 0.157δ²)`, `δ = s − 2`. -/
-noncomputable def K0w (s : ℝ) : ℝ := G s * (1 - 0.53 * (s - 2) - 0.157 * (s - 2) ^ 2)
 
 /-! ### Polynomial forms in `x = s - 2` -/
 
@@ -98,15 +96,15 @@ theorem convex_shift {f f1 f2 : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f1 x) x)
     rw [hd, (hF1 s).deriv]
     exact h2 _ (by linarith [hs.1]) (by linarith [hs.2])
 
-theorem jp2_nonneg (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 0.64) : 0 ≤ jp2 x := by
+theorem jp2_nonneg (x : ℝ) (_h0 : 0 ≤ x) (h1 : x ≤ 0.64) : 0 ≤ jp2 x := by
   unfold jp2; apply div_nonneg _ (by norm_num); linarith
 theorem kp2_nonneg (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 0.64) : 0 ≤ kp2 x := by
   unfold kp2; apply div_nonneg _ (by norm_num); nlinarith
 
 theorem Jw_convexOn : ConvexOn ℝ (Set.Icc 2 2.64) Jw :=
-  (convex_shift hasDerivAt_jp hasDerivAt_jp1 jp2_nonneg).congr (fun s hs => (Jw_eq hs.2).symm)
+  (convex_shift hasDerivAt_jp hasDerivAt_jp1 jp2_nonneg).congr (fun _s hs => (Jw_eq hs.2).symm)
 theorem K0w_convexOn : ConvexOn ℝ (Set.Icc 2 2.64) K0w :=
-  (convex_shift hasDerivAt_kp hasDerivAt_kp1 kp2_nonneg).congr (fun s hs => (K0w_eq hs.2).symm)
+  (convex_shift hasDerivAt_kp hasDerivAt_kp1 kp2_nonneg).congr (fun _s hs => (K0w_eq hs.2).symm)
 
 /-! ### Monotonicity, continuity, comparisons -/
 
@@ -146,8 +144,8 @@ theorem K1_le_Jw {s : ℝ} (h2 : 2 ≤ s) (h3 : s ≤ 2.64) :
     K1 s ≤ Jw s := (K1_le_K0w h2 h3).trans (K0w_le_Jw h2)
 
 theorem K1_convexOn_Icc : ConvexOn ℝ (Set.Icc 2 2.64) K1 :=
-  K1_convexOn.subset (fun s hs => hs.1) (convex_Icc _ _)
+  K1_convexOn.subset (fun _s hs => hs.1) (convex_Icc _ _)
 theorem K1_antitoneOn_Icc : AntitoneOn K1 (Set.Icc 2 2.64) :=
-  K1_antitoneOn.mono (fun s hs => hs.1)
+  K1_antitoneOn.mono (fun _s hs => hs.1)
 
 end D4Packing.CasePairs

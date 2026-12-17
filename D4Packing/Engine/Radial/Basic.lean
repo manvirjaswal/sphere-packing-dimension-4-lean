@@ -3,8 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
-import D4Packing.Marked.TwoClass.Kernels
+import D4Packing.StatementDefs
 import D4Packing.Counts.Defs
 
 /-!
@@ -19,9 +18,6 @@ double sum (`qf`), with its algebra and the Cauchy–Schwarz inequality for a po
 namespace D4Packing.Radial
 open Finset Matrix D4Packing.PackingBounds
 
-/-- `Z_k = U_k/(k + 1)`, the zonal harmonic of degree `k` on `S³` normalized by `Z_k(1) = 1`, with
-`U_k` the Chebyshev polynomial of the second kind `D4Packing.TwoClass.Uk`. -/
-noncomputable def Zk (k : ℕ) (x : ℝ) : ℝ := D4Packing.TwoClass.Uk k x / ((k : ℝ) + 1)
 
 theorem Uk_one_aux (k : ℕ) :
     D4Packing.TwoClass.Uk k 1 = (k : ℝ) + 1 ∧ D4Packing.TwoClass.Uk (k + 1) 1 = (k : ℝ) + 2 := by
@@ -52,7 +48,6 @@ def MatZonalPSD : Prop :=
 /-- The bilinear form `qf M v w = vᵗ M w`, written as a double sum. -/
 def qf {m : Type} [Fintype m] (M : Matrix m m ℝ) (v w : m → ℝ) : ℝ := ∑ i, ∑ j, v i * M i j * w j
 
-set_option linter.unusedSectionVars false
 variable {m : Type} [Fintype m]
 
 theorem dot_mulVec_eq_qf (M : Matrix m m ℝ) (v w : m → ℝ) : v ⬝ᵥ (M *ᵥ w) = qf M v w := by
@@ -74,9 +69,10 @@ theorem qf_sum_left {ι : Type} (s : Finset ι) (M : Matrix m m ℝ) (v : ι →
 
 theorem qf_sum_right {ι : Type} (s : Finset ι) (M : Matrix m m ℝ) (v : m → ℝ) (w : ι → m → ℝ) :
     qf M v (∑ a ∈ s, w a) = ∑ a ∈ s, qf M v (w a) := by
-  simp only [qf, Finset.sum_apply, Finset.mul_sum, Finset.sum_mul]
+  simp only [qf, Finset.sum_apply, Finset.mul_sum]
   exact (Finset.sum_congr rfl fun i _ => Finset.sum_comm).trans Finset.sum_comm
 
+omit [Fintype m] in
 theorem PosSemidef.symm_apply {M : Matrix m m ℝ} (hM : M.PosSemidef) (i j : m) : M j i = M i j := by
   have h := hM.1.apply i j
   simpa using h

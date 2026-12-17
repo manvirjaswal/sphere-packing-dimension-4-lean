@@ -82,7 +82,7 @@ theorem fac_inc (d : Exp4) (i : I4) :
     by_cases e : j = i
     · subst j
       simp [Nat.factorial_succ]
-    · simp [Finsupp.single_apply, e, Ne.symm e]
+    · simp [e]
   simp_rw [h]
   rw [prod_mul_distrib, prod_ite_eq', ite_eq_left (mem_univ i)]
 

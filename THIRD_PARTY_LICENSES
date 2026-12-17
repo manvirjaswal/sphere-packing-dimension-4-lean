@@ -9,7 +9,7 @@ remain under their MIT licenses, given below. They are in two files:
       commit 4c2502776457 (notice 1); and the 46 multiplier bases, from the LasserreSphericalCodes package
       of D. de Laat, N. Leijenhorst and W. de Muinck Keizer, 4TU.ResearchData,
       https://doi.org/10.4121/74ce1c25-6fca-4680-8a36-e9c18e7e9594.v1 (notice 2);
-  D4Packing/SliceKernel/Certificates/ZonalData.lean
+  D4Packing/StatementData/Zonal.lean
       the same zonal polynomials, copied entry by entry from data/slices/programme.txt (notice 1).
 
 --------------------------------------------------------------------------------------------------------

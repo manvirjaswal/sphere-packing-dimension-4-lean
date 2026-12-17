@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Counts.Defs
 
 /-!
@@ -19,8 +20,6 @@ namespace D4Packing.Cases
 open D4Packing.PackingBounds Real Finset
 open scoped InnerProductSpace
 
-/-- `κ(y, z) = (y² + z² − 4)/(2yz)`, as in (4.1). -/
-noncomputable def kap (y z : ℝ) : ℝ := (y ^ 2 + z ^ 2 - 4) / (2 * y * z)
 
 /-- The direction `y/|y|` of a point `y`. -/
 noncomputable def dir (p : E4) : E4 := ‖p‖⁻¹ • p

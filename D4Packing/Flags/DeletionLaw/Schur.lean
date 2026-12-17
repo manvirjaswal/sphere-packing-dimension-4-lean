@@ -40,7 +40,7 @@ theorem det_updateCol_one {v : ι → V4} (i : ι) {q' : V4} {s' : ℝ} (hF' : F
   rw [det_toBlock N (fun j => j ≠ i)]
   have hA : N.toBlock (fun j => j ≠ i) (fun j => j ≠ i) = Mmat (del v i) := by
     ext a b
-    rw [toBlock_apply, hN, updateCol_apply, if_neg b.2, Mmat_del]
+    rw [toBlock_apply, hN, updateCol_apply, ite_eq_right b.2, Mmat_del]
   rw [hA]
   have : Invertible (Mmat (del v i)) := (M_posDef hF').isUnit.invertible
   rw [det_fromBlocks₁₁, invOf_eq_nonsing_inv, mul_comm]
@@ -51,14 +51,14 @@ theorem det_updateCol_one {v : ι → V4} (i : ι) {q' : V4} {s' : ℝ} (hF' : F
   have hd : ((default : {j // ¬ (j ≠ i)}) : ι) = i := not_not.mp (default : {j // ¬ (j ≠ i)}).2
   rw [Matrix.sub_apply, Matrix.mul_assoc, Matrix.mul_apply]
   have h1 : N.toBlock (fun j => ¬ (j ≠ i)) (fun j => ¬ (j ≠ i)) default default = 1 := by
-    rw [toBlock_apply, hN, updateCol_apply, if_pos hd]
+    rw [toBlock_apply, hN, updateCol_apply, ite_eq_left hd]
   have h2 : ∀ l : {j // j ≠ i},
       N.toBlock (fun j => ¬ (j ≠ i)) (fun j => j ≠ i) default l *
         ((Mmat (del v i))⁻¹ * N.toBlock (fun j => j ≠ i) (fun j => ¬ (j ≠ i))) l default =
       -(zvec (del v i) l * D0 v l i) := by
     intro l
     have e1 : N.toBlock (fun j => ¬ (j ≠ i)) (fun j => j ≠ i) default l = -D0 v l i := by
-      rw [toBlock_apply, hN, updateCol_apply, if_neg l.2, hd, Mmat_apply, if_neg (Ne.symm l.2),
+      rw [toBlock_apply, hN, updateCol_apply, ite_eq_right l.2, hd, Mmat_apply, ite_eq_right (Ne.symm l.2),
         D0_symm' v i l]
       ring
     have e2 : ((Mmat (del v i))⁻¹ * N.toBlock (fun j => j ≠ i) (fun j => ¬ (j ≠ i))) l default =
@@ -67,7 +67,7 @@ theorem det_updateCol_one {v : ι → V4} (i : ι) {q' : V4} {s' : ℝ} (hF' : F
       simp only [zvec, mulVec, dotProduct]
       apply sum_congr rfl
       intro k _
-      rw [toBlock_apply, hN, updateCol_apply, if_pos hd]
+      rw [toBlock_apply, hN, updateCol_apply, ite_eq_left hd]
     rw [e1, e2]; ring
   rw [h1, sum_congr rfl (fun l _ => h2 l), sum_neg_distrib]
   ring

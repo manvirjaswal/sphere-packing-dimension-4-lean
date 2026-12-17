@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import D4Packing.Cells.Flags.Average
 
 /-!
@@ -124,7 +125,7 @@ theorem Lm_le {m : ℕ} (hm : 2 ≤ m) {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) :
   rw [div_le_div_iff₀ hden (by linarith)]
   nlinarith
 
-theorem L3_anti {b c : ℝ} (hb : 0 ≤ b) (hbc : b ≤ c) (hc : c ≤ 1) : Lm 3 c ≤ Lm 3 b := by
+theorem L3_anti {b c : ℝ} (_hb : 0 ≤ b) (hbc : b ≤ c) (hc : c ≤ 1) : Lm 3 c ≤ Lm 3 b := by
   unfold Lm; norm_num
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith

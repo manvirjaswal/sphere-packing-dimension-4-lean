@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.Assembly
 
 /-!
@@ -39,10 +40,10 @@ theorem pieceA_gen (H : LemChord) (hn : 25 < n) (hn32 : n ≤ 32) (p : ℝ × �
   have hm0 : (0 : ℝ) ≤ ((n - 25 : ℕ) : ℝ) := Nat.cast_nonneg _
   have hm7 : ((n - 25 : ℕ) : ℝ) ≤ 7 := by exact_mod_cast (show n - 25 ≤ 7 by omega)
   have hr2 : ∀ r : Fin 2, 2 ≤ f2 2 p.1 r ∧ f2 p.2 2.572730 r ≤ 2.64 := by
-    intro r; by_cases hr : r = 0 <;> simp only [f2, hr, if_true, if_false, ↓reduceIte] <;>
+    intro r; by_cases hr : r = 0 <;> simp only [f2, hr, ↓reduceIte] <;>
         constructor <;> linarith
   have hrK : ∀ r : Fin 2, K1 (f2 p.2 2.572730 r) < K1 (f2 2 p.1 r) := by
-    intro r; by_cases hr : r = 0 <;> simp only [f2, hr, if_true, if_false, ↓reduceIte]
+    intro r; by_cases hr : r = 0 <;> simp only [f2, hr, ↓reduceIte]
     · exact K1_lt_of_lt le_rfl (by linarith) (by linarith)
     · rw [K1_v1]; exact K1_pos (by linarith) (by linarith [ζ_bounds.1])
   have := close_gen H y (cls2 25) (f2 2 p.1) (f2 p.2 2.572730) 0 hnorm hsep ?_ (fun i => hr2 _)
@@ -51,18 +52,18 @@ theorem pieceA_gen (H : LemChord) (hn : 25 < n) (hn32 : n ≤ 32) (p : ℝ × �
   · linarith
   · intro i
     by_cases h : i.val < 25
-    · have hc : cls2 (n := n) 25 i = 0 := by unfold cls2; rw [if_pos h]
+    · have hc : cls2 (n := n) 25 i = 0 := by unfold cls2; rw [ite_eq_left h]
       rw [hc]; simp only [f2, ↓reduceIte]
       by_cases h' : i.val < 24
       · have := hin i h'; constructor <;> linarith
       · have hi : i = ⟨24, by omega⟩ := Fin.ext (by simp; omega)
         rw [hi]; constructor <;> linarith [hf.1, hf.2]
-    · have hc : cls2 (n := n) 25 i = 1 := by unfold cls2; rw [if_neg h]
+    · have hc : cls2 (n := n) 25 i = 1 := by unfold cls2; rw [ite_eq_right h]
       rw [hc]; simp only [f2, Fin.isValue, one_ne_zero, ↓reduceIte]
       have := hout i (by omega); constructor <;> linarith [hf.1]
   · rw [hTe]; have := K1_nonneg p.1; nlinarith
   · intro i hi
-    have hc : cls2 (n := n) 25 i = 0 := by unfold cls2; rw [if_pos (by omega)]
+    have hc : cls2 (n := n) 25 i = 0 := by unfold cls2; rw [ite_eq_left (by omega)]
     rw [hc, hTe]; simp only [f2, ↓reduceIte]; rw [K1_two]
     have h1 := K1_anti (by norm_num : (2 : ℝ) ≤ 2.115246) (show 2.115246 ≤ p.2 by linarith)
     have h2 := K1_le_one (show (2 : ℝ) ≤ p.1 by linarith)
@@ -89,10 +90,10 @@ theorem pieceC_gen (H : LemChord) (hn : 24 < n) (hn32 : n ≤ 32) (a : ℝ) (ha1
   have hm1 : (1 : ℝ) ≤ ((n - 24 : ℕ) : ℝ) := by exact_mod_cast (show 1 ≤ n - 24 by omega)
   have hm8 : ((n - 24 : ℕ) : ℝ) ≤ 8 := by exact_mod_cast (show n - 24 ≤ 8 by omega)
   have hr2 : ∀ r : Fin 2, 2 ≤ f2 2 a r ∧ f2 2.11525 2.572730 r ≤ 2.64 := by
-    intro r; by_cases hr : r = 0 <;> simp only [f2, hr, if_true, if_false, ↓reduceIte] <;>
+    intro r; by_cases hr : r = 0 <;> simp only [f2, hr, ↓reduceIte] <;>
         constructor <;> linarith
   have hrK : ∀ r : Fin 2, K1 (f2 2.11525 2.572730 r) < K1 (f2 2 a r) := by
-    intro r; by_cases hr : r = 0 <;> simp only [f2, hr, if_true, if_false, ↓reduceIte]
+    intro r; by_cases hr : r = 0 <;> simp only [f2, hr, ↓reduceIte]
     · exact K1_lt_of_lt le_rfl (by norm_num) (by norm_num)
     · rw [K1_v1]; exact hpos
   have := close_gen H y (cls2 24) (f2 2 a) (f2 2.11525 2.572730) 0 hnorm hsep ?_ (fun i => hr2 _)
@@ -100,22 +101,19 @@ theorem pieceC_gen (H : LemChord) (hn : 24 < n) (hn32 : n ≤ 32) (a : ℝ) (ha1
   · linarith
   · intro i
     by_cases h : i.val < 24
-    · have hc : cls2 (n := n) 24 i = 0 := by unfold cls2; rw [if_pos h]
+    · have hc : cls2 (n := n) 24 i = 0 := by unfold cls2; rw [ite_eq_left h]
       rw [hc]; simp only [f2, ↓reduceIte]; exact hin i h
-    · have hc : cls2 (n := n) 24 i = 1 := by unfold cls2; rw [if_neg h]
+    · have hc : cls2 (n := n) 24 i = 1 := by unfold cls2; rw [ite_eq_right h]
       rw [hc]; simp only [f2, Fin.isValue, one_ne_zero, ↓reduceIte]
       exact hout i (by omega)
   · rw [hTe]; nlinarith
   · intro i hi
-    have hc : cls2 (n := n) 24 i = 0 := by unfold cls2; rw [if_pos hi]
+    have hc : cls2 (n := n) 24 i = 0 := by unfold cls2; rw [ite_eq_left hi]
     rw [hc, hTe]; simp only [f2, ↓reduceIte]; rw [K1_two]
     push_cast; nlinarith
 
 end gen
 
-/-- The windows `[a, b]` of the least outer norm in the first five pieces of `(28,24)`. -/
-noncomputable def win2824 : List (ℝ × ℝ) :=
-  [(2.115246, 2.16), (2.16, 2.19), (2.19, 2.22), (2.22, 2.235), (2.235, 2.25)]
 
 /-- The six certificates of `(28,24)` exclude the systems of Lemma 4.2 with `σ = 0` and
 `ū_r = min{1, A_r}`: in the first five pieces (`f₁ ∈ [a, b]`), class `0` the 24 inner points and the

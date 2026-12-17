@@ -3,6 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+import Mathlib.MeasureTheory.Integral.Gamma
 import D4Packing.Flags.Scalar.GaussianCone
 
 /-!
@@ -33,7 +35,7 @@ theorem Lo_apply (w : E4) (i : Fin 4) : Matrix.toLin' Lo w i =
   rw [Matrix.toLin'_apply, mulVec4]
 
 theorem Lo_mem (w : E4) : Matrix.toLin' Lo w ∈ Kc ↔ w ∈ Dch := by
-  simp only [Kc, Dch, Set.mem_setOf_eq, Lo_apply]
+  simp only [Kc, Dch, Set.mem_ofPred_eq, Lo_apply]
   simp [Lo]
   constructor
   · rintro ⟨a, b, c, d⟩; refine ⟨by linarith, by linarith, by linarith, by linarith⟩
@@ -65,8 +67,8 @@ theorem gν_Kc : gν Kc = ENNReal.ofReal (1 / 6) * ∫⁻ w in Dch, ENNReal.ofRe
     funext w
     simp only [hF, Set.indicator]
     by_cases h : w ∈ Dch
-    · rw [if_pos ((Lo_mem w).mpr h), if_pos h, gd_Lo]
-    · rw [if_neg (fun h' => h ((Lo_mem w).mp h')), if_neg h]
+    · rw [ite_eq_left ((Lo_mem w).mpr h), ite_eq_left h, gd_Lo]
+    · rw [ite_eq_right (fun h' => h ((Lo_mem w).mp h')), ite_eq_right h]
   rw [h2, lintegral_indicator Dch_meas] at h1
   rw [h1, ← mul_assoc, ← ENNReal.ofReal_mul (by norm_num)]
   norm_num

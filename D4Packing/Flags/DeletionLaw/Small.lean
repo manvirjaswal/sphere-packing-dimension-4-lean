@@ -48,7 +48,7 @@ theorem indep_of_sphere {v : ι → V4} {o : V4} {ρ : ℝ} (hsep : ∀ i j, i �
         linear_combination Mmat v i i * h1
       exact h2.le
     · have hM : Mmat v i j ≤ 0 := by
-        rw [Mmat_apply, if_neg hij, zero_sub, neg_nonpos]; exact D0_nonneg hsep i j
+        rw [Mmat_apply, ite_eq_right hij, zero_sub, neg_nonpos]; exact D0_nonneg hsep i j
       have h1 : c i * c j ≤ a i * a j := by
         calc c i * c j ≤ |c i * c j| := le_abs_self _
           _ = a i * a j := abs_mul _ _

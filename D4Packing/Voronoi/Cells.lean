@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Geometry.Euclidean.PerpBisector
+import D4Packing.StatementDefs
 
 /-!
 # Voronoi cells, and the cells of a period as a fundamental domain

@@ -144,13 +144,13 @@ theorem inner_or_null (hsites : LemSites) (hX : PackingSet X) (hc : Chain X x) (
     rw [← hY0]
     rw [not_and_or] at hin
     rcases hin with h | h
-    · push_neg at h
+    · push Not at h
       obtain ⟨i, hik, hi4, hθ⟩ := h
       have hθ0 : θ i = 0 := le_antisymm hθ (hstep i hi4).1
       refine Or.inl (Or.inl ?_)
       refine walk_stop hstep (AffineSubspace.convex _) hi4 hθ0 fun j hj => ?_
       exact qI_mem_affineSpan hsites hX hc (by omega) (le_min (by omega) (by omega))
-    · push_neg at h
+    · push Not at h
       obtain ⟨i, hi1, hik, hi4, hθ⟩ := h
       have hθ1 : θ i = 1 := le_antisymm (hstep i hi4).2.1 hθ
       rcases Nat.lt_or_ge i k with hlt | hge

@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Analysis.Convex.Continuous
 import D4Packing.Cases.Common
 
 /-!
@@ -40,17 +41,17 @@ theorem vert_finite (l c : ι → ℝ) : (Vert l c).Finite := by
   refine (Set.finite_range F).subset ?_
   rintro t ⟨hbox, hsum, hcard⟩
   let p : ι → Fin 3 := fun i => if t i = l i then 0 else if t i = c i then 1 else 2
-  have p0 : ∀ i, t i = l i → p i = 0 := fun i h => by simp only [p, if_pos h]
+  have p0 : ∀ i, t i = l i → p i = 0 := fun i h => by simp only [p, ite_eq_left h]
   have p1 : ∀ i, ¬ t i = l i → t i = c i → p i = 1 := fun i h h' => by
-      simp only [p, if_neg h, if_pos h']
+      simp only [p, ite_eq_right h, ite_eq_left h']
   have p2 : ∀ i, ¬ t i = l i → ¬ t i = c i → p i = 2 := fun i h h' => by
-      simp only [p, if_neg h, if_neg h']
-  have F0 : ∀ i, p i = 0 → F p i = l i := fun i h => by simp only [F, h, if_pos]
+      simp only [p, ite_eq_right h, ite_eq_right h']
+  have F0 : ∀ i, p i = 0 → F p i = l i := fun i h => by simp only [F, h, ite_eq_left]
   have F1 : ∀ i, p i = 1 → F p i = c i := fun i h => by
-    simp only [F, h, show (1 : Fin 3) ≠ 0 by decide, if_false, if_pos]
+    simp only [F, h, show (1 : Fin 3) ≠ 0 by decide, ite_false, ite_eq_left]
   have F2 : ∀ i, p i = 2 →
       F p i = 1 - ∑ j ∈ univ.erase i, (if p j = 0 then l j else c j) := fun i h => by
-    simp only [F, h, show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide, if_false]
+    simp only [F, h, show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide, ite_false]
   refine ⟨p, funext fun i => ?_⟩
   by_cases h1 : t i = l i
   · rw [F0 i (p0 i h1), h1]
@@ -65,12 +66,12 @@ theorem vert_finite (l c : ι → ℝ) : (Vert l c).Finite := by
     have hjn : j ∉ innerIdx l c t := fun hj' => hji (Finset.card_le_one.1 hcard j hj' i hi)
     simp only [innerIdx, mem_filter, mem_univ, true_and, not_and_or, not_lt] at hjn
     by_cases e1 : t j = l j
-    · rw [if_pos (p0 j e1), e1]
+    · rw [ite_eq_left (p0 j e1), e1]
     · have e2 : t j = c j := by
         rcases hjn with h | h
         · exact absurd (le_antisymm h (hbox j).1) e1
         · exact le_antisymm (hbox j).2 h
-      rw [p1 j e1 e2, if_neg (by decide), e2]
+      rw [p1 j e1 e2, ite_eq_right (by decide), e2]
   have hrest : ∑ j ∈ univ.erase i, t j = 1 - t i := by
     rw [← hsum, ← Finset.add_sum_erase univ t (mem_univ i)]; ring
   rw [F2 i (p2 i h1 h2), Finset.sum_congr rfl hoff, hrest]
@@ -125,7 +126,7 @@ theorem uscl_end {ω : ℝ → ℝ} {l c : ℝ} (hlc : l < c) (hanti : AntitoneO
   refine ⟨c - b, by simp only [Set.mem_Iio] at hb; linarith, fun x hx1 hx2 => ?_⟩
   have : x ∈ Set.Ioo b c := ⟨by linarith, hx2⟩
   have := hsub this
-  simp only [Set.mem_setOf_eq] at this
+  simp only [Set.mem_ofPred_eq] at this
   linarith
 
 /-- On `[l, c)`, a function nonincreasing on `[l, c]` and convex on `(l, c)` is upper semicontinuous
@@ -170,10 +171,13 @@ theorem le_max_ends {φ : ℝ → ℝ} {α β : ℝ}
 def shift (t : ι → ℝ) (i j : ι) (e : ℝ) : ι → ℝ :=
   Function.update (Function.update t i (t i + e)) j (t j - e)
 
+omit [Fintype ι] in
 theorem shift_i {t : ι → ℝ} {i j : ι} (hij : i ≠ j) (e : ℝ) : shift t i j e i = t i + e := by
   simp [shift, Function.update_of_ne hij]
+omit [Fintype ι] in
 theorem shift_j (t : ι → ℝ) (i j : ι) (e : ℝ) : shift t i j e j = t j - e := by
   simp [shift]
+omit [Fintype ι] in
 theorem shift_k {t : ι → ℝ} {i j k : ι} (hki : k ≠ i) (hkj : k ≠ j) (e : ℝ) :
     shift t i j e k = t k := by
   simp [shift, Function.update_of_ne hki, Function.update_of_ne hkj]

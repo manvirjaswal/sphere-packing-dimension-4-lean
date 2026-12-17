@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Engine.Radial.Radial
 
 /-!
@@ -19,25 +19,6 @@ namespace D4Packing.Radial
 open Finset Matrix D4Packing.PackingBounds
 
 variable {m : ℕ}
-
-/-- `T_Γ = Σ_r n_r Γ(2h̲_r) − 24`. -/
-def TG (C : RadClasses) (Γ : ℝ → ℝ) : ℝ := ∑ r : Fin 2, (C.n r : ℝ) * Γ (2 * C.hlo r) - 24
-
-/-- `L = Γ(2h̲_r) − Γ(2h)` for the half-norm `h` with coordinate `ξ` in class `r`. -/
-def LG (C : RadClasses) (Γ : ℝ → ℝ) (r : Fin 2) (ξ : ℝ) : ℝ := Γ (2 * C.hlo r) - Γ (2 * C.hOf r ξ)
-
-/-- The row `R°_r`: the row `R_r` with `Γ(2h)` in place of `K₁(2h)` and the further term
-`2(T_Γ − L)Ω_r(ξ)`. -/
-def rowDo (C : RadClasses) (R : RadCert m) (Γ : ℝ → ℝ) (Ω : Fin 2 → ℝ → ℝ) (r : Fin 2) (i : ℕ)
-    (ξ : ℝ) : ℝ :=
-  rowD C R Γ r i ξ + 2 * (TG C Γ - LG C Γ r ξ) * Ω r ξ
-
-/-- The row `R°_rl`: the row `R_rl` with the further terms `−L'Ω_r(ξ) − LΩ_l(ξ')`, where `L` and
-`L'` belong to the first and the second point of the pair. -/
-noncomputable def rowPo (C : RadClasses) (R : RadCert m) (Γ : ℝ → ℝ) (Ω : Fin 2 → ℝ → ℝ)
-    (r l : Fin 2)
-    (ξ ξ' x : ℝ) : ℝ :=
-  rowP R r l ξ ξ' x - LG C Γ l ξ' * Ω r ξ - LG C Γ r ξ * Ω l ξ'
 
 theorem sum_range_succ_eq_Icc (g : ℕ → ℝ) : ∀ n : ℕ, ∑ i ∈ range n, g (i + 1) = ∑ i ∈ Icc 1 n, g i
   | 0 => by simp
@@ -74,13 +55,13 @@ theorem sep_mono (u v : E4) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) {h h' H H' : �
   have ha : 0 ≤ h - h' * c := by
     have key : 2 * h * (h - h' * c) = h ^ 2 - h' ^ 2 + (h ^ 2 + h' ^ 2 - 2 * h * h' * c) := by ring
     have pos : 0 < 2 * h * (h - h' * c) := by rw [key]; nlinarith
-    by_contra hn; push_neg at hn
+    by_contra hn; push Not at hn
     have := mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℝ) ≤ 2 * h) hn.le
     linarith
   have hb : 0 ≤ h' - h * c := by
     have key : 2 * h' * (h' - h * c) = h' ^ 2 - h ^ 2 + (h ^ 2 + h' ^ 2 - 2 * h * h' * c) := by ring
     have pos : 0 < 2 * h' * (h' - h * c) := by rw [key]; nlinarith
-    by_contra hn; push_neg at hn
+    by_contra hn; push Not at hn
     have := mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℝ) ≤ 2 * h') hn.le
     linarith
   set δ := H - h with hδ
@@ -185,7 +166,7 @@ theorem prop_level (hpos : MatZonalPSD) (hC : C.ok) (R : RadCert m) (hR : R.psd)
   have hlev' : eV m ⬝ᵥ (R.M0 *ᵥ eV m) + ∑ a : C.Pt, R.bstar (rank a) + epsTotal C R < 24 := by
     rw [sum_bstar, epsTotal]; linarith
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   set u : C.Pt → E4 := fun a => unitv (y a) with hu
   have hne : ∀ a, y a ≠ 0 := fun a => norm_pos_iff.mp (norm_pos_of_adm C hC hy a)
   have hu1 : ∀ a, ‖u a‖ = 1 := fun a => norm_unitv (hne a)
@@ -224,7 +205,7 @@ theorem prop_level (hpos : MatZonalPSD) (hC : C.ok) (R : RadCert m) (hR : R.psd)
       simp [RadClasses.n]
     rw [this]; exact htop
   have hcont : ContinuousOn F (Set.Icc 0 1) := by
-    refine continuousOn_finset_sum _ fun a _ => ?_
+    refine continuousOn_finsetSum _ fun a _ => ?_
     refine (hΓc (cls a)).comp (Continuous.continuousOn (by fun_prop)) ?_
     intro t ht01
     have := hmem t ht01 a

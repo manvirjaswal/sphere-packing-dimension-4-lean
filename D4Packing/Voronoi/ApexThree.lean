@@ -65,7 +65,7 @@ theorem dirCone_halfspace {K : Set E4} {c n : E4} (hK : ∀ y ∈ K, 0 ≤ inner
 
 theorem convex_halfspace (c n : E4) : Convex ℝ {y : E4 | 0 ≤ inner ℝ (y - c) n} := by
   intro y hy z hz a b ha hb hab
-  simp only [mem_setOf_eq] at hy hz ⊢
+  simp only [mem_ofPred_eq] at hy hz ⊢
   have e : a • y + b • z - c = a • (y - c) + b • (z - c) + (a + b - 1) • c := by module
   rw [e, hab, sub_self, zero_smul, add_zero, inner_add_left, real_inner_smul_left,
     real_inner_smul_left]
@@ -82,7 +82,7 @@ variable (hsites : LemSites) (hX : PackingSet X) (hc : Chain X x)
 include hsites hX hc
 
 /-- The flag with apex direction `e` lies on the side `e` of the hyperplane of the sites. -/
-theorem flag_halfspace (hk : k < 4) {e : E4} (he : IsApexDir x e) :
+theorem flag_halfspace (_hk : k < 4) {e : E4} (he : IsApexDir x e) :
     ∀ y ∈ flag x (apex x e), 0 ≤ inner ℝ (y - x 0) e := by
   have hq : ∀ i, i ≤ k → ∀ b, inner ℝ (qI x b i - x 0) e = 0 := by
     intro i hi b
@@ -159,7 +159,7 @@ theorem exists_line_equiv (hD1 : Module.finrank ℝ Dᗮ = 1) {e0 : E4} (me : e0
     rw [orthonormal_iff_ite]
     intro i j
     fin_cases i; fin_cases j
-    simp [Submodule.coe_inner, real_inner_self_eq_norm_sq, h1]
+    simp [h1]
   let b : OrthonormalBasis (Fin 1) ℝ Dᗮ := OrthonormalBasis.mk hon (top_le_iff.2
     (hon.linearIndependent.span_eq_top_of_card_eq_finrank' (by rw [Fintype.card_fin, hD1])))
   refine ⟨(MeasurableEquiv.funUnique (Fin 1) ℝ).symm.trans

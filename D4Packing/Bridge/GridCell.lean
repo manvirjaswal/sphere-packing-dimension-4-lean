@@ -3,16 +3,17 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Defs
 
 /-!
-# The grid bound of Section D.6
+# Soundness of the grid bound in Section D.6
 
-The bound of Section D.6 ("Bounds on 𝓕") for a polynomial `g` with rational coefficients on a cell
-`[i/D, (i + 1)/D]` of `[−1, 1]`, with `D = ω`: the minimum of `g` on the cell is at least its least
-end value minus `max |g″|/(8ω²)`, with `max |g″|` bounded by the sum of the absolute values of the
-Chebyshev coefficients of `g″`. The end values are rounded down to integer multiples of `10⁻⁹`.
+The rational cell bounds in `D4Packing.StatementDefs` give lower bounds on polynomial
+values on the corresponding real intervals. The proof uses the second derivative
+bound and the affine interpolant between the endpoints.
 -/
 
 namespace D4Packing.Bridge
@@ -26,11 +27,6 @@ theorem toR_eval (g : ℚ[X]) (r : ℚ) : (toR g).eval (r : ℝ) = ((g.eval r : 
   have h := eval₂_at_apply (p := g) (algebraMap ℚ ℝ) r
   simpa [toR, eval_map, eq_ratCast] using h
 
-/-- `ChebBound g M`: `g″ = Σ_k a_k T_k` with `T_k` the Chebyshev polynomials of the first kind and
-`M = Σ_k |a_k|`, the bound of Section D.6 for `max |g″|` on `[−1, 1]`. -/
-def ChebBound (g : ℚ[X]) (M : ℚ) : Prop :=
-  ∃ (N : ℕ) (a : Fin N → ℚ),
-    derivative (derivative g) = ∑ k : Fin N, C (a k) * Chebyshev.T ℚ (k.val : ℤ) ∧ ∑ k, |a k| = M
 
 theorem ChebBound.nonneg {g : ℚ[X]} {M : ℚ} (h : ChebBound g M) : 0 ≤ M := by
   obtain ⟨N, a, _, hM⟩ := h
@@ -104,13 +100,6 @@ theorem interp_bound (q : ℝ[X]) (M lo hi x : ℝ) (hM0 : 0 ≤ M)
       have := mul_le_mul_of_nonneg_left h4 (by linarith : (0 : ℝ) ≤ M / 2)
       linarith
     linarith
-
-/-- The end value at the grid point `i/D`, rounded down: `⌊(g(i/D) − M/(8D²)) · 10⁹⌋`. -/
-def cellVal (g : ℚ[X]) (M : ℚ) (D i : ℤ) : ℤ :=
-    ⌊(g.eval ((i : ℚ) / D) - M / (8 * (D : ℚ) ^ 2)) * 10 ^ 9⌋
-
-/-- The lower value on the cell `[i/D, (i + 1)/D]`: the smaller of its two end values. -/
-def cellLow (g : ℚ[X]) (M : ℚ) (D i : ℤ) : ℤ := min (cellVal g M D i) (cellVal g M D (i + 1))
 
 theorem cellVal_le (g : ℚ[X]) (M : ℚ) (D j : ℤ) :
     (cellVal g M D j : ℝ) / 10 ^ 9 ≤ (toR g).eval ((j : ℝ) / D) - (M : ℝ) / (8 * (D : ℝ) ^ 2) := by

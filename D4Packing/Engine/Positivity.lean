@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Analysis.InnerProductSpace.Positive
+import D4Packing.StatementDefs
 import D4Packing.Positivity.Zonal.Final
 import D4Packing.Positivity.Root.RootFinal
 
@@ -19,15 +20,6 @@ matrices `g gᵀ`. Here `Z_k = U_k/(k + 1)` (`Zk`), and `H_k` (`Hk`) is the poly
 
 namespace D4Packing.Engine
 open Matrix Finset D4Packing.PackingBounds
-
-/-- The zonal harmonics of `S³` normalized by `Z_k(1) = 1`: `Z_k = U_k/(k + 1)`, `U_k` the Chebyshev
-polynomials of the second kind. -/
-noncomputable def Zk (k : ℕ) (x : ℝ) : ℝ := D4Packing.TwoClass.Uk k x / (k + 1)
-
-/-- The polynomials `H_k` of Section 4.1, by the properties printed there: `H_0 = 1`, `H_1 = z − xy`
-and `(k + 1) H_{k+1} = (2k + 1)(z − xy) H_k − k(1 − x²)(1 − y²) H_{k−1}` (`Hk_zero`, `Hk_one`,
-`Hk_rec`). -/
-noncomputable abbrev Hk (k : ℕ) (x y z : ℝ) : ℝ := D4Packing.TwoClass.Hk k x y z
 
 theorem Hk_zero (x y z : ℝ) : Hk 0 x y z = 1 := by simp [Hk, D4Packing.TwoClass.Hk]
 theorem Hk_one (x y z : ℝ) : Hk 1 x y z = z - x * y := by simp [Hk, D4Packing.TwoClass.Hk]
@@ -47,7 +39,7 @@ theorem Uk_one : ∀ k : ℕ, D4Packing.TwoClass.Uk k 1 = k + 1 ∧ D4Packing.Tw
     (k + 1) 1 = k + 2 := by
   intro k
   induction k with
-  | zero => constructor <;> simp [D4Packing.TwoClass.Uk] <;> norm_num
+  | zero => constructor <;> simp [D4Packing.TwoClass.Uk]
   | succ k ih =>
     refine ⟨by rw [ih.2]; push_cast; ring, ?_⟩
     simp only [D4Packing.TwoClass.Uk, ih.1, ih.2]
@@ -182,14 +174,6 @@ theorem lem_positivity_a' {ι m : Type*} [Fintype ι] [Fintype m] (Q : Matrix m 
   have h := hQ.dotProduct_mulVec_nonneg (e + ∑ i, p i)
   simpa only [star_trivial] using h
 
-/-- The left side of Lemma 4.1 (b),
-`eᵀFe + 2 Σ_{j ≠ i} eᵀFq_j + Σ_{j,l ≠ i} q_jᵀFq_l H_k(x_ij, x_il, x_jl)`, for the fixed index `i`
-(`q i` is not used). -/
-noncomputable def formB {ι m : Type*} [Fintype ι] [DecidableEq ι] [Fintype m] (x : ι → E4) (i : ι)
-    (F : Matrix m m ℝ) (q : ι → m → ℝ) (k : ℕ) (e : m → ℝ) : ℝ :=
-  e ⬝ᵥ F *ᵥ e + 2 * ∑ j ∈ univ.erase i, e ⬝ᵥ F *ᵥ q j
-    + ∑ j ∈ univ.erase i, ∑ l ∈ univ.erase i,
-        (q j ⬝ᵥ F *ᵥ q l) * Hk k (inner ℝ (x i) (x j)) (inner ℝ (x i) (x l)) (inner ℝ (x j) (x l))
 
 /-- **Lemma 4.1 (b).** Let `x₁, …, x_n` be unit vectors in `ℝ⁴` and `x_ij = ⟨x_i, x_j⟩`. Fix an
 index `i`. Let `F` be a positive semidefinite matrix, let `q_j` for `j ≠ i` be vectors of its size,

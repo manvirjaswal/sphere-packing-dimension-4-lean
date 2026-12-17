@@ -3,6 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import D4Packing.Voronoi.ThetaCore
 import D4Packing.Cells.Flags.Defs
 
@@ -84,7 +86,7 @@ theorem lintegral_radial {c ρ : ℝ} (hc : 0 ≤ c) (hρ : 0 ≤ ρ) :
 
 theorem slice_eq {T : ℝ} (hT : 0 < T) : {r : ℝ | 0 < r ∧ r ^ 2 * T < 1} = Ioo 0 (1 / √T) := by
   ext r
-  simp only [mem_setOf_eq, mem_Ioo]
+  simp only [mem_ofPred_eq, mem_Ioo]
   have hs : 0 < √T := Real.sqrt_pos.2 hT
   refine and_congr_right fun hr => ?_
   rw [lt_div_iff₀ hs]

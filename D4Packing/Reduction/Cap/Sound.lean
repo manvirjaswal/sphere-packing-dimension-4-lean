@@ -3,7 +3,9 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Data.List.GetD
+import Mathlib.Data.List.TakeWhile
+import D4Packing.StatementDefs
 import D4Packing.Reduction.Cap.Calc
 import D4Packing.Reduction.Cap.Grid
 

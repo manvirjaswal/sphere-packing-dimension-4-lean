@@ -3,56 +3,27 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
+import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # The weight `K₁` and Lemma 2.1
 
-Washburn's weight `G(s) = ((2.64 − s)₊/0.64)²`, the weight `K₁` of (1.1), the polynomial `P` of
-Lemma 2.1, its root `δ₀` and the cutoff `ζ = 2 + δ₀`, and Lemma 2.1: `K₁(s) = max{0, P(s − 2)}` on
-`[2, 2.64]`, the signs of `P'` and `P''`, the root, and parts (a)–(c).
+The proofs of Lemma 2.1, including the signs of the derivatives of `P`, the uniqueness
+of its root `δ₀` in `[0, 0.64]`, and the sign and convexity properties of `K₁`.
+The weights, the polynomial `P`, and the cutoffs `δ₀` and `ζ` are defined in
+`D4Packing.StatementDefs`.
 -/
 
 namespace D4Packing.PackingBounds
 
 open Real Set
 
-/-- Washburn's weight `G(s) = ((2.64 - s)₊/0.64)²`. -/
-noncomputable def G (s : ℝ) : ℝ := (max (2.64 - s) 0 / 0.64) ^ 2
-
-/-- The weight `K₁` of (1.1), with `δ = s - 2`; the decimals are exact. -/
-noncomputable def K1 (s : ℝ) : ℝ :=
-  max 0 (G s * (1 - 0.53 * (s - 2) - 0.157 * (s - 2) ^ 2)
-    - (s - 2) * (0.0054 + 0.013 * G s ^ 3 + 0.13 * ((s - 2) - 0.34) ^ 2))
-
-/-- The polynomial `P` of Lemma 2.1, copied from the paper. -/
-noncomputable def P (x : ℝ) : ℝ :=
-  1 - 922107 / 250000 * x + 664149 / 160000 * x ^ 2 - 72161 / 51200 * x ^ 3 + 4985 / 8192 * x ^ 4
-    - 609375 / 524288 * x ^ 5 + 3046875 / 4194304 * x ^ 6 - 25390625 / 134217728 * x ^ 7
-
-/-- The derivative `P'` of `P`. -/
-noncomputable def P1 (x : ℝ) : ℝ :=
-  -922107 / 250000 + 664149 / 80000 * x - 216483 / 51200 * x ^ 2 + 4985 / 2048 * x ^ 3
-    - 3046875 / 524288 * x ^ 4 + 9140625 / 2097152 * x ^ 5 - 177734375 / 134217728 * x ^ 6
-
 /-- The second derivative `P''` of `P`. -/
 noncomputable def P2 (x : ℝ) : ℝ :=
   664149 / 80000 - 216483 / 25600 * x + 14955 / 2048 * x ^ 2 - 3046875 / 131072 * x ^ 3
     + 45703125 / 2097152 * x ^ 4 - 533203125 / 67108864 * x ^ 5
 
-theorem hasDerivAt_P (x : ℝ) : HasDerivAt P (P1 x) x := by
-  unfold P P1
-  have := ((((((((hasDerivAt_const x (1:ℝ)).sub
-    ((hasDerivAt_id x).const_mul (922107 / 250000 : ℝ))).add
-    ((hasDerivAt_pow 2 x).const_mul (664149 / 160000 : ℝ))).sub
-    ((hasDerivAt_pow 3 x).const_mul (72161 / 51200 : ℝ))).add
-    ((hasDerivAt_pow 4 x).const_mul (4985 / 8192 : ℝ))).sub
-    ((hasDerivAt_pow 5 x).const_mul (609375 / 524288 : ℝ))).add
-    ((hasDerivAt_pow 6 x).const_mul (3046875 / 4194304 : ℝ))).sub
-    ((hasDerivAt_pow 7 x).const_mul (25390625 / 134217728 : ℝ)))
-  convert this using 1
-  · ext y; simp
-  · simp; ring
 
 theorem hasDerivAt_P1 (x : ℝ) : HasDerivAt P1 (P2 x) x := by
   unfold P1 P2
@@ -128,22 +99,7 @@ theorem P_convexOn : StrictConvexOn ℝ (Icc 0 0.64) P := by
     rw [h1, (hasDerivAt_P1 x).deriv]
     exact P2_pos x hx.1.le hx.2.le
 
-theorem P_at_lo : 0 < P 0.572729 := by unfold P; norm_num
-theorem P_at_hi : P 0.57273 < 0 := by unfold P; norm_num
 theorem P_zero : P 0 = 1 := by unfold P; norm_num
-
-/-- `P` has exactly one root in `[0, 0.64]`. -/
-theorem P_root_exists : ∃ δ ∈ Ioo (0.572729 : ℝ) 0.57273, P δ = 0 := by
-  have hc : ContinuousOn P (Icc 0.572729 0.57273) :=
-    fun x _ => (hasDerivAt_P x).continuousAt.continuousWithinAt
-  obtain ⟨δ, hδ, h⟩ := intermediate_value_Ioo' (by norm_num) hc ⟨P_at_hi, P_at_lo⟩
-  exact ⟨δ, hδ, h⟩
-
-/-- The root `δ₀` of `P` in `(0.572729, 0.57273)`. -/
-noncomputable def δ0 : ℝ := Classical.choose P_root_exists
-
-/-- The cutoff `ζ = 2 + δ₀`: `K₁` is positive on `[2, ζ)` and zero beyond. -/
-noncomputable def ζ : ℝ := 2 + δ0
 
 theorem δ0_mem : δ0 ∈ Ioo (0.572729 : ℝ) 0.57273 := (Classical.choose_spec P_root_exists).1
 theorem P_δ0 : P δ0 = 0 := (Classical.choose_spec P_root_exists).2
@@ -153,7 +109,7 @@ theorem P_root_unique : ∀ δ ∈ Icc (0 : ℝ) 0.64, P δ = 0 → δ = δ0 := 
   have h0 : δ0 ∈ Icc (0:ℝ) 0.64 := ⟨by linarith [δ0_mem.1], by linarith [δ0_mem.2]⟩
   exact P_strictAntiOn.injOn hδ h0 (h.trans P_δ0.symm)
 
-theorem K1_eq_P {s : ℝ} (h2 : 2 ≤ s) (h3 : s ≤ 2.64) : K1 s = max 0 (P (s - 2)) := by
+theorem K1_eq_P {s : ℝ} (_h2 : 2 ≤ s) (h3 : s ≤ 2.64) : K1 s = max 0 (P (s - 2)) := by
   unfold K1 G P
   rw [max_eq_left (by linarith : (0:ℝ) ≤ 2.64 - s)]
   congr 1

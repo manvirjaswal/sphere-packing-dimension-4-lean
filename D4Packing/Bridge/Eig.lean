@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 
 /-!
 # The eigenvalue bound for `𝒟`, for operators
@@ -24,9 +24,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 variable {n : ℕ} {T S : E →ₗ[ℝ] E}
 
 theorem apply_eb (hT : T.IsSymmetric) (hn : finrank ℝ E = n) (i : Fin n) :
-    T (hT.eigenvectorBasis hn i) = hT.eigenvalues hn i • hT.eigenvectorBasis hn i := by
-  have := hT.apply_eigenvectorBasis hn i
-  simpa using this
+    T (hT.eigenvectorBasis hn i) = hT.eigenvalues hn i • hT.eigenvectorBasis hn i :=
+  hT.apply_eigenvectorBasis hn i
 
 theorem inner_apply_eq_sum (hT : T.IsSymmetric) (hn : finrank ℝ E = n) (x : E) :
     inner ℝ (T x) x
@@ -127,9 +126,6 @@ theorem eig_interlace (hS : S.IsSymmetric) (hT : T.IsSymmetric) (hn : finrank �
   · intro x hx
     exact (eigSpan_Iic_rayleigh hT hn m hx.1).trans (h x hx.2)
 
-/-- The sorted eigenvalues as a sequence, `0` from the index `n` on. -/
-def eigN (hT : T.IsSymmetric) (hn : finrank ℝ E = n) (i : ℕ) : ℝ :=
-  if h : i < n then hT.eigenvalues hn ⟨i, h⟩ else 0
 
 theorem sq_eq_min_max (x : ℝ) : x ^ 2 = (min x 0) ^ 2 + (max x 0) ^ 2 := by
   rcases le_total x 0 with h | h
@@ -147,7 +143,7 @@ theorem seq_bound (μ ν : ℕ → ℝ) (n r : ℕ) (hr : r ≤ n) (h1 : ∀ l, 
     have hl' := Finset.mem_range.mp hl
     have a1 := h1 l hl'
     by_cases hc : l + r < n
-    · rw [if_pos hc]
+    · rw [ite_eq_left hc]
       have a2 := h2 l hc
       have a3 := h3 l hc
       rcases le_or_gt (μ (l + r)) 0 with h0 | h0
@@ -157,7 +153,7 @@ theorem seq_bound (μ ν : ℕ → ℝ) (n r : ℕ) (hr : r ≤ n) (h1 : ∀ l, 
         · rw [min_eq_right hm]; nlinarith [sq_nonneg (ν l)]
       · rw [max_eq_left h0.le, min_eq_right (h0.le.trans a3)]
         nlinarith
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
       rcases le_total (μ l) 0 with hm | hm
       · rw [min_eq_left hm]; nlinarith
       · rw [min_eq_right hm]; nlinarith [sq_nonneg (ν l)]
@@ -197,20 +193,20 @@ theorem sum_sq_eig_ge (hT : T.IsSymmetric) (hS : S.IsSymmetric) (hn : finrank �
   refine seq_bound (eigN hT hn) (eigN hS hn) n r hr ?_ ?_ ?_
   · intro l hl
     unfold eigN
-    rw [dif_pos hl, dif_pos hl]
+    rw [dite_eq_left hl, dite_eq_left hl]
     refine eig_mono hS hT hn (fun x => ?_) ⟨l, hl⟩
     rw [hTS x, inner_sub_left]
     linarith [hG x]
   · intro l hl
     have hl' : l < n := by omega
     unfold eigN
-    rw [dif_pos hl, dif_pos hl']
+    rw [dite_eq_left hl, dite_eq_left hl']
     refine eig_interlace hS hT hn (LinearMap.ker G) r hK (fun x hx => ?_) ⟨l, hl'⟩ ⟨l + r, hl⟩ rfl
     rw [hTS x, LinearMap.mem_ker.mp hx, sub_zero]
   · intro l hl
     have hl' : l < n := by omega
     unfold eigN
-    rw [dif_pos hl, dif_pos hl']
+    rw [dite_eq_left hl, dite_eq_left hl']
     exact hT.eigenvalues_antitone hn (Fin.mk_le_mk.mpr (Nat.le_add_right l r))
 
 end

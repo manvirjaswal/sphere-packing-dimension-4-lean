@@ -123,11 +123,11 @@ theorem betaJ_cast (p : ℕ) (hp : p < 42) :
     apply sum_eq_zero
     intro x hx
     simp only [mem_range] at hx
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   rw [h0, zero_add]
   apply sum_congr rfl
   intro x _
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   unfold qD Dep.T23
   push_cast
   ring

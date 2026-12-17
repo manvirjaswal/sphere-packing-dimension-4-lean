@@ -20,8 +20,7 @@ open scoped ENNReal
 
 theorem convex_orderSimplex (n : ℕ) : Convex ℝ (orderSimplex n) := by
   refine Convex.inter ?_ (convex_Icc 0 1)
-  intro x hx y hy a b ha hb _
-  intro i j hij
+  intro x hx y hy a b ha hb _ i j hij
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   exact add_le_add (mul_le_mul_of_nonneg_left (hx hij) ha) (mul_le_mul_of_nonneg_left (hy hij) hb)
 
@@ -134,7 +133,7 @@ theorem abs_det_edgeMap_of_orthogonal (w : Fin 4 → EuclideanSpace ℝ (Fin 4))
     rw [← hin]
     by_cases hjk : j = k
     · subst hjk
-      simp [real_inner_self_eq_norm_sq]
+      simp []
     · simp [Matrix.diagonal_apply_ne _ hjk, h j k hjk]
   have hdet : M.det ^ 2 = (∏ i, ‖w i‖) ^ 2 := by
     have := congrArg Matrix.det hgram

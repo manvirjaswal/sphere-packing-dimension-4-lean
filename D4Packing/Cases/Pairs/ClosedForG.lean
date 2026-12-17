@@ -71,9 +71,9 @@ theorem classes20 {n : ℕ} {w : ℝ} (y : Fin n → E4) (hsep : Sep 2 y)
   have hwin : ∀ i : Fin n, f2 2 2.115 (cls2 20 i) ≤ ‖y i‖ ∧ ‖y i‖ ≤ f2 2.11525 w (cls2 20 i) := by
     intro i
     by_cases h : i.val < 20
-    · have hc : cls2 (n := n) 20 i = 0 := by unfold cls2; rw [if_pos h]
+    · have hc : cls2 (n := n) 20 i = 0 := by unfold cls2; rw [ite_eq_left h]
       rw [hc]; simp only [f2, ↓reduceIte]; exact hin i h
-    · have hc : cls2 (n := n) 20 i = 1 := by unfold cls2; rw [if_neg h]
+    · have hc : cls2 (n := n) 20 i = 1 := by unfold cls2; rw [ite_eq_right h]
       rw [hc]; simp only [f2, Fin.isValue, one_ne_zero, ↓reduceIte]; exact hout i (by omega)
   exact { sep := hsep
           win_lo := fun r => by unfold f2; split <;> norm_num
@@ -246,14 +246,14 @@ theorem pair_28_20 (C : Check2820) : PairBound 28 20 := by
       intro i hi
       by_contra hgt
       push Not at hgt
-      have hcl : cls2 (n := 26) 20 i = 1 := by unfold cls2; rw [if_neg (by omega)]
+      have hcl : cls2 (n := 26) 20 i = 1 := by unfold cls2; rw [ite_eq_right (by omega)]
       have hnn : ∀ j : Fin 26, 0 ≤ G (f2 2 2.115 (cls2 20 j)) - G ‖x j‖ := by
         intro j
         by_cases h : j.val < 20
-        · have hc : cls2 (n := 26) 20 j = 0 := by unfold cls2; rw [if_pos h]
+        · have hc : cls2 (n := 26) 20 j = 0 := by unfold cls2; rw [ite_eq_left h]
           rw [hc]; simp only [f2, ↓reduceIte]
           exact sub_nonneg.2 (G_antitone (hin j.castSucc.castSucc h).1)
-        · have hc : cls2 (n := 26) 20 j = 1 := by unfold cls2; rw [if_neg h]
+        · have hc : cls2 (n := 26) 20 j = 1 := by unfold cls2; rw [ite_eq_right h]
           rw [hc]; simp only [f2, Fin.isValue, one_ne_zero, ↓reduceIte]
           exact sub_nonneg.2 (G_antitone
               (by linarith [(hout j.castSucc.castSucc (by simp only [Fin.val_castSucc]; omega)).1]))

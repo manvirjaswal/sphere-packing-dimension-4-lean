@@ -140,7 +140,7 @@ theorem Edep_le {B ξ r : ℝ} (hB0 : 0 < B) (hB1 : B < 1) (hx0 : 0 ≤ ξ) (hx1
         · rw [hTj]; ring
       rw [sum_congr rfl e1, sum_sub_distrib, ← sum_div,
           sum_ite_eq' (range 43) 0 (fun _ => (eps2Q : ℝ)),
-        if_pos (by simp)]
+        ite_eq_left (by simp)]
       field_simp
     rw [e, mul_sum, mul_sum]
     apply sum_le_sum

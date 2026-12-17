@@ -220,7 +220,7 @@ theorem count_of_excludes (P' : Params) (hP : ChordParams P') (hS : Excludes P')
   -- the losses `e_i = K₁(a_{r_i}) − K₁(s_i)`
   set e : Fin 32 → ℝ := fun i => K1 (winA (cls i)) - K1 (s i) with he_def
   have hA2 : ∀ r, 2 ≤ winA r := by
-    intro r; fin_cases r <;> simp [winA] <;> norm_num
+    intro r; fin_cases r <;> simp [winA]; norm_num
   have hAV : ∀ r, winA r < winV r := by
     intro r; fin_cases r <;> simp [winA, winV] <;> norm_num
   have he0 : ∀ i, 0 ≤ e i := by

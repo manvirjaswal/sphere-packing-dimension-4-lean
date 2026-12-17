@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.Chord
 
 /-!
@@ -15,19 +16,6 @@ Proposition 6.1 (`prop_2725`) through Lemma 4.2 and its certificate, with the nu
 namespace D4Packing.CasePairs
 
 open D4Packing.PackingBounds Real Finset D4Packing.Cases
-
-/-- The constants `(b₀₀, b₀₁, b₁₁) = (0.5, 0.528812, 0.553)` of the certificate of Proposition
-6.1. -/
-noncomputable def b2725 (r s : Fin 2) : ℝ :=
-    if r = 0 ∧ s = 0 then 0.5 else if r = 1 ∧ s = 1 then 0.553 else 0.528812
-
-/-- The slopes `w = ((0.174718, 0.146679), (0.410867, 0.354625))` of the certificate, row `r`,
-column `s`. -/
-noncomputable def w2725 (r s : Fin 2) : ℝ :=
-  if r = 0 then (if s = 0 then 0.174718 else 0.146679) else (if s = 0 then 0.410867 else 0.354625)
-
-/-- The mark bounds `ū = (0.164909, 0.278366)` of the certificate. -/
-noncomputable def h2725 (r : Fin 2) : ℝ := if r = 0 then 0.164909 else 0.278366
 
 /-- The certificate of Proposition 6.1 excludes the system (𝒮) with class `0` the 25 inner points
 (window `[2, 2.11525]`), class `1` the two outer points (window `[2.115246, 2.572730]`), the caps

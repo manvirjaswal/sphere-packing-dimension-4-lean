@@ -58,7 +58,7 @@ lemma cover_c (c : ℝ) (hc : 7472 / 10000 < c) (F : ℝ) (hF : F < 1783 / 100)
     (h3 : (154 / 5 : ℝ) * F - F ^ 2 ≤ ((Vtop : ℚ) : ℝ)) :
     F < c := by
   by_contra hge
-  push_neg at hge
+  push Not at hge
   rcases lt_or_ge F (26 / 10) with hA | hA
   · have := quad_pos lo_ends.1 lo_ends.2 (by linarith) (by linarith : F < 26528 / 10000)
     linarith

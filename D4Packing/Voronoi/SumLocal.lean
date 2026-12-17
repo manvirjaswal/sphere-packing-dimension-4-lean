@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Analysis.Real.Pi.Bounds
 import D4Packing.Voronoi.SumU
 
 /-!
@@ -60,7 +61,7 @@ theorem ord_lt_five {p : E4} (a : OrdAll X p) : a.1 < 5 := by
   omega
 
 theorem finite_OrdAll (hX : PackingSet X) (p : E4) : Finite (OrdAll X p) := by
-  haveI : ∀ k : Fin 5, Finite (Ord X p k) := fun k => finite_Ord hX p k
+  have : ∀ k : Fin 5, Finite (Ord X p k) := fun k => finite_Ord hX p k
   refine Finite.of_injective
     (fun a : OrdAll X p => (⟨⟨a.1, ord_lt_five a⟩, a.2⟩ : Σ k : Fin 5, Ord X p k)) ?_
   rintro ⟨k, x⟩ ⟨k', y⟩ h
@@ -74,7 +75,7 @@ theorem finite_OrdAll (hX : PackingSet X) (p : E4) : Finite (OrdAll X p) := by
 theorem sI_one_eq {k : ℕ} {x : Fin (k + 1) → E4} (hk : 1 ≤ k) :
     sI x 1 = (2⁻¹ * dist (x 0) (x 1)) ^ 2 := by
   unfold sI
-  rw [if_pos hk, pre_one x hk, (circ_pair (x 0) (x 1)).cr2_eq (insert_nonempty _ _), ← dist_eq_norm,
+  rw [ite_eq_left hk, pre_one x hk, (circ_pair (x 0) (x 1)).cr2_eq (insert_nonempty _ _), ← dist_eq_norm,
     dist_left_midpoint, Real.norm_two]
 
 theorem two_sqrt_sI_one {k : ℕ} {x : Fin (k + 1) → E4} (hk : 1 ≤ k) :
@@ -117,9 +118,9 @@ theorem piece_formulas (hsites : LemSites) (D : PeriodicSet) {p : E4} (hp : p �
   by_cases h4 : k = 4
   · obtain ⟨v1, v2, v3⟩ := hL.1 h4
     rw [qI_one x hk1] at v3
-    have e1 : piece D.X x = flag x 0 := by unfold piece; rw [if_pos h4]
-    have e2 : pieceFace D.X x = flagFace x 0 := by unfold pieceFace; rw [if_pos h4]
-    have em : mW D.X x = 1 := by unfold mW; rw [if_pos h4]
+    have e1 : piece D.X x = flag x 0 := by unfold piece; rw [ite_eq_left h4]
+    have e2 : pieceFace D.X x = flagFace x 0 := by unfold pieceFace; rw [ite_eq_left h4]
+    have em : mW D.X x = 1 := by unfold mW; rw [ite_eq_left h4]
     rw [e1, e2, em, mul_one, mul_one, mul_one]
     exact ⟨v1, v2, v3⟩
   · have hk3 : k ≤ 3 := by
@@ -132,10 +133,10 @@ theorem piece_formulas (hsites : LemSites) (D : PeriodicSet) {p : E4} (hp : p �
     obtain ⟨v1, v2, v3⟩ := hL.2 hk3 _ hΓm hΓ
     rw [qI_one x hk1] at v3
     have e1 : piece D.X x = ⋃ e ∈ apexDirs D.X x, flag x (apex x e) := by
-      unfold piece; rw [if_neg h4]
+      unfold piece; rw [ite_eq_right h4]
     have e2 : pieceFace D.X x = ⋃ e ∈ apexDirs D.X x, flagFace x (apex x e) := by
-      unfold pieceFace; rw [if_neg h4]
-    have em : mW D.X x = apexMeas x (apexDirs D.X x) := by unfold mW; rw [if_neg h4]
+      unfold pieceFace; rw [ite_eq_right h4]
+    have em : mW D.X x = apexMeas x (apexDirs D.X x) := by unfold mW; rw [ite_eq_right h4]
     rw [e1, e2, em]
     exact ⟨v1, v2, v3⟩
 

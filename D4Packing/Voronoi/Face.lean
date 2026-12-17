@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Analysis.Normed.Affine.AddTorsor
 import D4Packing.Voronoi.Frac
 
 /-!
@@ -74,7 +75,7 @@ theorem lvlF_step (hsites : LemSites) (hX : PackingSet X) {p p' y : E4} {i : ℕ
     refine ⟨⟨i, x, hc.smallSet hsites hX hi1, hx0⟩, hx1, ?_⟩
     show y ∈ pieceFace X x
     unfold pieceFace
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     exact mem_iUnion₂.2 ⟨e, he, hfl⟩
   · right
     refine ⟨ext1 x z, w', hc', by rw [ext1_zero]; exact hx0, by rw [ext1_one x z hi1]; exact hx1,
@@ -97,7 +98,7 @@ theorem lvlF_four (hsites : LemSites) (hX : PackingSet X) {p p' y : E4} (h : Lvl
   refine ⟨⟨4, x, hc.smallSet hsites hX (by norm_num), hx0⟩, hx1, ?_⟩
   show y ∈ pieceFace X x
   unfold pieceFace
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   refine convexHull_min ?_ (convex_convexHull ℝ _) hy
   rintro v (rfl | ⟨j, hj1, hj, rfl⟩)
   · rw [hwq, ← pre_self]
@@ -154,7 +155,7 @@ theorem good_pair (hsites : LemSites) (hX : PackingSet X) {p p' : E4} (hp : p �
     · rfl
     · exact (dist_left_midpoint_eq_dist_right_midpoint _ _).symm
 
-theorem chain_pr2 (hX : PackingSet X) {p p' : E4} (hp : p ∈ X) (hp' : p' ∈ X)
+theorem chain_pr2 (_hX : PackingSet X) {p p' : E4} (hp : p ∈ X) (hp' : p' ∈ X)
     (hne : p' ≠ p) (hd : dist p p' < 2 * √2) : Chain X (pr2 p p') := by
   refine ⟨?_, ?_, midpoint ℝ p p', dist p (midpoint ℝ p p'), dist_midpoint_lt p p' hd, ?_⟩
   · intro i j hij
@@ -221,7 +222,7 @@ theorem face_cover (hsites : LemSites) (hX : PackingSet X) {p p' : E4} (hp : p �
       ⟨⟨1, pr2 p p', hc2.smallSet hsites hX le_rfl, rfl⟩, rfl, ?_⟩⟩
     show _ ∈ pieceFace X (pr2 p p')
     unfold pieceFace
-    rw [if_neg (by norm_num)]
+    rw [ite_eq_right (by norm_num)]
     refine mem_iUnion₂.2 ⟨u, hdir, ?_⟩
     rw [← htw, ← hcc, ← hap]
     exact apex_mem_face _ _ (by norm_num)

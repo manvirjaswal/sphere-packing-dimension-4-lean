@@ -3,18 +3,16 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.Naturality
 import D4Packing.Capture.RuleGeneric
 import D4Packing.Capture.CoeffTests
 
 /-!
-# The residuals of a level-two certificate as polynomials
+# Evaluation of the residual polynomials of a level-two certificate
 
-The residuals `r₁, …, r₄` of the identities of a certificate of Proposition 5.7 as polynomials with
-rational coefficients (`r1Q`, `r2P`, `r3P`, `r4P`; the residual on pairs on each cell in the
-coordinate that maps the cell onto `[−1, 1]`, `r2Z`), their bounds `ε̄_k`, the sums of the absolute
-values of their coefficients, and the lemmas that each polynomial evaluates to the residual of the
-certificate `sliceSem`.
+Evaluating the rational residual polynomials defined in `D4Packing.StatementDefs`
+gives the real residuals of the identities in Proposition 5.7.
 -/
 
 namespace D4Packing.Capture.Files
@@ -33,58 +31,10 @@ lemma saHom_cast : SAHom (fun q : ℚ => (q : ℝ)) :=
 
 /-! ### The polynomials -/
 
-/-- `𝓗(t) = (4096/81)[(t+1)(t+½)t(t−½)]²` as a polynomial. -/
-noncomputable def hP {σ : Type} (t : MvPolynomial σ ℚ) : MvPolynomial σ ℚ :=
-  C (4096 / 81) * ((t + 1) * (t + C (1 / 2)) * t * (t - C (1 / 2))) ^ 2
 
 /-- The residual `r₁`, a rational number. -/
 def r1Q (p : Prog) (c : Cert) : ℚ :=
     -(ruleA2_1G c.toQ (gram1G : Fin 1 → Fin 1 → ℚ) + sosFam p c 1 [(0 : ℚ)])
-
-/-- The residual `r₂` on pairs with the sum of squares of the cell `ci`, in the variable
-`x = X 0`. -/
-noncomputable def r2P (p : Prog) (c : Cert) (ci : Nat) : MvPolynomial (Fin 1) ℚ :=
-  -(C (c.lo + c.hi) * hP (X 0) - hP (X 0) ^ 2) -
-    (ruleA2_2G c.toQ (gram2G (X 0)) + sosPair c ci (X 0) - C 22 * gIdg c (X 0) +
-      C c.lamW * ((C 24 + C 2 * X 0) * pW (X 0)))
-
-/-- The affine map `z ↦ ((u − l)z + l + u)/2` of `[−1, 1]` onto the cell `[l, u]`. -/
-noncomputable def affP (c : Cert) (ci : Nat) : MvPolynomial (Fin 1) ℚ :=
-  C (((c.cells.getD (ci - 1) (0, 1)).2 - (c.cells.getD (ci - 1) (0, 1)).1) / 2) * X 0 +
-    C (((c.cells.getD (ci - 1) (0, 1)).1 + (c.cells.getD (ci - 1) (0, 1)).2) / 2)
-
-/-- The residual `r₂` on the cell `ci` in the coordinate `z` of the cell. -/
-noncomputable def r2Z (p : Prog) (c : Cert) (ci : Nat) : MvPolynomial (Fin 1) ℚ :=
-  bind₁ (fun _ => affP c ci) (r2P p c ci)
-
-/-- The residual `r₃` on triples. -/
-noncomputable def r3P (p : Prog) (c : Cert) : MvPolynomial (Fin 3) ℚ :=
-  C 2 * (hP (X 0) * hP (X 1) + hP (X 0) * hP (X 2) + hP (X 1) * hP (X 2)) -
-    (ruleA2_3G c.toQ (gram3G (X 0) (X 1) (X 2)) + sosFam p c 3 [X 0, X 1, X 2] +
-      (gIdg c (X 0) + gIdg c (X 1) + gIdg c (X 2)) - C 21 * h3 c (X 0) (X 1) (X 2) +
-      C 2 * C c.lamW * (X 0 * pW (X 1) + X 0 * pW (X 2) + X 1 * pW (X 0) + X 1 * pW (X 2) +
-        X 2 * pW (X 0) + X 2 * pW (X 1)))
-
-/-- The residual `r₄` on quadruples. -/
-noncomputable def r4P (p : Prog) (c : Cert) : MvPolynomial (Fin 6) ℚ :=
-  C 2 * (hP (X 0) * hP (X 5) + hP (X 1) * hP (X 4) + hP (X 2) * hP (X 3)) -
-    (ruleA2_4G c.toQ (gram4G (X 0) (X 1) (X 2) (X 3) (X 4) (X 5)) +
-      sosFam p c 4 [X 0, X 1, X 2, X 3, X 4, X 5] +
-      (h3 c (X 0) (X 1) (X 3) + h3 c (X 0) (X 2) (X 4) + h3 c (X 1) (X 2) (X 5) +
-          h3 c (X 3) (X 4) (X 5)) +
-      C 2 * C c.lamW * (X 0 * pW (X 5) + X 5 * pW (X 0) + X 1 * pW (X 4) + X 4 * pW (X 1) +
-        X 2 * pW (X 3) + X 3 * pW (X 2)))
-
-/-- The sum of the absolute values of the coefficients of a polynomial. -/
-noncomputable def l1 {σ : Type} (P : MvPolynomial σ ℚ) : ℚ := ∑ d ∈ P.support, |P.coeff d|
-
-/-- The residual bound `ε̄_2`, the largest over the four cells. -/
-noncomputable def eps2 (p : Prog) (c : Cert) : ℚ :=
-  max (max (l1 (r2Z p c 1)) (l1 (r2Z p c 2))) (max (l1 (r2Z p c 3)) (l1 (r2Z p c 4)))
-/-- The residual bound `ε̄_3`. -/
-noncomputable def eps3 (p : Prog) (c : Cert) : ℚ := l1 (r3P p c)
-/-- The residual bound `ε̄_4`. -/
-noncomputable def eps4 (p : Prog) (c : Cert) : ℚ := l1 (r4P p c)
 
 /-! ### Evaluation -/
 
@@ -145,7 +95,7 @@ lemma eval_r3P (x : Fin 3 → ℝ) :
   have hH := (saHom_aeval x).map_h3 c (X 0) (X 1) (X 2)
   have hW := fun i => (saHom_aeval x).map_pW (X i)
   simp only [aeval_X, List.map_cons, List.map_nil] at hS hG hH hW
-  simp only [map_sub, map_add, map_mul, map_pow, aeval_C, aeval_X, aeval_hP, hA, hS, hG, hH, hW,
+  simp only [map_sub, map_add, map_mul, aeval_C, aeval_X, aeval_hP, hA, hS, hG, hH, hW,
     algebraMap_real]
   simp only [sliceSem]
   push_cast
@@ -162,7 +112,7 @@ lemma eval_r4P (x : Fin 6 → ℝ) :
   have hH := fun i j k => (saHom_aeval x).map_h3 c (X i) (X j) (X k)
   have hW := fun i => (saHom_aeval x).map_pW (X i)
   simp only [aeval_X, List.map_cons, List.map_nil] at hS hH hW
-  simp only [map_sub, map_add, map_mul, map_pow, aeval_C, aeval_X, aeval_hP, hA, hS, hH, hW,
+  simp only [map_sub, map_add, map_mul, aeval_C, aeval_X, aeval_hP, hA, hS, hH, hW,
     algebraMap_real]
   simp only [sliceSem]
   push_cast

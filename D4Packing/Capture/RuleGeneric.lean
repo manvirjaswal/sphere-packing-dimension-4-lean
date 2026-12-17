@@ -3,143 +3,27 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.SliceKernel.Certificates.Rule
 import D4Packing.Capture.Decode
 
 /-!
-# The assembly of `𝓐₂K` over any commutative `ℚ`-algebra
+# Evaluation and maps for the level-two kernel
 
-`D4Packing.SliceKernel` assembles the polynomials `𝓐₂K` of a level-two kernel from its blocks and
-the zonal polynomials (`ruleA2_k`) over `ℝ` only. Here the same definitions are written over any
-commutative `ℚ`-algebra `R`, with the numbers of the certificate rational (`QBlocks`). On `ℝ` they
-are those of `D4Packing.SliceKernel` (`ruleA2_*G_real`), and they commute with `ℚ`-algebra maps
-(`map_ruleA2_*G`). So over a polynomial ring they give polynomials whose values are `ruleA2_k`, and
-over `ℚ` they are computable.
+The polynomial assembly over a commutative `ℚ`-algebra is in
+`D4Packing.StatementDefs`. Over `ℝ` it gives the assembly in `D4Packing.SliceKernel`,
+and it commutes with `ℚ`-algebra maps.
 -/
 
 open D4Packing.SlicePolynomials D4Packing.SliceKernel
 
 namespace D4Packing.Capture.Files
 
-section Generic
-
-variable {R : Type*} [CommRing R] [Algebra ℚ R]
-
-/-- `ruleMono` over `R`. -/
-def ruleMonoG (l1 l2 k1 k2 : ℕ) (σ ν : Fin 4 → R) (m : Mono) : R :=
-  algebraMap ℚ R m.1 * σ 0 ^ m.2.1 * σ 1 ^ m.2.2.1 * σ 2 ^ m.2.2.2.1 * σ 3 ^ m.2.2.2.2 *
-    ν 0 ^ ((l1 - k1 - m.2.1 - m.2.2.2.1) / 2) * ν 1 ^ ((l2 + k1 - m.2.2.1 - m.2.2.2.2) / 2) *
-    ν 2 ^ ((l1 - k2 - m.2.1 - m.2.2.1) / 2) * ν 3 ^ ((l2 + k2 - m.2.2.2.1 - m.2.2.2.2) / 2)
-
-/-- `pFile` over `R`. -/
-def pFileG (l1 l2 k1 k2 : ℕ) (σ ν : Fin 4 → R) : R :=
-  ((zonalOf l1 l2 k1 k2).map (ruleMonoG l1 l2 k1 k2 σ ν)).sum
-
-/-- `sigU` over `R`. -/
-def sigUG (u : Fin 6 → R) : Fin 4 → R :=
-  ![u 2 + u 3 + u 4 + u 5, u 2 + u 3 - u 4 - u 5, u 2 - u 3 + u 4 - u 5, u 2 - u 3 - u 4 + u 5]
-
-/-- `piU` over `R`. -/
-def piUG (u : Fin 6 → R) : Fin 4 → R :=
-  ![2 * (1 + u 0), 2 * (1 - u 0), 2 * (1 + u 1), 2 * (1 - u 1)]
-
-/-- `swapU` over `R`. -/
-def swapUG (u : Fin 6 → R) : Fin 6 → R := ![u 1, u 0, u 2, u 4, u 3, u 5]
-
-/-- `zRule` over `R`. -/
-def zRuleG (l1 l2 w1 w2 : ℕ) (u : Fin 6 → R) : R :=
-  if w2 ≤ w1 then pFileG l1 l2 w1 w2 (sigUG u) (piUG u)
-  else pFileG l1 l2 w2 w1 (sigUG (swapUG u)) (piUG (swapUG u))
-
-/-- `uRule` over `R`. -/
-def uRuleG {k : ℕ} (g : Fin k → Fin k → R) : LS k → LS k → Fin 6 → R
-  | .empty, .empty => ![1, 1, 1, 1, 1, 1]
-  | .empty, .single i => ![1, g i i, 1, 1, 1, 1]
-  | .empty, .pair i j => ![1, g i j, 1, 1, 1, 1]
-  | .single i, .empty => ![g i i, 1, 1, 1, 1, 1]
-  | .pair i j, .empty => ![g i j, 1, 1, 1, 1, 1]
-  | .single i, .single i' => ![g i i, g i' i', g i i', g i i', g i i', g i i']
-  | .single i, .pair i' j' => ![g i i, g i' j', g i i', g i j', g i i', g i j']
-  | .pair i j, .single i' => ![g i j, g i' i', g i i', g i i', g j i', g j i']
-  | .pair i j, .pair i' j' => ![g i j, g i' j', g i i', g i j', g j i', g j j']
-
-/-- `ruleEntry` over `R`. -/
-def ruleEntryG {k : ℕ} (g : Fin k → Fin k → R) (l1 l2 : ℕ) (t t' : Tup) (J1 J2 : LS k) : R :=
-  if t.i = J1.card ∧ t'.i = J2.card then
-    uRuleG g J1 J2 0 ^ t.j * uRuleG g J1 J2 1 ^ t'.j * zRuleG l1 l2 t.k t'.k (uRuleG g J1 J2)
-  else 0
-
-end Generic
-
-/-- The numbers of a level-two certificate, rational. -/
-structure QBlocks where
-  /-- The kernel block `irrep λ` for `λ ≠ (0, 0)`. -/
-  blk : (l : ℕ × ℕ) → Fin (lenL l) → Fin (lenL l) → ℚ
-  /-- The reduced trivial block `D̂`. -/
-  Dh : Fin 10 → Fin 10 → ℚ
-  /-- The free vector `b`. -/
-  b : Fin 11 → ℚ
-
-/-- `padD` with rational entries: `0 ⊕ D̂`. -/
-def padDQ (Dh : Fin 10 → Fin 10 → ℚ) (t t' : Fin 11) : ℚ :=
-  Fin.cases 0 (fun i => Fin.cases 0 (fun j => Dh i j) t') t
-
-/-- `vN` with rational entries: `v_N = −N e_{(0,0,0)} + e_{(1,0,0)}`. -/
-def vNQ (N : ℕ) (t : Fin 11) : ℚ := if t.val = 0 then -(N : ℚ) else if t.val = 1 then 1 else 0
-
-/-- `replBlock` with rational entries: the trivial block `0 ⊕ D̂ + v_N bᵗ + b v_Nᵗ`. -/
-def replBlockQ (N : ℕ) (Dh : Fin 10 → Fin 10 → ℚ) (b : Fin 11 → ℚ) (t t' : Fin 11) : ℚ :=
-  padDQ Dh t t' + vNQ N t * b t' + b t * vNQ N t'
-
 /-- The numbers of a certificate as reals, `CertBlocks`. -/
 noncomputable def QBlocks.toReal (D : QBlocks) : CertBlocks where
   blk l r c := (D.blk l r c : ℝ)
   Dh i j := (D.Dh i j : ℝ)
   b t := (D.b t : ℝ)
-
-section Generic2
-
-variable {R : Type*} [CommRing R] [Algebra ℚ R]
-
-/-- `ruleK` over `R`. -/
-def ruleKG (D : QBlocks) {k : ℕ} (g : Fin k → Fin k → R) (J1 J2 : LS k) : R :=
-  ∑ l ∈ lamS, ∑ r, ∑ c,
-    algebraMap ℚ R (D.blk l r c) * ruleEntryG g l.1 l.2 (tupL l r) (tupL l c) J1 J2
-    + ∑ t, ∑ t', algebraMap ℚ R (replBlockQ 24 D.Dh D.b t t') * ruleEntryG g 0 0 (tup0 t)
-        (tup0 t') J1 J2
-
-/-- `ruleA2_1` over `R`. -/
-def ruleA2_1G (D : QBlocks) (g : Fin 1 → Fin 1 → R) : R :=
-  2 * ruleKG D g .empty (.single 0) + ruleKG D g (.single 0) (.single 0)
-
-/-- `ruleA2_2` over `R`. -/
-def ruleA2_2G (D : QBlocks) (g : Fin 2 → Fin 2 → R) : R :=
-  2 * ruleKG D g .empty (.pair 0 1) + 2 * ruleKG D g (.single 0) (.single 1)
-    + 2 * ruleKG D g (.single 0) (.pair 0 1) + 2 * ruleKG D g (.single 1) (.pair 0 1)
-    + ruleKG D g (.pair 0 1) (.pair 0 1)
-
-/-- `ruleA2_3` over `R`. -/
-def ruleA2_3G (D : QBlocks) (g : Fin 3 → Fin 3 → R) : R :=
-  2 * ruleKG D g (.single 0) (.pair 1 2) + 2 * ruleKG D g (.single 1) (.pair 0 2)
-    + 2 * ruleKG D g (.single 2) (.pair 0 1) + 2 * ruleKG D g (.pair 0 1) (.pair 0 2)
-    + 2 * ruleKG D g (.pair 0 1) (.pair 1 2) + 2 * ruleKG D g (.pair 0 2) (.pair 1 2)
-
-/-- `ruleA2_4` over `R`. -/
-def ruleA2_4G (D : QBlocks) (g : Fin 4 → Fin 4 → R) : R :=
-  2 * ruleKG D g (.pair 0 1) (.pair 2 3) + 2 * ruleKG D g (.pair 0 2) (.pair 1 3)
-    + 2 * ruleKG D g (.pair 0 3) (.pair 1 2)
-
-/-- `gram1` over `R`. -/
-def gram1G : Fin 1 → Fin 1 → R := fun _ _ => 1
-/-- `gram2` over `R`. -/
-def gram2G (x : R) : Fin 2 → Fin 2 → R := ![![1, x], ![x, 1]]
-/-- `gram3` over `R`. -/
-def gram3G (x1 x2 x3 : R) : Fin 3 → Fin 3 → R := ![![1, x1, x2], ![x1, 1, x3], ![x2, x3, 1]]
-/-- `gram4` over `R`. -/
-def gram4G (x1 x2 x3 x4 x5 x6 : R) : Fin 4 → Fin 4 → R :=
-  ![![1, x1, x2, x3], ![x1, 1, x4, x5], ![x2, x4, 1, x6], ![x3, x5, x6, 1]]
-
-end Generic2
 
 /-! ### On `ℝ`: the definitions of `D4Packing.SliceKernel` -/
 
@@ -284,10 +168,5 @@ end Nat
 
 /-! ### From a decoded certificate -/
 
-/-- The numbers of a decoded certificate, rational, each entry times `2^{−P}`. -/
-def Cert.toQ (c : Cert) : QBlocks where
-  blk l r col := (symEntry (c.block s!"irrep {l.1} {l.2}") r.val col.val : ℚ) * c.den
-  Dh i j := (symEntry (c.block "irrep 0 0") i.val j.val : ℚ) * c.den
-  b t := (c.freeZ s!"b_{t.val + 1}" : ℚ) * c.den
 
 end D4Packing.Capture.Files

@@ -66,8 +66,7 @@ theorem prod_anti {a b : R4} (h : dot a b = 0) :
 theorem spin_norm (a : R4) : spin a * (spin a)ᴴ = (dot a a : ℂ) • (1 : Two) := by
   ext i j
   apply Complex.ext <;> fin_cases i <;> fin_cases j <;>
-    simp [spin, Matrix.mul_apply,  Fin.sum_univ_two,
-      Matrix.one_apply, al, be, dot, Fin.sum_univ_four, Complex.mul_re, Complex.mul_im] <;> ring
+    simp [spin, Matrix.mul_apply,  Fin.sum_univ_two, al, be, dot, Fin.sum_univ_four, Complex.mul_re, Complex.mul_im] <;> ring
 
 /-- `a + u b`. -/
 def lin (a b : R4) (u : ℝ) : R4 := a + u • b

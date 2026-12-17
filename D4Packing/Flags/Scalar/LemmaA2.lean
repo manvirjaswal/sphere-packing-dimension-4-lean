@@ -153,7 +153,66 @@ def pwLowTest (f : ℕ) : Bool := chkQ f (addQ (compP pwLit [0, 1 / 4]) [-1, 1 /
 
 theorem pwNeg_ok : pwNegTest 7 = true := by decide +kernel
 theorem pwLow_ok : pwLowTest 0 = true := by decide +kernel
-theorem pwCert_ok : coverOK 0 pwCert (8 / 25) = true := by decide +kernel
+private theorem pwLeaf0_ok : leafAlt (0) (4 / 25) false = true := by
+  decide +kernel
+
+private theorem pwLeaf1_ok : leafAlt (4 / 25) (2 / 25) false = true := by
+  decide +kernel
+
+private theorem pwLeaf2_ok : leafAlt (6 / 25) (1 / 25) false = true := by
+  decide +kernel
+
+private theorem pwLeaf3_ok : leafAlt (7 / 25) (1 / 200) false = true := by
+  decide +kernel
+
+private theorem pwLeaf4_ok : leafAlt (57 / 200) (1 / 800) false = true := by
+  decide +kernel
+
+private theorem pwLeaf5_ok : leafAlt (229 / 800) (1 / 12800) false = true := by
+  decide +kernel
+
+private theorem pwLeaf6_ok : leafAlt (733 / 2560) (1 / 51200) false = true := by
+  decide +kernel
+
+private theorem pwLeaf7_ok : leafAlt (14661 / 51200) (1 / 102400) false = true := by
+  decide +kernel
+
+private theorem pwLeaf8_ok : leafAlt (29323 / 102400) (1 / 409600) false = true := by
+  decide +kernel
+
+private theorem pwLeaf9_ok : leafAlt (117293 / 409600) (1 / 409600) true = true := by
+  decide +kernel
+
+private theorem pwLeaf10_ok : leafAlt (58647 / 204800) (1 / 204800) true = true := by
+  decide +kernel
+
+private theorem pwLeaf11_ok : leafAlt (7331 / 25600) (1 / 25600) true = true := by
+  decide +kernel
+
+private theorem pwLeaf12_ok : leafAlt (1833 / 6400) (1 / 6400) true = true := by
+  decide +kernel
+
+private theorem pwLeaf13_ok : leafAlt (917 / 3200) (1 / 3200) true = true := by
+  decide +kernel
+
+private theorem pwLeaf14_ok : leafAlt (459 / 1600) (1 / 1600) true = true := by
+  decide +kernel
+
+private theorem pwLeaf15_ok : leafAlt (23 / 80) (1 / 400) true = true := by
+  decide +kernel
+
+private theorem pwLeaf16_ok : leafAlt (29 / 100) (1 / 100) true = true := by
+  decide +kernel
+
+private theorem pwLeaf17_ok : leafAlt (3 / 10) (1 / 50) true = true := by
+  decide +kernel
+
+theorem pwCert_ok : coverOK 0 pwCert (8 / 25) = true := by
+  simp only [pwCert, coverOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq,
+    pwLeaf0_ok, pwLeaf1_ok, pwLeaf2_ok, pwLeaf3_ok, pwLeaf4_ok, pwLeaf5_ok,
+    pwLeaf6_ok, pwLeaf7_ok, pwLeaf8_ok, pwLeaf9_ok, pwLeaf10_ok, pwLeaf11_ok,
+    pwLeaf12_ok, pwLeaf13_ok, pwLeaf14_ok, pwLeaf15_ok, pwLeaf16_ok, pwLeaf17_ok]
+  norm_num
 
 /-! ## Lemma A.2 -/
 

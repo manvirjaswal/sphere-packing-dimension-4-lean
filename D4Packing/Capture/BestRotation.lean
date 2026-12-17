@@ -49,7 +49,7 @@ noncomputable def errL (W : Fin 24 → E4) (σ : Equiv.Perm (Fin 24)) (f : E4 �
 
 lemma errL_continuous (W : Fin 24 → E4) (σ : Equiv.Perm (Fin 24)) : Continuous (errL W σ) := by
   unfold errL
-  refine continuous_finset_sum _ fun i _ => ?_
+  refine continuous_finsetSum _ fun i _ => ?_
   exact ((continuous_const.sub
     (ContinuousLinearMap.apply ℝ E4 (root (σ i))).continuous).norm).pow 2
 
@@ -89,18 +89,18 @@ noncomputable def Rot (k l : Fin 4) (s : ℝ) (v : E4) : E4 :=
   v + (-2 * s ^ 2 / (1 + s ^ 2)) • Pr k l v + (2 * s / (1 + s ^ 2)) • Om k l v
 
 lemma Rot_add (k l : Fin 4) (s : ℝ) (v w : E4) : Rot k l s (v + w) = Rot k l s v + Rot k l s w := by
-  ext m; simp only [Rot, Pr, Om, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_toLp]
+  ext m; simp only [Rot, Pr, Om, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   split_ifs <;> ring
 
 lemma Rot_smul (k l : Fin 4) (s c : ℝ) (v : E4) : Rot k l s (c • v) = c • Rot k l s v := by
-  ext m; simp only [Rot, Pr, Om, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_toLp]
+  ext m; simp only [Rot, Pr, Om, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   split_ifs <;> ring
 
 lemma Rot_norm (k l : Fin 4) (hkl : k ≠ l) (s : ℝ) (v : E4) : ‖Rot k l s v‖ = ‖v‖ := by
   have hpos : 0 < 1 + s ^ 2 := by positivity
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.real_norm_sq_eq,
     EuclideanSpace.real_norm_sq_eq]
-  simp only [Rot, Pr, Om, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_toLp]
+  simp only [Rot, Pr, Om, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   rw [Fin.sum_univ_four, Fin.sum_univ_four]
   fin_cases k <;> fin_cases l <;> simp at hkl ⊢ <;> field_simp <;> ring
 
@@ -132,7 +132,7 @@ noncomputable def disp (W : Fin 24 → E4) (σ : Equiv.Perm (Fin 24)) (Q : O4) (
   Q.symm (W (σ.symm r)) - root r
 
 lemma inner_Om_self (k l : Fin 4) (hkl : k ≠ l) (v : E4) : ⟪v, Om k l v⟫ = 0 := by
-  simp only [Om, EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_toLp]
+  simp only [Om, EuclideanSpace.inner_eq_star_dotProduct]
   simp only [dotProduct, Fin.sum_univ_four, star_trivial]
   fin_cases k <;> fin_cases l <;> simp at hkl ⊢ <;> ring
 
@@ -189,8 +189,7 @@ theorem stationary (W : Fin 24 → E4) (σ : Equiv.Perm (Fin 24)) (Q : O4)
     rw [h3, div_le_iff₀ hpos, zero_mul] at h2
     linarith
   unfold disp
-  simp only [inner_sub_left, Finset.sum_sub_distrib, inner_Om_self k l hkl,
-      Finset.sum_const_zero, sub_zero]
+  simp only [inner_sub_left, inner_Om_self k l hkl, sub_zero]
   exact hB
 
 end D4Packing.Capture

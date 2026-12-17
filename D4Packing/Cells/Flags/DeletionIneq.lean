@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Geometry.Euclidean.Projection
 import D4Packing.Cells.Flags.Deletion
 
 /-!
@@ -23,19 +24,22 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- The face with the site `i` deleted. -/
 def del (v : ι → V4) (i : ι) : {j // j ≠ i} → V4 := fun j => v j
 
+omit [Fintype ι] in
 theorem D0_del (v : ι → V4) (i : ι) (j k : {j // j ≠ i}) : D0 (del v i) j k = D0 v j k := by
   simp only [D0, del, Subtype.ext_iff]
 
+omit [Fintype ι] in
 theorem Mmat_del (v : ι → V4) (i : ι) (j k : {j // j ≠ i}) : Mmat (del v i) j k = Mmat v j k := by
   simp only [Mmat_apply, D0_del, Subtype.ext_iff]
 
 open EuclideanGeometry in
+omit [Fintype ι] [DecidableEq ι] in
 /-- Deleting a site of a face leaves a face: its circumcenter is the orthogonal projection `q'` of
 `q` onto the span of the remaining sites, and its squared circumradius is `s − |q − q'|² ≤ s`. -/
 theorem face_del {v : ι → V4} {q : V4} {s : ℝ} (hF : Face v q s) (i : ι)
     [Nonempty {j // j ≠ i}] : ∃ q' s', s' ≤ s ∧ Face (del v i) q' s' := by
   set A := affineSpan ℝ (Set.range (del v i))
-  haveI : Nonempty A := by
+  have : Nonempty A := by
     obtain ⟨j⟩ := ‹Nonempty {j // j ≠ i}›
     exact ⟨⟨del v i j, subset_affineSpan ℝ _ ⟨j, rfl⟩⟩⟩
   set q' : V4 := (EuclideanGeometry.orthogonalProjection A q : V4)
@@ -70,7 +74,7 @@ theorem sum_restrict {v : ι → V4} {q : V4} {s : ℝ} (hF : Face v q s) (i : �
     have h := congrFun (M_mul_z hF) j
     simp only [mulVec, dotProduct] at h ⊢
     rw [Fintype.sum_eq_add_sum_subtype_ne _ i] at h
-    rw [Mmat_apply, if_neg j.2, zero_sub] at h
+    rw [Mmat_apply, ite_eq_right j.2, zero_sub] at h
     simp only [Mmat_del]
     linarith
   have hM'z' : ∀ k, (Mmat (del v i) *ᵥ z') k = 1 := fun k => congrFun (M_mul_z hF') k
@@ -110,7 +114,7 @@ value of the face `T ∖ {vᵢ}`, then `χᵢ ≤ χ` and
 `Σᵢ (zᵢ/N_s) χᵢ ≥ Σᵢ (zᵢ/N_s) χᵢ/(1 + χ − χᵢ) ≥ (ℓ − 2)χ/N_s = p_ℓ(χ)χ`. (Here `χ` is `x` and
 `χᵢ` is `xi i`; the faces `T ∖ {vᵢ}` are given with circumcenters `q' i` and squared circumradii
 `s' i`, and the last equality is stated as `(ℓ − 2)/N_s = p_ℓ(χ)`.) -/
-theorem lem_deletion {v : ι → V4} {q : V4} {s : ℝ} (hF : Face v q s) (hm : 3 ≤ Fintype.card ι)
+theorem lem_deletion {v : ι → V4} {q : V4} {s : ℝ} (hF : Face v q s) (_hm : 3 ≤ Fintype.card ι)
     (q' : ι → V4) (s' : ι → ℝ) (hF' : ∀ i, Face (del v i) (q' i) (s' i)) :
     let N := Nval s
     let x := xval s (Fintype.card ι)

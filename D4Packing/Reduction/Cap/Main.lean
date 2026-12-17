@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Marked.TwoClass.SmallForms
 import D4Packing.Positivity.Zonal.Final
 import D4Packing.Reduction.Cap.Count
@@ -133,7 +133,7 @@ theorem lem_cap_of (hZ : D4Packing.TwoClass.ZonalPSD) (hC : CapTreeCheck) : LemC
       intro a b hab
       exact σ.injective (I.equivFin.symm.injective (Subtype.ext hab))
     set z : ℕ → E := fun k => if h : k < ν then x (τ ⟨k, h⟩) else e with hz
-    have hzk : ∀ k (h : k < ν), z k = x (τ ⟨k, h⟩) := fun k h => by simp only [hz, dif_pos h]
+    have hzk : ∀ k (h : k < ν), z k = x (τ ⟨k, h⟩) := fun k h => by simp only [hz, dite_eq_left h]
     have hb := sorted_bound hC ν hpos (by omega) z
       (fun i hi => by rw [hzk i hi]; exact hx _)
       (fun i hi j hj hij => by

@@ -3,81 +3,20 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.LowRangeAlgebra
 
 /-!
-# The check of a class A identity as finite conditions on its rational coefficients
+# Soundness of the rational coefficient check for a class A identity
 
-The check `CheckAC` of a class A identity of Proposition 5.3 (an identity of the range
-`t_σ(W) ≤ 49/100` of Section D.6, which this folder calls class A) on its rational coefficients:
-* the multipliers of the products of forms and of the Cauchy–Schwarz terms are nonnegative, and the
-  forms used satisfy their side conditions (`NameOK`);
-* every `Z̃` is `M·diag(d)·Mᵗ` with `d ≥ 0`;
-* the stationarity equations are solved as `c = Bc′` in 66 free coordinates `c′` (`1 − BE = MS`, `S`
-  the `6 × 72` stationarity matrix), and then `γ − t + ŝG − Q` at `y = (Bc′, α, X)` equals `zᵗAz`
-  for `z = (1, c′, α, X_{i<j})` and a symmetric rational `A` such that `A − κLLᵗ` is weakly
-  diagonally dominant for an integer matrix `L` and `κ = 4^{−P}`.
-
-`checkA_of_coeff` derives `CheckA` from these and `ŝ ≥ 0`.
+The conditions in `CheckAC`, defined in `D4Packing.StatementDefs`, give the real
+identity and bounds in `CheckA` for Proposition 5.3.
 -/
 
 open scoped RealInnerProductSpace
 open Finset MvPolynomial Matrix
 
 namespace D4Packing.Capture.Files
-
-/-- The index set of the coordinates `X_ij`, `i < j`. -/
-abbrev Pr := {p : Fin 24 × Fin 24 // p.1 < p.2}
-
-/-- The variables of the reduced coordinate space: `c′` (66), `α` (24), `X_{i<j}` (276). -/
-abbrev Var := Fin 66 ⊕ Fin 24 ⊕ Pr
-
-/-- The entries `⟨f_{r,a}, Ω_kl u_r⟩` of the stationarity equations. -/
-def omQ (k l : Fin 4) (r : Fin 24) (a : Fin 3) : ℚ :=
-    ((frI r a k * ckI r l - frI r a l * ckI r k : ℤ) : ℚ) / 4
-
-/-- The stationarity matrix `S`, with rows indexed by `(k, l)`, zero unless `k < l`. -/
-def Smat : Matrix (Fin 4 × Fin 4) (Fin 24 × Fin 3) ℚ :=
-    fun kl ra => if kl.1 < kl.2 then omQ kl.1 kl.2 ra.1 ra.2 else 0
-
-/-- The point `y = (B c′, α, X)` with polynomial coordinates. -/
-noncomputable def yPoly (B : Matrix (Fin 24 × Fin 3) (Fin 66) ℚ) : YG (MvPolynomial Var ℚ) where
-  c j a := ∑ f, C (B (j, a) f) * X (Sum.inl f)
-  al r := X (Sum.inr (Sum.inl r))
-  X i j := if h : i < j then X (Sum.inr (Sum.inr ⟨(i, j), h⟩)) else 0
-
-/-- The vector `z = (1, c′, α, X)` of polynomial coordinates. -/
-noncomputable def zP : Option Var → MvPolynomial Var ℚ
-  | none => 1
-  | some v => X v
-
-/-- The main condition of `CheckAC`: the stationarity equations are solved as `c = Bc′`, and
-`γ − t + ŝG − Q` at `y = (Bc′, α, X)` is `zᵗAz` with `A − κLLᵗ` weakly diagonally dominant. -/
-def TestE (P : RowPQ) (D : RowDataQ) : Prop :=
-  ∃ (B : Matrix (Fin 24 × Fin 3) (Fin 66) ℚ) (E : Matrix (Fin 66) (Fin 24 × Fin 3) ℚ)
-    (M : Matrix (Fin 24 × Fin 3) (Fin 4 × Fin 4) ℚ), 1 - B * E = M * Smat ∧
-  ∃ A : Matrix (Option Var) (Option Var) ℚ, (∀ a b, A a b = A b a) ∧
-    RG P D (yPoly B) = ∑ a, ∑ b, C (A a b) * zP a * zP b ∧
-  ∃ (L : Matrix (Option Var) (Option Var) ℤ) (Pexp : ℤ),
-    ∀ i,
-      offAbs (A - (4 : ℚ) ^ (-Pexp) • (L.map (Int.cast : ℤ → ℚ) * (L.map (Int.cast : ℤ → ℚ))ᵀ)) i ≤
-      (A - (4 : ℚ) ^ (-Pexp) • (L.map (Int.cast : ℤ → ℚ) * (L.map (Int.cast : ℤ → ℚ))ᵀ)) i i
-
-/-- The check of a class A identity on its rational parameters `P` and coefficients `D`. -/
-structure CheckAC (P : RowPQ) (D : RowDataQ) : Prop where
-  /-- The multipliers of the products of forms are nonnegative. -/
-  prods_nn : ∀ x ∈ D.prods, 0 ≤ x.2.2
-  /-- The forms in the products satisfy their side conditions. -/
-  prods_ok : ∀ x ∈ D.prods, NameOK P.toReal x.1 ∧ NameOK P.toReal x.2.1
-  /-- Every `Z̃` is `M·diag(d)·Mᵗ` with `d ≥ 0`. -/
-  zs_ldl : ∀ z ∈ D.zs, ∃ (M : Matrix (Fin 24) (Fin 24) ℚ) (d : Fin 24 → ℚ), (∀ k, 0 ≤ d k) ∧
-    ∀ i j, z.2.2 i j = ∑ k, M i k * d k * M j k
-  /-- The forms multiplying the `Z̃` satisfy their side conditions. -/
-  zs_ok : ∀ z ∈ D.zs, NameOK P.toReal z.1
-  /-- The weights of the Cauchy–Schwarz terms are nonnegative. -/
-  cs_nn : ∀ w ∈ D.cs, 0 ≤ w.2.2
-  /-- The identity, with the stationarity equations solved. -/
-  testE : TestE P D
 
 /-! ### Pieces -/
 

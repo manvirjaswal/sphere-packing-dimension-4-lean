@@ -152,6 +152,7 @@ theorem cert_agree : ∀ i, i ≤ k → i ≤ k' → pre x i = pre x' i ∧ Y i 
     rw [pre_succ (by omega), pre_succ (by omega), hzz, hT]
 
 omit hc' in
+omit hY in
 /-- A walk that ends at an apex cannot be continued by another walk from the same point. -/
 theorem cert_not_shorter (hk' : k' ≤ 4) (hinj' : Function.Injective x') (hmem' : ∀ j, x' j ∈ X)
     (hagree : pre x k = pre x' k ∧ Y k = Y' k)
@@ -215,11 +216,11 @@ theorem cert_unique (hsites : LemSites) (hX : PackingSet X) {k k' : ℕ} {x : Fi
   have h4' := hc'.le_four hsites hX
   have hkk : k = k' := by
     rcases lt_trichotomy k k' with h | h | h
-    · exact absurd h (cert_not_shorter hsites hX hc h0 C C' hY h4' hc'.inj hc'.mem
+    · exact absurd h (cert_not_shorter hsites hX hc h0 C C' h4' hc'.inj hc'.mem
         (cert_agree hsites hX hc hc' h0 C C' hY k le_rfl h.le) (ha (by omega)).1 (ha (by omega)).2)
     · exact h
     · have hag := cert_agree hsites hX hc hc' h0 C C' hY k' h.le le_rfl
-      exact absurd h (cert_not_shorter hsites hX hc' h0.symm C' C hY.symm h4 hc.inj hc.mem
+      exact absurd h (cert_not_shorter hsites hX hc' h0.symm C' C h4 hc.inj hc.mem
         ⟨hag.1.symm, hag.2.symm⟩ (ha' (by omega)).1 (ha' (by omega)).2)
   exact ⟨hkk, fun i hi => (cert_agree hsites hX hc hc' h0 C C' hY i hi (by omega)).1⟩
 

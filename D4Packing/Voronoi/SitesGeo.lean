@@ -62,7 +62,7 @@ theorem mem_U1 (c : ℝ) (w : Dᗮ) (hw : w ≠ 0) :
       (c, ‖w‖) ∈ {q : ℝ × ℝ | q.2 * h ≤ ρ * q.1 ∧ q.1 ≤ h} ∧ ‖w‖⁻¹ • w ∈ dirSet D Γ := by
   have hwn : 0 < ‖w‖ := norm_pos_iff.2 hw
   have e1ne : e1 ≠ 0 := fun h0 => by rw [h0, norm_zero] at hn1; exact zero_ne_one hn1
-  simp only [shift, U1, mem_setOf_eq, mem_iUnion, exists_prop, mem_flagS_iff, dirSet]
+  simp only [shift, U1, mem_ofPred_eq, mem_iUnion, exists_prop, mem_flagS_iff, dirSet]
   constructor
   · rintro ⟨e, he, L1, L2, L3, L4, h0, h43, h32, h21, h1, heq⟩
     obtain ⟨hen, heW⟩ := hΓ e he
@@ -116,7 +116,7 @@ theorem mem_cone1 (c : ℝ) (w : Dᗮ) (hw : w ≠ 0) :
   have hball : c • e1 + (w : E4) ∈ ball (0 : E4) 1 ↔ c ^ 2 + ‖w‖ ^ 2 < 1 := by
     rw [mem_ball_zero_iff, ← hpy, sq_lt_one_iff₀ (norm_nonneg _)]
   rw [mem_inter_iff, hball]
-  simp only [cone0, mem_setOf_eq, Q1]
+  simp only [cone0, mem_ofPred_eq, Q1]
   constructor
   · rintro ⟨⟨t, ht, hmem⟩, hb⟩
     have htw : t • w ≠ 0 := smul_ne_zero ht.ne' hw
@@ -181,7 +181,7 @@ theorem mem_U2 (a b : ℝ) (w : Dᗮ) (hw : w ≠ 0) :
     a • e1 + b • e2 + (w : E4) ∈ shift x0 (U2 x0 e1 e2 h f2 ρ Γ) ↔
       (‖w‖ * f2 ≤ ρ * b ∧ b * h ≤ f2 * a ∧ a ≤ h) ∧ ‖w‖⁻¹ • w ∈ dirSet D Γ := by
   have hwn : 0 < ‖w‖ := norm_pos_iff.2 hw
-  simp only [shift, U2, mem_setOf_eq, mem_iUnion, exists_prop, mem_flagS_iff, dirSet]
+  simp only [shift, U2, mem_ofPred_eq, mem_iUnion, exists_prop, mem_flagS_iff, dirSet]
   constructor
   · rintro ⟨e, he, L1, L2, L3, L4, h0, h43, h32, h21, h1, heq⟩
     obtain ⟨hen, heW⟩ := hΓ e he
@@ -237,7 +237,7 @@ theorem mem_cone2 (a b : ℝ) (w : Dᗮ) (hw : w ≠ 0) :
   have hball : a • e1 + b • e2 + (w : E4) ∈ ball (0 : E4) 1 ↔ a ^ 2 + b ^ 2 + ‖w‖ ^ 2 < 1 := by
     rw [mem_ball_zero_iff, ← norm_sq_frame2 hn1 hn2 h12 he1 he2, sq_lt_one_iff₀ (norm_nonneg _)]
   rw [mem_inter_iff, hball]
-  simp only [cone0, mem_setOf_eq, Q2]
+  simp only [cone0, mem_ofPred_eq, Q2]
   constructor
   · rintro ⟨⟨t, ht, hmem⟩, hb⟩
     have htw : t • w ≠ 0 := smul_ne_zero ht.ne' hw
@@ -312,7 +312,7 @@ theorem mem_liftB_face (n0 q1 : E4) (hn0 : n0 = (2 * h) • e1) (a b : ℝ) (w :
     intro s hs
     have hsw : s • w ≠ 0 := smul_ne_zero hs.ne' hw
     have hns : ‖s • w‖ = s * ‖w‖ := by rw [norm_smul, Real.norm_of_nonneg hs.le]
-    simp only [faceF, mem_iUnion, exists_prop, mem_face_iff, dirSet, mem_setOf_eq]
+    simp only [faceF, mem_iUnion, exists_prop, mem_face_iff, dirSet, mem_ofPred_eq]
     constructor
     · rintro ⟨e, he, L, M, N, hN, hNM, hML, hL1, heq⟩
       obtain ⟨hen, heW⟩ := hΓ e he
@@ -353,8 +353,8 @@ theorem mem_liftB_face (n0 q1 : E4) (hn0 : n0 = (2 * h) • e1) (a b : ℝ) (w :
           congr 1
           field_simp
         rw [a2, a3]
-        simp only [smul_zero, zero_smul, add_zero, smul_add, smul_smul, add_assoc]
-  simp only [liftB, mem_setOf_eq, Q3, coneSet]
+        simp only [smul_zero, add_zero, smul_add, smul_smul, add_assoc]
+  simp only [liftB, mem_ofPred_eq, Q3, coneSet]
   constructor
   · rintro ⟨t, ht, v, ⟨hv1, s, hs, hvK⟩, he⟩
     obtain ⟨rfl, hv⟩ := (hsplit t v).1 he
@@ -399,7 +399,7 @@ theorem volume_coneSet_one {n0 q1 : E4} (hn0 : n0 ≠ 0) {ρ : ℝ} (hρ : 0 < �
     (hΓ : ∀ e ∈ Γ, ‖e‖ = 1 ∧ e ∈ perpSp n0) :
     volume (coneSet n0 q1 (⋃ e ∈ Γ, faceF q1 (ρ • e) 0 0)) =
       volume {w : perpSp n0 | ∃ e ∈ Γ, ∃ t ∈ Ioo (0 : ℝ) 1, (w : E4) = t • e} := by
-  haveI : Nontrivial (perpSp n0) :=
+  have : Nontrivial (perpSp n0) :=
     Module.nontrivial_of_finrank_pos (by rw [finrank_perpSp hn0]; norm_num)
   set S := {w : perpSp n0 | ∃ e ∈ Γ, ∃ t ∈ Ioo (0 : ℝ) 1, (w : E4) = t • e} with hS
   have h1 : coneSet n0 q1 (⋃ e ∈ Γ, faceF q1 (ρ • e) 0 0) ⊆ S ∪ {0} := by
@@ -435,7 +435,7 @@ theorem volume_coneSet_one {n0 q1 : E4} (hn0 : n0 ≠ 0) {ρ : ℝ} (hρ : 0 < �
     · simp only [faceF, mem_iUnion, exists_prop, mem_face_iff]
       refine ⟨e, he, s, 0, 0, le_rfl, le_rfl, hs.1.le, hs.2.le, ?_⟩
       rw [hw, smul_smul, smul_smul, mul_comm]
-      simp only [smul_zero, zero_smul, add_zero]
+      simp only [smul_zero, add_zero]
   refine le_antisymm ?_ (measure_mono h2)
   calc volume (coneSet n0 q1 (⋃ e ∈ Γ, faceF q1 (ρ • e) 0 0)) ≤ volume (S ∪ {0}) := measure_mono h1
     _ ≤ volume S + volume ({0} : Set (perpSp n0)) := measure_union_le _ _
@@ -455,7 +455,7 @@ theorem volume_liftB {n0 e1 : E4} (hn1 : ‖e1‖ = 1) (he : n0 ∈ Submodule.sp
     rw [orthonormal_iff_ite]
     intro i j
     fin_cases i; fin_cases j
-    simp [real_inner_self_eq_norm_sq, hn1]
+    simp [hn1]
   obtain ⟨Φ, hΦ, hΦv⟩ := exists_frame_equiv (L := K) (n := 1) (finrank_span_singleton hn0) ![e1] hon
     (fun i => by fin_cases i; exact me1)
   set Φ1 : ℝ ≃ᵐ K := (MeasurableEquiv.funUnique (Fin 1) ℝ).symm.trans Φ with hΦ1
@@ -468,7 +468,7 @@ theorem volume_liftB {n0 e1 : E4} (hn1 : ‖e1‖ = 1) (he : n0 ∈ Submodule.sp
     simp
   have hseg : Φ1 ⁻¹' {k : K | ∃ t ∈ Ioo (0 : ℝ) 1, (k : E4) = t • e1} = Ioo 0 1 := by
     ext t
-    rw [mem_preimage, mem_setOf_eq, hΦ1v]
+    rw [mem_preimage, mem_ofPred_eq, hΦ1v]
     constructor
     · rintro ⟨s, hs, hst⟩
       have e1ne : e1 ≠ 0 := fun h0 => by rw [h0, norm_zero] at hn1; exact zero_ne_one hn1
@@ -479,7 +479,7 @@ theorem volume_liftB {n0 e1 : E4} (hn1 : ‖e1‖ = 1) (he : n0 ∈ Submodule.sp
   have hpre : splitE K ⁻¹' liftB n0 e1 A = {k : K | ∃ t ∈ Ioo (0 : ℝ) 1, (k :
       E4) = t • e1} ×ˢ A := by
     ext ⟨k, a⟩
-    simp only [mem_preimage, splitE_apply, liftB, mem_setOf_eq, mem_prod]
+    simp only [mem_preimage, splitE_apply, liftB, mem_ofPred_eq, mem_prod]
     constructor
     · rintro ⟨t, ht, a', ha', heq⟩
       have hte : t • e1 ∈ K := K.smul_mem t me1

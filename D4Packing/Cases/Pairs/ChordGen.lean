@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.Chord
 
 /-!
@@ -16,19 +17,12 @@ namespace D4Packing.CasePairs
 
 open D4Packing.PackingBounds Real Finset D4Packing.Cases
 
-/-- The mark bounds `ū_r = min{1, A_r}`, the least that Lemma 4.2 allows. -/
-noncomputable def hmin {κ : Type} {n : ℕ} (cls : Fin n → κ) (a v : κ → ℝ) (σ : ℝ) (r : κ) : ℝ :=
-  min 1 (chordA a v (chordT cls a σ) r)
 
 /-- The system (𝒮) of Lemma 4.2 with classes `cls`, windows `[a_r, v_r]`, `σ` and
 `ū_r = min{1, A_r}` has no solution (what Theorem 4.5 gives from a certificate). -/
 def ChordCheck {κ : Type} {n : ℕ} (cls : Fin n → κ) (a v : κ → ℝ) (σ : ℝ) : Prop :=
   ¬ ChordSolvable cls a v (hmin cls a v σ) σ
 
-/-- The function on two classes with values `x`, `y`. -/
-noncomputable def f2 (x y : ℝ) : Fin 2 → ℝ := fun r => if r = 0 then x else y
-/-- The function on three classes with values `x`, `y`, `z`. -/
-noncomputable def f3 (x y z : ℝ) : Fin 3 → ℝ := fun r => if r = 0 then x else if r = 1 then y else z
 
 theorem K1_lt_of_lt {s t : ℝ} (hs : 2 ≤ s) (hst : s < t) (ht : t ≤ 2.572729) : K1 t < K1 s :=
   K1_strictAntiOn ⟨hs, by linarith [ζ_bounds.1]⟩ ⟨by linarith, by linarith [ζ_bounds.1]⟩ hst

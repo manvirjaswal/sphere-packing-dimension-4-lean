@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 
 /-!
 # Averaging over the orders: the three levels of Proposition 2.8
@@ -110,7 +110,7 @@ theorem level_edge (hF : ScalarIneqs F) (hA : AuxFacts) {b c d : ℝ} (a : ι �
       _ = ∑ i ∈ s, π i * F 0 b c d := by rw [← sum_mul, hπ1, one_mul]
       _ ≤ ∑ i ∈ s, π i * F (a i) b c d :=
           sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (hmono i hi) (hπ0 i hi)
-  push_neg at hJC
+  push Not at hJC
   rcases eq_or_lt_of_le hb1 with hb1' | hb1'
   · -- `b = 1`, where `p₃(1) = 0`: (2.5) gives `𝒥 ≥ C(1)`
     exfalso
@@ -203,7 +203,7 @@ theorem level_tri (hF : ScalarIneqs F) (hA : AuxFacts) {c d : ℝ} (b : ι → �
 on each face with four sites, the second inequality of (2.3) for `ℓ = 5` and (2.7), `𝔼F ≥ 0`. -/
 theorem level_top (hF : ScalarIneqs F) (hA : AuxFacts) {d : ℝ} (c : ι → ℝ) (Ec : ι → ℝ)
     (hπ0 : ∀ i ∈ s, 0 ≤ π i) (hπ1 : ∑ i ∈ s, π i = 1)
-    (hc : ∀ i ∈ s, 0 ≤ c i ∧ c i ≤ d) (hd1 : d ≤ 1) (hd0 : 0 ≤ d)
+    (_hc : ∀ i ∈ s, 0 ≤ c i ∧ c i ≤ d) (hd1 : d ≤ 1) (hd0 : 0 ≤ d)
     (hE : ∀ i ∈ s, F 0 0 0 d + c i * Hfun d / (1 + d - c i) ≤ Ec i)
     (hdel : pm 5 d * d ≤ ∑ i ∈ s, π i * (c i / (1 + d - c i))) :
     0 ≤ ∑ i ∈ s, π i * Ec i := by
@@ -237,7 +237,7 @@ theorem case_edge (hF : ScalarIneqs F) (hA : AuxFacts) {a : ℝ} (ha0 : 0 ≤ a)
   have hp5 : pm 5 1 = 0 := by unfold pm Lm; norm_num
   have hH := hA.H_nonneg 1 zero_le_one le_rfl
   have hC := hA.C_pos 1 zero_le_one le_rfl
-  simp only [hp4, hp5, mul_zero, add_zero, sub_self, div_one] at h6 h7
+  simp only [hp4, hp5, mul_zero, add_zero, div_one] at h6 h7
   simp at h
   linarith
 

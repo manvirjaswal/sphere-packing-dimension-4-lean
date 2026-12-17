@@ -48,7 +48,7 @@ include hL in
 theorem lat_big {v : E4} (hv : v ∈ cubeLat (L + 2) (by linarith)) (hv0 : v ≠ 0) :
     ∃ j, L + 2 ≤ |v j| := by
   by_contra h
-  push_neg at h
+  push Not at h
   apply hv0
   ext j
   exact lat_coord hL hv j (h j)

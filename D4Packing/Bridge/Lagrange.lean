@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.EigMat
 import D4Packing.Bridge.PairSum
 import D4Packing.Bridge.HalfFrame
@@ -167,9 +167,9 @@ theorem lam_eq_half_frob (V : Fin 12 → E4) (hV : ∀ k, ‖V k‖ = 1) (L : Ma
       = ∑ i, ∑ j, if i < j then (gramM V i j - L i j) ^ 2 else 0 := by
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     by_cases hij : i < j
-    · rw [if_pos hij, if_pos hij, dist3sq_of_cell (hcell i j hij.ne)]
+    · rw [ite_eq_left hij, ite_eq_left hij, dist3sq_of_cell (hcell i j hij.ne)]
       simp [gramM]
-    · rw [if_neg hij, if_neg hij]
+    · rw [ite_eq_right hij, ite_eq_right hij]
   rw [he, h, hd]
   ring
 

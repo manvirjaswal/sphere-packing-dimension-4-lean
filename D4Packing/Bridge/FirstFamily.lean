@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Triangle
 
 /-!
@@ -70,8 +70,8 @@ theorem mix_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (T : ℕ) (kk 
                 mixR T kk ww (fun _ => 1) (inner ℝ (W i) (W j)) := by
           unfold typed
           by_cases hs : Strong W i j
-          · rw [if_pos hs]
-          · rw [if_neg hs, if_pos ⟨hi, hj⟩]
+          · rw [ite_eq_left hs]
+          · rw [ite_eq_right hs, ite_eq_left ⟨hi, hj⟩]
         rw [ht]
         unfold mixR
         congr 2
@@ -82,7 +82,7 @@ theorem mix_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (T : ℕ) (kk 
         have ht : typed W (mixR T kk ww fun _ => 1) (mixR T kk ww fun _ => 1) (mixR T kk ww vv)
             (mixR T kk ww fun s => vv s ^ 2) i j = mixR T kk ww vv (inner ℝ (W i) (W j)) := by
           unfold typed
-          rw [if_neg hs, if_neg (fun h => hj h.2), if_pos (Or.inl hi)]
+          rw [ite_eq_right hs, ite_eq_right (fun h => hj h.2), ite_eq_left (Or.inl hi)]
         rw [ht]
         unfold mixR
         congr 2
@@ -94,7 +94,7 @@ theorem mix_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (T : ℕ) (kk 
       · have ht : typed W (mixR T kk ww fun _ => 1) (mixR T kk ww fun _ => 1) (mixR T kk ww vv)
             (mixR T kk ww fun s => vv s ^ 2) i j = mixR T kk ww vv (inner ℝ (W i) (W j)) := by
           unfold typed
-          rw [if_neg hs, if_neg (fun h => hi h.1), if_pos (Or.inr hj)]
+          rw [ite_eq_right hs, ite_eq_right (fun h => hi h.1), ite_eq_left (Or.inr hj)]
         rw [ht]
         unfold mixR
         congr 2
@@ -105,7 +105,7 @@ theorem mix_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (T : ℕ) (kk 
             (mixR T kk ww fun s => vv s ^ 2) i j
             = mixR T kk ww (fun s => vv s ^ 2) (inner ℝ (W i) (W j)) := by
           unfold typed
-          rw [if_neg hs, if_neg (fun h => hi h.1), if_neg (fun h => h.elim hi hj)]
+          rw [ite_eq_right hs, ite_eq_right (fun h => hi h.1), ite_eq_right (fun h => h.elim hi hj)]
         rw [ht]
         unfold mixR
         congr 2

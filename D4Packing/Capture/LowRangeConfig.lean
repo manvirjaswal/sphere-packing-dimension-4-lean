@@ -36,16 +36,16 @@ lemma stat_of_max (u v : Fin 24 → E4) (hmax : ∀ R : O4, ∑ r, ⟪v r, R (u 
   have key : ∀ s : ℝ, ∑ r, ⟪v r, Rot k l s (u r)⟫ ≤ ∑ r, ⟪v r, u r⟫ := by
     intro s; have := hmax (RotO k l hkl s); simpa only [RotO_apply] using this
   have hexp : ∀ s : ℝ, ∑ r, ⟪v r, Rot k l s (u r)⟫ = ∑ r, ⟪v r, u r⟫ +
-      (-2 * s ^ 2 / (1 + s ^ 2)) * ∑ r, ⟪v r, Pr k l (u r)⟫ +
+      (-2 * s ^ 2 / (1 + s ^ 2)) * ∑ r, ⟪v r, D4Packing.Capture.Pr k l (u r)⟫ +
       (2 * s / (1 + s ^ 2)) * ∑ r, ⟪v r, Om k l (u r)⟫ := by
     intro s
     simp only [Rot, inner_add_right, inner_smul_right, Finset.sum_add_distrib, ← Finset.mul_sum]
-  apply lin_zero_of_quad (a := ∑ r, ⟪v r, Pr k l (u r)⟫)
+  apply lin_zero_of_quad (a := ∑ r, ⟪v r, D4Packing.Capture.Pr k l (u r)⟫)
   intro s
   have h1 := key s
   rw [hexp] at h1
   have hpos : 0 < 1 + s ^ 2 := by positivity
-  set A := ∑ r, ⟪v r, Pr k l (u r)⟫
+  set A := ∑ r, ⟪v r, D4Packing.Capture.Pr k l (u r)⟫
   set B := ∑ r, ⟪v r, Om k l (u r)⟫
   have h2 : (-2 * s ^ 2 / (1 + s ^ 2)) * A + (2 * s / (1 + s ^ 2)) * B ≤ 0 := by linarith
   have h3 : (-2 * s ^ 2 / (1 + s ^ 2)) * A + (2 * s / (1 + s ^ 2)) * B =

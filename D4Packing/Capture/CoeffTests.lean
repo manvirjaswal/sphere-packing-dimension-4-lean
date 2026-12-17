@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 
 /-!
 # Facts on coefficients and matrices used by the checks of the certificates
@@ -36,11 +36,6 @@ theorem abs_aeval_le {σ : Type*} (P : MvPolynomial σ ℚ) (x : σ → ℝ) (hx
       ≤ |algebraMap ℚ ℝ (P.coeff d)| * 1 := mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
     _ = |(P.coeff d : ℝ)| := by rw [mul_one, h2]
 
-/-- The off-diagonal absolute row sum. -/
-def offAbs {ι : Type*} [Fintype ι] [DecidableEq ι] {R : Type*} [Ring R] [LinearOrder R]
-    [IsOrderedRing R] (D : Matrix (ι) (ι) R)
-    (i : ι) : R :=
-  ∑ j, if j = i then 0 else |D i j|
 
 theorem quad_ge_dom {ι : Type*} [Fintype ι] [DecidableEq ι] (D : Matrix (ι) (ι) ℝ)
     (hs : ∀ i j, D i j = D j i) (x : ι → ℝ) :
@@ -51,7 +46,7 @@ theorem quad_ge_dom {ι : Type*} [Fintype ι] [DecidableEq ι] (D : Matrix (ι) 
     intro i j
     by_cases h : j = i
     · subst h; simp; ring_nf; exact le_refl _
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       rcases le_or_gt 0 (D i j) with hd | hd
       · rw [abs_of_nonneg hd]; nlinarith [mul_nonneg hd (sq_nonneg (x i + x j))]
       · rw [abs_of_neg hd]; nlinarith [mul_nonneg (le_of_lt (neg_pos.mpr hd))
@@ -67,7 +62,7 @@ theorem quad_ge_dom {ι : Type*} [Fintype ι] [DecidableEq ι] (D : Matrix (ι) 
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     by_cases h : j = i
     · subst h; simp
-    · rw [if_neg (Ne.symm h), if_neg h, hs j i]
+    · rw [ite_eq_right (Ne.symm h), ite_eq_right h, hs j i]
   have hL : ∑ i, (D i i - offAbs D i) * x i ^ 2 = ∑ i, D i i * x i ^ 2 -
       ∑ i, ∑ j, (if j = i then (0 : ℝ) else |D i j| * x i ^ 2) := by
     rw [← Finset.sum_sub_distrib]
@@ -102,7 +97,7 @@ theorem quad_pos_dom {ι : Type*} [Fintype ι] [DecidableEq ι] (D : Matrix (ι)
     0 < ∑ i, ∑ j, x i * D i j * x j := by
   refine lt_of_lt_of_le ?_ (quad_ge_dom D hs x)
   obtain ⟨k, hk⟩ : ∃ k, x k ≠ 0 := by
-    by_contra h; push_neg at h; exact hx (funext h)
+    by_contra h; push Not at h; exact hx (funext h)
   refine Finset.sum_pos' (fun i _ => mul_nonneg (sub_nonneg.mpr (hd i).le) (sq_nonneg _))
       ⟨k, mem_univ _, ?_⟩
   exact mul_pos (sub_pos.mpr (hd k)) (by positivity)
@@ -125,12 +120,6 @@ lemma posDef_of_dom {ι : Type*} [Fintype ι] [DecidableEq ι] (D : Matrix (ι) 
   · ext i j; simp [hs j i]
   · rw [quad_eq_dot]; exact quad_pos_dom D hs hd x hx
 
-/-- The test of positive definiteness of Section D.6: an integer lower-triangular matrix `U` with
-nonzero diagonal for which `UMUᵗ` is strictly diagonally dominant with positive diagonal. -/
-def DomTest {n : ℕ} (M : Matrix (Fin n) (Fin n) ℚ) : Prop :=
-  ∃ U : Matrix (Fin n) (Fin n) ℤ, (∀ i j, i < j → U i j = 0) ∧ (∀ i, U i i ≠ 0) ∧
-    ∀ i, offAbs (U.map (Int.cast : ℤ → ℚ) * M * (U.map (Int.cast : ℤ → ℚ))ᵀ) i <
-      (U.map (Int.cast : ℤ → ℚ) * M * (U.map (Int.cast : ℤ → ℚ))ᵀ) i i
 
 lemma offAbs_cast {ι : Type*} [Fintype ι] [DecidableEq ι] (S : Matrix (ι) (ι) ℚ) (i : ι) :
     offAbs (S.map (Rat.cast : ℚ → ℝ)) i = ((offAbs S i : ℚ) : ℝ) := by

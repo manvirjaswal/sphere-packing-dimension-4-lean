@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.Semantic
 import Mathlib.Algebra.MvPolynomial.Basic
 
@@ -20,8 +21,6 @@ namespace D4Packing.Capture.Files
 
 open SA
 
-/-- Polynomials over `ℚ` as scalars of the certificates, with the constants from `ℚ`. -/
-noncomputable instance saMv {σ : Type} : SA (MvPolynomial σ ℚ) := ⟨MvPolynomial.C⟩
 
 variable {α β : Type} [SA α] [SA β]
 
@@ -148,7 +147,7 @@ lemma SAHom.map_h3 (c : Cert) (z1 z2 z3 : α) : φ (h3 c z1 z2 z3) = h3 c (φ z1
           (T i (φ z1) * T j (φ z2) * T k (φ z3) + T i (φ z1) * T k (φ z2) * T j (φ z3) +
             T j (φ z1) * T i (φ z2) * T k (φ z3) + T j (φ z1) * T k (φ z2) * T i (φ z3) +
             T k (φ z1) * T i (φ z2) * T j (φ z3) + T k (φ z1) * T j (φ z2) * T i (φ z3))
-      | none => acc) ?_ _ _).trans (by rw [hφ.rat] <;> rfl)
+      | none => acc) ?_ _ _).trans (by rw [hφ.rat]; rfl)
   intro a f
   dsimp only
   split

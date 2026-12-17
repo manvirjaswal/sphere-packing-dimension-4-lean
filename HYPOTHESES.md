@@ -5,8 +5,8 @@ Corollary 1.3 also take `b : D4Packing.Radial.TammesValues`, two classical facts
 propositions imply the theorems. **Lean checks none of the 34 fields.** Each says that certificate data with the
 properties the paper's tests check exist, and the evidence for it is a program of the certificate package that
 accepts the certificate files. That the program's acceptance implies the Lean proposition is argued in the paper
-and, for `tri9`, `tri10`, `tri11`, `boxes`, `lines` and `exclusions`, in the docstring of the field's proposition
-(`Bridge/Checks.lean`); it is not formalized.
+and, for `tri9`, `tri10`, `tri11`, `boxes`, `lines` and `exclusions`, in the docstring of the field's proposition in [`D4Packing/StatementDefs.lean`](D4Packing/StatementDefs.lean) ([lines 2146–2230](D4Packing/StatementDefs.lean#L2146-L2230)).
+The argument is outside the Lean formalization.
 
 The fields are of four kinds:
 
@@ -16,9 +16,9 @@ The fields are of four kinds:
   `data/slices/` decode to a certificate passing rational tests;
 - **ten existence statements of finite rational or integer data** passing finite rational tests (the other fields
   of `pole`). Some of their data are transcribed into Lean and appear inside the fields: the 28 patterns of Lemma
-  D.6 (`Bridge/Classes.lean`, `Bridge/Classes18.lean`), the terms of the three triangle tests
-  (`Bridge/TriDefs.lean`), the box data (`Bridge/BoxData.lean`) and the parameters of the identities of the range
-  `t_σ(W) ≤ 49/100` (`Capture/LowRangeParams.lean`);
+  D.6 and the box data ([`D4Packing/StatementData/BridgeBoxes.lean`](D4Packing/StatementData/BridgeBoxes.lean)),
+  the terms of the three triangle tests ([lines 1620–1653](D4Packing/StatementDefs.lean#L1620-L1653) of `D4Packing/StatementDefs.lean`) and the identity parameters for
+  `t_σ(W) ≤ 49/100` ([`D4Packing/StatementData/Capture.lean`](D4Packing/StatementData/Capture.lean));
 - **twenty existence statements of real data**: matrices, polynomials, functions on configurations, together with
   inequalities at every point of real intervals (the fields of `reduction` and `cases`).
 
@@ -44,17 +44,17 @@ the lemmas allow; the certificate files choose them. The *family* is the name un
 
 | Field | What it asserts | Paper | Differences from the paper | Family |
 |---|---|---|---|---|
-| `captureA` | each of the 48 identities of the range `t_σ(W) ≤ 49/100` on cells and the 3 along `ρ = 3/5, 9/20, 3/10` has rational parameters equal to its row of `Capture/LowRangeParams.lean` and rational coefficients passing the identity and bound test `CheckAC` | Proposition 5.3, the range `t_σ(W) ≤ 49/100` (Section D.6) | the 48 cells (their bounds on `t` and on the largest `α`) and each row's `γ` are the certificate package's | stab-capture |
+| `captureA` | each of the 48 identities of the range `t_σ(W) ≤ 49/100` on cells and the 3 along `ρ = 3/5, 9/20, 3/10` has rational parameters equal to its row of [`D4Packing/StatementData/Capture.lean`](D4Packing/StatementData/Capture.lean) and rational coefficients passing the identity and bound test `CheckAC` | Proposition 5.3, the range `t_σ(W) ≤ 49/100` (Section D.6) | the 48 cells (their bounds on `t` and on the largest `α`) and each row's `γ` are the certificate package's | stab-capture |
 | `captureB` | on `[49/100, 1521/2500]`, `[1521/2500, 289/400]` and `[289/400, 3/4]` there are rational data of the range `49/100 ≤ t_σ(W) ≤ 3/4`: nonnegative weights and multipliers with the identity and the weighted row-sum bound | Proposition 5.3, the range `49/100 ≤ t_σ(W) ≤ 3/4` (Section D.6) | none | stab-capture |
-| `cover26` | there are lists `R_1, …, R_12` of integer `12 × 12` matrices, `R_1` containing `[2]`, whose steps pass the level test at `E₀ = 13/50` and cap `891/1024`, and every matrix of `R_12` is, after a permutation and sign changes, one of the 28 patterns of `Bridge/Classes.lean` | Lemma D.6, first covering statement | the clause of Lemma D.6 that one pattern is the Gram matrix of 12 roots is not part of the field | stab-c26 |
-| `cover18` | the same at `E₀ = 18/100` for the 4 patterns of `Bridge/Classes18.lean` | Lemma D.6, second covering statement | the 4 patterns are a separate list, not shown here to be four of the 28 | stab-c26 |
-| `tri9` | the grid test of (D.3) for `m = 9` nearly antipodal pairs and `n = 6` unmatched points, with the 13 terms of `Bridge/TriDefs.lean` and grid width `1/8000`, passes with bound `1.5991602`: Chebyshev bounds for the second derivatives exist, and every compatible choice of grid cells gives at least `1.5991602` | Section D.2, (D.3); table of Appendix D | the bound is the certificate package's (the paper prints `1.59`, rounded down); (D.3) is used with its first family only and `2 ≤ m ≤ 11`, a narrower test than the paper's | stab-bridge |
+| `cover26` | there are lists `R_1, …, R_12` of integer `12 × 12` matrices, `R_1` containing `[2]`, whose steps pass the level test at `E₀ = 13/50` and cap `891/1024`, and every matrix of `R_12` is, after a permutation and sign changes, one of the 28 patterns of [`D4Packing/StatementData/BridgeBoxes.lean`](D4Packing/StatementData/BridgeBoxes.lean#L854) | Lemma D.6, first covering statement | the clause of Lemma D.6 that one pattern is the Gram matrix of 12 roots is not part of the field | stab-c26 |
+| `cover18` | the same at `E₀ = 18/100` for the 4 patterns of [`D4Packing/StatementData/BridgeBoxes.lean`](D4Packing/StatementData/BridgeBoxes.lean#L895) | Lemma D.6, second covering statement | the 4 patterns are a separate list, not shown here to be four of the 28 | stab-c26 |
+| `tri9` | the grid test of (D.3) for `m = 9` nearly antipodal pairs and `n = 6` unmatched points, with the 13 terms of the triangle multipliers in `D4Packing/StatementDefs.lean` and grid width `1/8000`, passes with bound `1.5991602`: Chebyshev bounds for the second derivatives exist, and every compatible choice of grid cells gives at least `1.5991602` | Section D.2, (D.3); table of Appendix D | the bound is the certificate package's (the paper prints `1.59`, rounded down); (D.3) is used with its first family only and `2 ≤ m ≤ 11`, a narrower test than the paper's | stab-bridge |
 | `tri10` | the same for `m = 10`, `n = 4`, 11 terms, bound `1.4082434` | the same | the paper prints `1.40`; as `tri9` | stab-bridge |
 | `tri11` | the same for `m = 11`, `n = 2`, 11 terms, bound `1.0769207` | the same | the paper prints `1.07`; as `tri9` | stab-bridge |
-| `boxes` | for each of the 132 boxes `Σ ∈ [j/100, (j + 1)/100]`, `ε₁₀ ∈ [k/50, min((k + 1)/50, 13/100)]` (`0 ≤ j < 30`, `0 ≤ k < 7`, `4k ≤ j + 1`), the grid test of item (c) passes with the box's multipliers, gap and cap from `Bridge/BoxData.lean` and bound `1.1184144` | Section D.5, item (c); Section D.6 | the bound and the box data are the certificate package's (the paper prints `1.11`); the ranges are narrowed from `[0, 13/100]` rather than from those of item (b), and the test is no weaker | stab-cover |
+| `boxes` | for each of the 132 boxes `Σ ∈ [j/100, (j + 1)/100]`, `ε₁₀ ∈ [k/50, min((k + 1)/50, 13/100)]` (`0 ≤ j < 30`, `0 ≤ k < 7`, `4k ≤ j + 1`), the grid test of item (c) passes with the box's multipliers, gap and cap from `D4Packing/StatementData/BridgeBoxes.lean` and bound `1.1184144` | Section D.5, item (c); Section D.6 | the bound and the box data are the certificate package's (the paper prints `1.11`); the ranges are narrowed from `[0, 13/100]` rather than from those of item (b), and the test is no weaker | stab-cover |
 | `lines` | for the row `c = 2458/4096`, `b = 26/100` with the 28 patterns and `X = 0.573281`, and the rows `c = 3564/4096`, `b = n/100`, `n ∈ {7, 10, …, 17}`, with the 4 patterns at `18/100`, every pattern has a rational certificate: a Lagrangian bound (D.5) above `b`, or a half-frame with the line-table inequality at most `X + 10⁻⁶`, or the Gram matrix of a half-frame with `b ≤ X + 10⁻⁶` | Section D.6, line tables | the values `X` and the allowance `10⁻⁶` are the certificate package's | stab-cover |
 | `exclusions` | each of the six gaps `13/50` at `Σ̄ = 1/25`, `23/100` at `1/20`, `21/100` at `3/50`, `19/100` at `17/200`, `9/50` at `19/200`, `2/25` at `23/100` (all at `R² = 3/4`) has a cap allowed by Lemma D.2, a rational `t ≤ t₀`, and for each of the 28 patterns a half-frame with that Gram matrix or a Lagrangian bound (D.5) above the gap with defect and far cuts | Section D.6, gaps by exclusion | defect cuts are narrower than the paper's (no index with `L_ij = 0`) | stab-cover |
-| `lo`, `hi`, `top` | the texts `data/slices/programme.txt` and `lo.txt` (`hi.txt`, `top.txt`) decode to a level-two certificate with `lo + hi = φ` and `V_CERT ≤ V`, for `(φ, V) = (17/5, 2)`, `(89/10, 25/2)`, `(154/5, 150)`, whose blocks are positive definite and whose weights are allowed | Proposition 5.7 | the texts are the certificate package's | stab-slices |
+| `lo`, `hi`, `top` | the texts `data/slices/programme.txt` and `data/slices/lo.txt` (`data/slices/hi.txt`, `data/slices/top.txt`) decode to a level-two certificate with `lo + hi = φ` and `V_CERT ≤ V`, for `(φ, V) = (17/5, 2)`, `(89/10, 25/2)`, `(154/5, 150)`, whose blocks are positive definite and whose weights are allowed | Proposition 5.7 | the texts are the certificate package's | stab-slices |
 
 ## `a.cases`
 

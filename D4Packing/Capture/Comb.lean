@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 
 /-!
 # Counting over increasing tuples
@@ -205,8 +205,8 @@ theorem s3_pairs (g : Fin n → Fin n → ℝ) :
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
   by_cases hab : a < b
-  · rw [if_pos hab, count_ne2 a b (ne_of_lt hab)]; ring
-  · rw [if_neg hab]; ring
+  · rw [ite_eq_left hab, count_ne2 a b (ne_of_lt hab)]; ring
+  · rw [ite_eq_right hab]; ring
 
 /-! ### Each triple lies in `n − 3` quadruples -/
 
@@ -245,9 +245,9 @@ theorem s4_triples (H : Fin n → Fin n → Fin n → ℝ) :
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
   by_cases h : a < b ∧ b < c
-  · rw [if_pos h, count_ne3 a b c (ne_of_lt h.1) (ne_of_lt (h.1.trans h.2)) (ne_of_lt h.2)]
+  · rw [ite_eq_left h, count_ne3 a b c (ne_of_lt h.1) (ne_of_lt (h.1.trans h.2)) (ne_of_lt h.2)]
     ring
-  · rw [if_neg h]; ring
+  · rw [ite_eq_right h]; ring
 
 end Comb
 end D4Packing.Capture

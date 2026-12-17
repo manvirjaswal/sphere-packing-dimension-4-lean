@@ -98,7 +98,7 @@ theorem dirFrac_flag (hk : 3 ≤ k) :
   rw [← qI_zero (x := x) a, flag_eq_flagS, dirFrac_flagS H]
   simp only [hK]
   unfold Ωform IΩ Dfun
-  rw [if_neg (by omega), if_neg (by omega), n01, n12, n23, n34]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), n01, n12, n23, n34]
   ring
 
 end Hyp

@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.SliceKernel.Certificates.AsmLemmas
 import D4Packing.SliceKernel.Certificates.Certificate
 import D4Packing.SliceKernel.Certificates.ToSlices
@@ -129,7 +129,7 @@ theorem Zfr_rule1 (p : Fin k → R4) (l1 l2 : ℕ) (t : Tup) (ft : TupFacts l1 l
   | single i =>
     have hi1 : t.i = 1 := hi
     obtain ⟨hl2, hk0⟩ := ft.h1 hi1
-    simp only [e1, e2, toS, colA, colB, sub_self, dfac, if_pos hi1]
+    simp only [e1, e2, toS, colA, colB, sub_self, dfac, ite_eq_left hi1]
     rw [two_smul_eq, Zfr_smul1, hl2, hk0]
     simp
   | pair i j =>
@@ -146,7 +146,7 @@ theorem Zfr_rule2 (p : Fin k → R4) (l1 l2 : ℕ) (t' : Tup) (ft : TupFacts l1 
   | single i =>
     have hi1 : t'.i = 1 := hi
     obtain ⟨hl2, hk0⟩ := ft.h1 hi1
-    simp only [e1, e2, toS, colA, colB, sub_self, dfac, if_pos hi1]
+    simp only [e1, e2, toS, colA, colB, sub_self, dfac, ite_eq_left hi1]
     rw [two_smul_eq, Zfr_smul3, hl2, hk0]
     simp
   | pair i j =>
@@ -163,22 +163,22 @@ theorem ruleEntry_eq (hZ : ZonalFilesAgree) (p : Fin k → R4) (g : Fin k → Fi
   by_cases e1' : J1 = .empty
   · subst e1'
     have hti : t.i ≠ 0 := fun h0 => hl (ft.h0 h0)
-    rw [ruleEntry, if_neg (fun h => hti h.1),
+    rw [ruleEntry, ite_eq_right (fun h => hti h.1),
         Z_ne_sz_left _ _ _ _ _ _ (by simpa [toS, sz] using hti), mul_zero]
   by_cases e2' : J2 = .empty
   · subst e2'
     have hti : t'.i ≠ 0 := fun h0 => hl (ft'.h0 h0)
-    rw [ruleEntry, if_neg (fun h => hti h.2),
+    rw [ruleEntry, ite_eq_right (fun h => hti h.2),
         Z_ne_sz_right _ _ _ _ _ _ (by simpa [toS, sz] using hti), mul_zero]
   by_cases hi : t.i = J1.card ∧ t'.i = J2.card
-  · rw [ruleEntry, if_pos hi, uRule_0, uRule_1,
+  · rw [ruleEntry, ite_eq_left hi, uRule_0, uRule_1,
       zRule_eq hZ p g hg hp l1 l2 t t' ft ft' J1 J2 e1' e2',
       Zfr_rule1 p l1 l2 t ft _ J1 e1' hi.1, Zfr_rule2 p l1 l2 t' ft' _ J2 e2' hi.2,
       selfG_pow p g hg hp t J1 e1', selfG_pow p g hg hp t' J2 e2',
       Z_nonempty l1 l2 t t' _ _ (toS_ne p J1 e1') (toS_ne p J2 e2') (by rw [sz_toS]; exact hi.1)
         (by rw [sz_toS]; exact hi.2)]
     ring
-  · rw [ruleEntry, if_neg hi]
+  · rw [ruleEntry, ite_eq_right hi]
     by_cases h1 : t.i = J1.card
     · have h2 : t'.i ≠ J2.card := fun h2 => hi ⟨h1, h2⟩
       rw [Z_ne_sz_right _ _ _ _ _ _ (by rw [sz_toS]; exact h2), mul_zero]
@@ -311,8 +311,7 @@ theorem matches_of_checks (hZ : ZonalFilesAgree) (C : SliceCertSem) (D : CertBlo
     have hg : ∀ i j : Fin 2, gram2 (dot x y) i j = dot (![x, y] i) (![x, y] j) := fun i j => by
       fin_cases i <;> fin_cases j <;> simp [gram2, hx, hy, dot_comm]
     rw [hC.A2, ruleA2_2]
-    simp only [ruleK_eq hZ D _ _ hg hp, toS, k2p, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+    simp only [ruleK_eq hZ D _ _ hg hp, toS, k2p, Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [hS (.pair x y) .empty, hS (.single y) (.single x), hS (.pair x y) (.single x),
       hS (.pair x y) (.single y)]
     ring

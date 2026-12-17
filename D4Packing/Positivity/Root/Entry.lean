@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Positivity.Zonal.Tensor
 
 /-!
@@ -68,7 +68,7 @@ theorem S_apply_of_n0 (k : ℕ) (s t : W k) (h : n0 t = n0 s) :
 theorem S_apply_of_ne (k : ℕ) (s t : W k) (h : n0 t ≠ n0 s) : S k s t = 0 := by
   rw [S_apply]
   refine Finset.sum_eq_zero fun π _ => ?_
-  rw [if_neg]
+  rw [ite_eq_right]
   intro hπ
   apply h
   rw [← hπ, n0_comp]
@@ -105,12 +105,12 @@ theorem entry_s0 (k : ℕ) (g : Matrix (Fin 2) (Fin 2) ℂ) :
       S (k + k) (s0 k) t = if n0 t = k then ((k.factorial : ℂ)) ^ 2 else 0 := by
     intro t
     by_cases h : n0 t = k
-    · rw [if_pos h, S_apply_of_n0 (k + k) (s0 k) t (by rw [h, n0_s0]), n0_s0]
+    · rw [ite_eq_left h, S_apply_of_n0 (k + k) (s0 k) t (by rw [h, n0_s0]), n0_s0]
       have e : k + k - k = k := by omega
       rw [e]
       push_cast
       ring
-    · rw [if_neg h, S_apply_of_ne (k + k) (s0 k) t (by rw [n0_s0]; exact h)]
+    · rw [ite_eq_right h, S_apply_of_ne (k + k) (s0 k) t (by rw [n0_s0]; exact h)]
   obtain ⟨F2, hF2⟩ : ∃ F2 : ℕ → ℕ → ℂ, F2 = fun m1 m2 =>
       (if m1 + m2 = k then ((k.factorial : ℂ)) ^ 2 else 0) *
         ((g 0 0 ^ m1 * g 1 0 ^ (k - m1)) * (g 0 1 ^ m2 * g 1 1 ^ (k - m2))) := ⟨_, rfl⟩
@@ -134,11 +134,11 @@ theorem entry_s0 (k : ℕ) (g : Matrix (Fin 2) (Fin 2) ℂ) :
   rw [Finset.sum_eq_single (k - m)]
   · have e1 : m + (k - m) = k := by omega
     have e2 : k - (k - m) = m := by omega
-    simp only [hF2, e1, e2, if_true, Nat.choose_symm hm']
+    simp only [hF2, e1, e2, ite_true, Nat.choose_symm hm']
     ring
   · intro m2 _ hne
     have e : ¬ m + m2 = k := by omega
-    simp only [hF2, e, if_false, mul_zero, zero_mul]
+    simp only [hF2, e, ite_false, mul_zero, zero_mul]
   · intro h
     exact absurd (Finset.mem_range.mpr (by omega)) h
 

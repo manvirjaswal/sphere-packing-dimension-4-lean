@@ -79,7 +79,7 @@ least `2` have norms `s_i = |y_i| ∈ [2, I]` and `|y_*| ∈ [2, R]`, then `Σ_{
 (`ū` is `h`; the hypotheses `N ≥ 1`, `2 < I`, `ū > 0` and `a > 0` are not used.) -/
 theorem lem_pole (N : ℕ) (_hN : 1 ≤ N) (I R d h a b : ℝ) (_hI2 : 2 < I) (hI : I ≤ 2.64)
     (hR2 : 2 ≤ R)
-    (hR : R ≤ 2.64) (hd : 0 < d) (_hh : 0 < h) (_ha : 0 < a) (hb : 0 < b)
+    (_hR : R ≤ 2.64) (hd : 0 < d) (_hh : 0 < h) (_ha : 0 < a) (hb : 0 < b)
     (P1 : min d (I - 2) ≤ h * d) (P2 : 1 ≤ (N : ℝ) * h) (P3 : d / 4 ≤ a)
     (P4 : d * (1 + (4 - R ^ 2) / (2 * (2 + min d (I - 2)))) ≤ 2 * R * b)
     (hno : ¬ Pole25Sol N h a b R)
@@ -88,7 +88,7 @@ theorem lem_pole (N : ℕ) (_hN : 1 ≤ N) (I R d h a b : ℝ) (_hI2 : 2 < I) (h
     (hy : ∀ i, 2 ≤ ‖y i‖ ∧ ‖y i‖ ≤ I) (hys : 2 ≤ ‖ys‖ ∧ ‖ys‖ ≤ R) :
     d < ∑ i, (‖y i‖ - 2) := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   set δ : Fin N → ℝ := fun i => ‖y i‖ - 2 with hδdef
   have hδ0 : ∀ i, 0 ≤ δ i := fun i => by simp only [hδdef]; linarith [(hy i).1]
   have hδm : ∀ i, δ i ≤ min d (I - 2) := fun i =>

@@ -37,8 +37,8 @@ lemma pw4 (a b c d : Fin n) (X : ℝ) :
     rcases lt_trichotomy b.val d.val with h2 | h2 | h2 <;>
     rcases lt_trichotomy b.val c.val with h3 | h3 | h3 <;>
     rcases lt_trichotomy a.val d.val with h4 | h4 | h4 <;>
-    first | omega | simp (disch := omega) only [if_pos, if_neg, add_zero, zero_add]
-  · simp (disch := omega) only [if_neg, add_zero]
+    first | omega | simp (disch := omega) only [ite_eq_left, ite_eq_right, add_zero, zero_add]
+  · simp (disch := omega) only [ite_eq_right, add_zero]
 
 lemma pD (u v : Fin n → Fin n → ℝ) :
     (∑ a, ∑ b, ∑ c, ∑ d, if d = b ∧ c = a ∧ a < b then u a b * v c d else 0) =
@@ -118,7 +118,7 @@ theorem s2_mul_s2 (u v : Fin n → Fin n → ℝ) :
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
       Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
     by_cases h1 : a < b <;> by_cases h2 : c < d <;>
-      simp only [h1, h2, and_self, and_false, false_and, if_true, if_false, ite_true, ite_false,
+      simp only [h1, h2, and_self, and_false, false_and, ite_true, ite_false,
         mul_zero, zero_mul]
   rw [h0]
   simp only [pw4 _ _ _ _ (u _ _ * v _ _), Finset.sum_add_distrib]

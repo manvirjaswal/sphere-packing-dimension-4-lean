@@ -3,7 +3,8 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Chebyshev
+import D4Packing.StatementDefs
 import D4Packing.Rigidity.RootMoments
 
 /-!
@@ -159,14 +160,14 @@ lemma edgeSum_prod_le (α : Fin 24 → ℝ) (hα : ∀ i, 0 ≤ α i) :
         else 0) := by
       intro j; split_ifs <;> simp
     simp only [h2]
-    rw [Finset.sum_sub_distrib, Finset.sum_ite_eq, if_pos (Finset.mem_univ i)]
+    rw [Finset.sum_sub_distrib, Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ i)]
     ring
   rw [h1]
   refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
   by_cases hij : i = j
   · subst hij
     simp [adjZ_irrefl i]
-  · simp only [if_neg hij]
+  · simp only [ite_eq_right hij]
     split_ifs
     · exact le_refl _
     · exact mul_nonneg (hα i) (hα j)
@@ -273,11 +274,11 @@ theorem stress_ineq (v : Fin 24 → Fin 4 → ℝ) :
     set c3 := sub c2 j with hc3
     set c4 := sub c3 c2 with hc4
     set c5 := sub c4 c3 with hc5
-    have p1 : phi (i, j) = (j, c2) := by simp only [phi, if_pos h, hc2]
-    have p2 : phi (j, c2) = (c2, c3) := by simp only [phi, if_pos h1, hc3]
-    have p3 : phi (c2, c3) = (c3, c4) := by simp only [phi, if_pos h2, hc4]
-    have p4 : phi (c3, c4) = (c4, c5) := by simp only [phi, if_pos h3, hc5]
-    have p5 : phi (c4, c5) = (c5, i) := by simp only [phi, if_pos h4, e6]
+    have p1 : phi (i, j) = (j, c2) := by simp only [phi, ite_eq_left h, hc2]
+    have p2 : phi (j, c2) = (c2, c3) := by simp only [phi, ite_eq_left h1, hc3]
+    have p3 : phi (c2, c3) = (c3, c4) := by simp only [phi, ite_eq_left h2, hc4]
+    have p4 : phi (c3, c4) = (c4, c5) := by simp only [phi, ite_eq_left h3, hc5]
+    have p5 : phi (c4, c5) = (c5, i) := by simp only [phi, ite_eq_left h4, e6]
     have q0 : phi^[0] (i, j) = (i, j) := rfl
     have q1 : phi^[1] (i, j) = (j, c2) := p1
     have q2 : phi^[2] (i, j) = (c2, c3) :=

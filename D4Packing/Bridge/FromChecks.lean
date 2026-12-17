@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Capture
 import D4Packing.Bridge.CoverInd
 
@@ -21,16 +21,6 @@ deposit's checker; it is a hypothesis here, not evaluated in Lean.
 
 namespace D4Packing.Bridge
 noncomputable section
-
-/-- The search of Lemma D.6 at `13/50`: the certificate of the search for the 28 patterns (`class2`,
-the entries doubled) at the bound `13/50` and the cap `891/1024 = 3564/4096` exists, with its level
-lists, eigenvalue enclosures, Lagrangian discards and signed permutations as `CoverCheck` states
-them (the test of the deposit's `c26_levels.py`). -/
-def C26CoverCheck : Prop := CoverCheck class2 (13 / 50)
-
-/-- The search of Lemma D.6 at `18/100`: the same for the 4 patterns `class18` at the bound `18/100`
-and the cap `891/1024`. -/
-def C18CoverCheck : Prop := CoverCheck class18 (18 / 100)
 
 theorem roundCover_c26 (h : C26CoverCheck) : RoundCover classM (13 / 50) := by
   have h1 := cover_sound class2 (13 / 50) h

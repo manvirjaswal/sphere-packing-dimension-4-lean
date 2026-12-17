@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Engine.Radial.Basic
 import D4Packing.Basic.Weight
 
@@ -22,28 +22,12 @@ open Finset Matrix D4Packing.PackingBounds
 
 /-! ## The setting of Section E.5 -/
 
-/-- Two classes, of `n0` and `n1` points, with half-norm intervals
-`[h̲_r, h̄_r] = [hlo r, hhi r]`. -/
-structure RadClasses where
-  n0 : ℕ
-  n1 : ℕ
-  hlo : Fin 2 → ℝ
-  hhi : Fin 2 → ℝ
 
 namespace RadClasses
 variable (C : RadClasses)
 
 /-- The intervals satisfy `[h̲_r, h̄_r] ⊂ [1, 1.32]` and `h̲_r < h̄_r`. -/
 def ok : Prop := ∀ r, 1 ≤ C.hlo r ∧ C.hlo r < C.hhi r ∧ C.hhi r ≤ 1.32
-
-/-- The number `n_r` of points of class `r`. -/
-def n (r : Fin 2) : ℕ := if r = 0 then C.n0 else C.n1
-
-/-- The points: class `0` indexed by `Fin n0`, class `1` (the outer points) by `Fin n1`. -/
-abbrev Pt := Fin C.n0 ⊕ Fin C.n1
-
-/-- The half-norm `h = h̲_r + ξ (h̄_r − h̲_r)` with coordinate `ξ` in class `r`. -/
-def hOf (r : Fin 2) (ξ : ℝ) : ℝ := C.hlo r + ξ * (C.hhi r - C.hlo r)
 
 /-- The coordinate `ξ = (h − h̲_r)/(h̄_r − h̲_r)` of the half-norm `h` in class `r`. -/
 noncomputable def xiOf (r : Fin 2) (h : ℝ) : ℝ := (h - C.hlo r) / (C.hhi r - C.hlo r)
@@ -57,75 +41,12 @@ def cls : C.Pt → Fin 2
   | Sum.inl _ => 0
   | Sum.inr _ => 1
 
-/-- The rank `i` of a point among the outer points: `0` in class `0`, and `i + 1` for the outer
-point labeled `i : Fin n1`. -/
-def rank : C.Pt → ℕ
-  | Sum.inl _ => 0
-  | Sum.inr i => i.val + 1
-
-/-- The index set of `β ∈ ℝ^{1+2m}`: `none` is the reserved coordinate `0`, and `some (r, j)` is
-entry `j + 1` of block `r`. -/
-abbrev I0 (m : ℕ) := Option (Fin 2 × Fin m)
-/-- The index set of `α̃ ∈ ℝ^{2m+2}`: `(r, j)` is entry `j` of block `r`, for `j = 0, …, m`. -/
-abbrev I1 (m : ℕ) := Fin 2 × Fin (m + 1)
-
-/-- The unit vector `e` of the coordinate `0`. -/
-def eV (m : ℕ) : I0 m → ℝ := fun i => if i = none then 1 else 0
-
-/-- The vector `β_y`, with the entries `(ξ − r)^k`, `k = 1, …, m`, in block `r` and zero
-elsewhere. -/
-def betaV (m : ℕ) (r : Fin 2) (ξ : ℝ) : I0 m → ℝ
-  | none => 0
-  | some p => if p.1 = r then (ξ - (r.val : ℝ)) ^ (p.2.val + 1) else 0
-
-/-- The vector `α̃_y`, with the entries `(ξ − r)^k`, `k = 0, …, m`, in block `r` and zero
-elsewhere. -/
-def alphaV (m : ℕ) (r : Fin 2) (ξ : ℝ) : I1 m → ℝ :=
-  fun p => if p.1 = r then (ξ - (r.val : ℝ)) ^ p.2.val else 0
-
-/-- A radial certificate: matrices `M₀` of size `1 + 2m` and `M_k` of size `2m + 2` for
-`1 ≤ k ≤ k_max`, functions `f_rl(ξ)` (polynomials in the paper), and numbers `β*_i` and `ε_τ` for
-the three types of pairs (positive semidefiniteness is `RadCert.psd`). -/
-structure RadCert (m : ℕ) where
-  kmax : ℕ
-  M0 : Matrix (I0 m) (I0 m) ℝ
-  M : ℕ → Matrix (I1 m) (I1 m) ℝ
-  f : Fin 2 → Fin 2 → ℝ → ℝ
-  bstar : ℕ → ℝ
-  eps00 : ℝ
-  eps01 : ℝ
-  eps11 : ℝ
-
 namespace RadCert
 variable {m : ℕ} (R : RadCert m)
-
-/-- The number `ε_rl = ε_τ` of the type `τ = {r, l}`. -/
-def eps (r l : Fin 2) : ℝ :=
-    if r = 0 ∧ l = 0 then R.eps00 else if r = 1 ∧ l = 1 then R.eps11 else R.eps01
-
-/-- The matrices `M₀` and `M_k`, `1 ≤ k ≤ k_max`, are positive semidefinite. -/
-def psd : Prop := R.M0.PosSemidef ∧ ∀ k ∈ Icc 1 R.kmax, (R.M k).PosSemidef
 
 end RadCert
 
 variable {m : ℕ}
-
-/-- The one-point row `R_r(ξ)` of Section E.5 for a point of rank `i`, with a function `K` in place
-of `K₁`. -/
-def rowD (C : RadClasses) (R : RadCert m) (K : ℝ → ℝ) (r : Fin 2) (i : ℕ) (ξ : ℝ) : ℝ :=
-  K (2 * C.hOf r ξ) + 2 * (eV m ⬝ᵥ (R.M0 *ᵥ betaV m r ξ)) + betaV m r ξ ⬝ᵥ (R.M0 *ᵥ betaV m r ξ)
-    + ∑ k ∈ Icc 1 R.kmax, alphaV m r ξ ⬝ᵥ (R.M k *ᵥ alphaV m r ξ)
-    + 2 * ∑ l : Fin 2, ((C.n l : ℝ) - if l = r then 1 else 0) * R.f r l ξ - R.bstar i
-
-/-- The pair row `R_rl(ξ, ξ', x)` of Section E.5. -/
-noncomputable def rowP (R : RadCert m) (r l : Fin 2) (ξ ξ' x : ℝ) : ℝ :=
-  betaV m r ξ ⬝ᵥ (R.M0 *ᵥ betaV m l ξ')
-    + ∑ k ∈ Icc 1 R.kmax, Zk k x * (alphaV m r ξ ⬝ᵥ (R.M k *ᵥ alphaV m l ξ'))
-    - R.f r l ξ - R.f l r ξ' - R.eps r l
-
-/-- The bound `(h² + h'² − 1)/(2hh')` that separation gives on the cosine at half-norms `h`,
-`h'`. -/
-noncomputable def kappaH (h h' : ℝ) : ℝ := (h ^ 2 + h' ^ 2 - 1) / (2 * h * h')
 
 /-- The direction `y/|y|` of a point. -/
 noncomputable def unitv (y : E4) : E4 := ‖y‖⁻¹ • y
@@ -210,8 +131,7 @@ theorem sum_eps (R : RadCert m) :
       = (C.n0 : ℝ) * R.eps (cls a) 0 + (C.n1 : ℝ) * R.eps (cls a) 1 - R.eps (cls a) (cls a) := by
     intro a
     rw [Finset.sum_erase_eq_sub (mem_univ a), sum_cls C (fun l => R.eps (cls a) l)]
-  simp only [h, Fintype.sum_sum_type, cls, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, epsTotal,
+  simp only [Fintype.sum_sum_type, cls, epsTotal,
         Nat.cast_choose_two,
     RadCert.eps]
   norm_num

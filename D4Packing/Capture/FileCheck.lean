@@ -3,66 +3,20 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.Weights
 
 /-!
-# The check of a level-two certificate as finite conditions on its files
+# Soundness of the coefficient check for a level-two certificate
 
-`SliceCoeffCheck p c` lists the checks of a certificate of Proposition 5.7 (Section D.6), each as a
-statement about the decoded program `p` and certificate `c`:
-* the four cells of the pairs are `[−1, −3/4]`, `[−3/4, −1/4]`, `[−1/4, 1/4]`, `[1/4, a]`;
-* every block passes the test of positive definiteness (`DomTest`): the kernel blocks `irrep λ` at
-  their sizes, the blocks on pairs at sizes 9 and 8, and the multiplier blocks at their stored size,
-  which equals the length of every vector;
-* every multiplier weight `w` passes `WeightOK`: `w = 0` or `w = c·g` with `c ≥ 0` and `g` an
-  allowed polynomial;
-* `λ_Ω ≥ 0`;
-* `K(∅, ∅) + 24ε̄_1 + 276ε̄_2 + 2024ε̄_3 + 10626ε̄_4 ≤ V_CERT`, where `ε̄_k` is the sum of the
-  absolute values of the coefficients of the residual `r_k`, the residual on pairs taken on each
-  cell in the coordinate of that cell and `ε̄_2` the largest of the four.
-
-`sem_of_coeff` proves that these give the checks `SliceCheckSem`, and `fileCheck_of_coeff` gives the
-positive definiteness that the kernel step needs (`posDef_scaled`).
+The finite rational conditions in `SliceCoeffCheck` imply the real certificate check
+`SliceFileCheck`. Both conditions are defined in `D4Packing.StatementDefs`.
 -/
 
 namespace D4Packing.Capture.Files
 
 open MvPolynomial SA Matrix D4Packing.SlicePolynomials
 open scoped RealInnerProductSpace
-
-/-- The residual `r₁` as a polynomial in one dummy variable, whose value at `0` is `r1Q`. -/
-noncomputable def r1P (p : Prog) (c : Cert) : MvPolynomial (Fin 1) ℚ :=
-  -(C (ruleA2_1G c.toQ (gram1G : Fin 1 → Fin 1 → ℚ)) + sosFam p c 1 [X 0])
-
-/-- The four cells `[−1, −3/4]`, `[−3/4, −1/4]`, `[−1/4, 1/4]`, `[1/4, a]` of the sums of squares on
-pairs. -/
-def cellsStd : List (ℚ × ℚ) := [(-1, -3/4), (-3/4, -1/4), (-1/4, 1/4), (1/4, 1003/2000)]
-
-/-- The check of a level-two certificate of Proposition 5.7 on its decoded files. -/
-structure SliceCoeffCheck (p : Prog) (c : Cert) : Prop where
-  /-- The four cells of the pairs are the standard ones. -/
-  cells : c.cells = cellsStd
-  /-- The blocks of the sums of squares on pairs are positive definite. -/
-  pairPD : ∀ ci, 1 ≤ ci → ci ≤ 4 → BlockPD (c.block s!"pair {ci} 1") 9 ∧
-    BlockPD (c.block s!"pair {ci} 2") 8
-  /-- The multiplier blocks are positive definite, of the length of their vectors. -/
-  multPD : ∀ m ∈ p.mults, ∀ wv ∈ m.parts,
-    wv.2.length = (c.block m.name).size ∧ BlockPD (c.block m.name) (c.block m.name).size
-  /-- The weights of the multipliers on singletons are allowed. -/
-  w1 : ∀ m ∈ p.mults, m.fam = 1 → ∀ wv ∈ m.parts, WeightOK allowed1 (pevP1 wv.1)
-  /-- The weights of the multipliers on triples are allowed. -/
-  w3 : ∀ m ∈ p.mults, m.fam = 3 → ∀ wv ∈ m.parts, WeightOK allowed3 (pevP3 wv.1)
-  /-- The weights of the multipliers on quadruples are allowed. -/
-  w4 : ∀ m ∈ p.mults, m.fam = 4 → ∀ wv ∈ m.parts, WeightOK allowed4 (pevP4 wv.1)
-  /-- The kernel blocks `irrep λ`, `λ ≠ (0, 0)`, are positive definite. -/
-  kerPD : ∀ l ∈ lamS, BlockPD (c.block s!"irrep {l.1} {l.2}") (lenL l)
-  /-- The reduced trivial block `D̂` is positive definite. -/
-  trivPD : BlockPD (c.block "irrep 0 0") 10
-  /-- `λ_Ω ≥ 0`. -/
-  lam : 0 ≤ c.lamW
-  /-- `K(∅, ∅) + 24ε̄_1 + 276ε̄_2 + 2024ε̄_3 + 10626ε̄_4 ≤ V_CERT`. -/
-  vb : -48 * c.toQ.b 0 + 24 * l1 (r1P p c) + 276 * eps2 p c + 2024 * eps3 p c +
-      10626 * eps4 p c ≤ c.vcert
 
 /-! ### Pieces -/
 
@@ -101,8 +55,7 @@ lemma cell_eq_true (c : Cert) (hc : c.cells = cellsStd) (x : ℝ) (h1 : -1 ≤ x
   rw [hc]
   unfold cellOfR capA at *
   split_ifs with ha hb hd <;> simp [cellsStd] <;> norm_num <;>
-    first | (constructor <;> linarith) | linarith | skip
-  all_goals (try constructor) <;> (try linarith) <;> (try norm_num) <;> linarith
+    constructor <;> linarith
 
 lemma sosPair_nonneg (c : Cert) (ci : Nat)
     (h : BlockPD (c.block s!"pair {ci} 1") 9 ∧ BlockPD (c.block s!"pair {ci} 2") 8)
@@ -217,11 +170,6 @@ lemma posDef_scaled (B : Array (Array Int)) (n : Nat) (h : BlockPD B n) (d : ℚ
   ext i j
   simp [symMat, mul_comm]
 
-/-- The check of a level-two certificate of Proposition 5.7 from the literal text of its two files:
-they decode, `lo + hi = φ`, `V_CERT ≤ V`, and `SliceCoeffCheck` holds. -/
-def SliceFileCoeff (prog cert : String) (phi V : ℚ) : Prop :=
-  ∃ p c, decodeProg prog = some p ∧ decodeCert cert = some c ∧ c.lo + c.hi = phi ∧ c.vcert ≤ V ∧
-    SliceCoeffCheck p c
 
 theorem fileCheck_of_coeff {prog cert : String} {phi V : ℚ} (h : SliceFileCoeff prog cert phi V) :
     ∃ V' ≤ V, SliceFileCheck prog cert phi V' := by

@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Positivity.Zonal.Quat
 
 /-!
@@ -162,7 +162,7 @@ theorem special_diag (H : Matrix (Fin 2) (Fin 2) ℂ) (hH : H.IsHermitian) (htr 
     revert i
     refine Fin.forall_fin_two.mpr ⟨by simp, ?_⟩
     rw [hr1]
-    simp only [Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.head_cons, Matrix.cons_val_fin_one]
+    simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one]
     linear_combination (-((r 0 : ℝ) : ℂ)) * hδ
   refine ⟨U * D1, r 0, ?_, ?_, ?_, ?_⟩
   · rw [Matrix.conjTranspose_mul, hD1c, Matrix.mul_assoc, ← Matrix.mul_assoc U.conjTranspose, hU2,

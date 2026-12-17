@@ -65,7 +65,7 @@ theorem bi_X (i : I4) : Bi (if i.val < 2 then 1 else 0) (if i.val < 2 then 0 els
   intro d h
   rw [support_X, mem_singleton] at h
   subst d
-  fin_cases i <;> simp [Finsupp.single_apply]
+  fin_cases i <;> simp []
 
 theorem bi_gen (h m k : ℕ) (hk : k ≤ m) (a b : R4) :
     Bi (m+2*h) m (gen h m k a b) := by
@@ -97,7 +97,7 @@ theorem fp_bi (hf : Bi r m f) (g : P4) :
       fac (mon r m i j) * f.coeff (mon r m i j) * g.coeff (mon r m i j) := by
   let M (p : ℕ × ℕ) := mon r m p.1 p.2
   have e (p : ℕ × ℕ) : (M p) 0 = p.1 ∧ (M p) 3 = p.2 := by
-    simp [M, mon, Finsupp.single_apply]
+    simp [M, mon]
   have hinj : Function.Injective M := by
     intro p q hp
     apply Prod.ext
@@ -111,7 +111,7 @@ theorem fp_bi (hf : Bi r m f) (g : P4) :
       omega
     · apply Finsupp.ext
       intro i
-      fin_cases i <;> simp [M, mon, Finsupp.single_apply] <;> omega
+      fin_cases i <;> simp [M, mon] <;> omega
   rw [fp_on f g sub, sum_image hinj.injOn, Finset.sum_product]
 
 /-- `2^m / (2(m+1) · m! · (r+1)!)`. -/

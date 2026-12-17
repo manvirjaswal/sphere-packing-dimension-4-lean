@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Roots
 import D4Packing.Bridge.Matching
 import D4Packing.Bridge.Inputs
@@ -24,7 +24,7 @@ open Finset
 theorem lem_farerror (hcap : PropCapture) (W : Fin 24 → E4) (hW : IsCode (318 / 625) W)
     (hfar : Far W) (σ : Equiv.Perm (Fin 24)) (Q : O4) : 3 / 4 < err W σ Q := by
   by_contra h
-  push_neg at h
+  push Not at h
   have h1 : tsig W σ ≤ 3 / 4 := (tsig_le_err W σ Q).trans h
   have h2 := hcap W σ hW.unit
     (fun i j hadj => hW.cap i j (fun e => hadj.ne (by rw [e]))) h1
@@ -50,10 +50,10 @@ theorem sigma_eq_half_sum {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (π : 
   have hrow : ∀ i, ∑ j, f i j = 1 + inner ℝ (W i) (W (π i)) := fun i => by
     rw [Finset.sum_eq_single (π i)]
     · simp only [hf]
-      exact if_pos (hπ i)
+      exact ite_eq_left (hπ i)
     · intro j _ hj
       simp only [hf]
-      exact if_neg (fun hs => hj (strong_unique hW hs (hπ i)))
+      exact ite_eq_right (fun hs => hj (strong_unique hW hs (hπ i)))
     · intro hn; exact absurd (Finset.mem_univ _) hn
   rw [Finset.sum_congr rfl fun i _ => hrow i, Finset.sum_congr rfl fun i _ => hdiag i] at h
   simp only [Finset.sum_const_zero, add_zero] at h

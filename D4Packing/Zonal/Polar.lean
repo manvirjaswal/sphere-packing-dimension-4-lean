@@ -43,9 +43,8 @@ theorem shape_quad (r s t : ℂ) (Q : Two) :
     fin_cases i <;> fin_cases j <;> simp [assemble]
   · intro i
     fin_cases i <;>
-      simp [shape, map_ofNat, assemble, Fin.sum_univ_four, pderiv_mul, pderiv_pow, pderiv_X,
-        Pi.single_apply] <;> ring
-  · simp [shape, Fin.sum_univ_four, pderiv_mul, pderiv_pow, pderiv_X, Pi.single_apply]
+      simp [shape, map_ofNat, assemble, Fin.sum_univ_four, pderiv_X] <;> ring
+  · simp [shape, Fin.sum_univ_four, pderiv_X, Pi.single_apply]
     ring
 
 theorem detP_eq {a b : R4} (h : dot a b = 0) :
@@ -86,7 +85,7 @@ theorem left_quad {a b : R4} (h : dot a b = 0) (z u : ℝ) :
       (z*(prodQ a b) 0 1) (spin (lin a b u))ᵀ) =
       shape (z*(prodQ a b) 0 1) (-2*z*(prodQ a b) 0 0)
         (-(z:ℂ)*(prodQ a b) 1 0) (spin (lin a b u))ᴴ := by
-    simp [shape, bar, e, map_ofNat] <;> ring
+    simp [shape, bar, e, map_ofNat]
   rw [eq]
   simpa [leftD, mul_assoc] using shape_quad (z*(prodQ a b) 0 1) (-2*z*(prodQ a b) 0 0)
     (-(z:ℂ)*(prodQ a b) 1 0) (spin (lin a b u))ᴴ

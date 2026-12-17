@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Cases.Pairs.EngineBridge
 import D4Packing.Cases.Pairs.Pair2624Weights
 import D4Packing.Cases.LemmaE2
@@ -19,27 +20,6 @@ The system for the slices of Table 4: the caps (E.2) of Lemma E.2 and the mark s
 namespace D4Packing.CasePairs
 
 open D4Packing.PackingBounds Real Finset D4Packing.Cases
-
-/-- The classes of (26,24): the 24 inner points (class 0) and the two outer points (class 1, indices
-24, 25). -/
-abbrev cls26 : Fin 26 → Fin 2 := cls2 (n := 26) 24
-
-/-- The index of the first outer point, the paper's point 25. -/
-def i24 : Fin 26 := ⟨24, by norm_num⟩
-/-- The index of the second outer point, the paper's point 26. -/
-def i25 : Fin 26 := ⟨25, by norm_num⟩
-
-/-- The mark set `𝒰_{ℓ₀,ℓ} = {0 ≤ u_i ≤ ū_{r_i}, Σ u_i = 1, min{u₂₅, u₂₆} ≥ ℓ₀, max{u₂₅, u₂₆} ≥ ℓ}`
-of the slices (the paper's points 25 and 26 are the indices 24 and 25). -/
-def Ufl (h : Fin 2 → ℝ) (ℓ0 ℓ : ℝ) : Set (Fin 26 → ℝ) :=
-  {u | ((∀ i, 0 ≤ u i ∧ u i ≤ h (cls26 i)) ∧ ∑ i, u i = 1) ∧ ℓ0 ≤ min (u i24) (u i25) ∧
-    ℓ ≤ max (u i24) (u i25)}
-
-/-- The caps (E.2): `β_rs(u, u') = b_rs + t − γ_rs (t − t_rs)₊` with `t = w_rs u + w_sr u'` and
-`t_rs = max{w_rs ū_r, w_sr ū_s}`. -/
-noncomputable def bentCap (h : Fin 2 → ℝ) (b w γ : Fin 2 → Fin 2 → ℝ) (r s : Fin 2)
-    (u u' : ℝ) : ℝ :=
-  bentRHS (b r s) (w r s * u + w s r * u') (γ r s) (tb h w r s)
 
 /-- A certificate of a slice of Table 4 (windows `[a_r, v_r]`, steps `d_r`, floors `ℓ₀`, `ℓ`): its
 `b_rs`, `w_rs`, `γ_rs`, `ū_r` satisfy (E.1) (`BentHyp`), `ū_r ≥ min{1, (v_r − a_r)/d_r}`, `ℓ ≤ ū₁`
@@ -84,18 +64,11 @@ theorem bent_excl {a v d : Fin 2 → ℝ} {ℓ0 ℓ : ℝ} (C : BentCert a v d �
 
 /-! ### The windows and steps of the slices -/
 
-/-- The lower window ends `a = (2, 2.115)` of the slices. -/
-noncomputable def aSl : Fin 2 → ℝ := f2 2 2.115
-/-- The upper window ends `v = (2.11525, q₁)` of the slices. -/
-noncomputable def vSl (q1 : ℝ) : Fin 2 → ℝ := f2 2.11525 q1
-/-- The steps `d_r = (v_r − a_r)T/(Γ(a_r) − Γ(v_r))`, `T = 2Γ(2.115) + σ`, of Lemma E.2 (c) (i). -/
-noncomputable def dSl (Γ : ℝ → ℝ) (σ q1 : ℝ) (r : Fin 2) : ℝ :=
-  (vSl q1 r - aSl r) * (2 * Γ 2.115 + σ) / (Γ (aSl r) - Γ (vSl q1 r))
 
 theorem cls26_lt {i : Fin 26} (h : i.val < 24) : cls26 i = 0 := by
-  show (if i.val < 24 then (0 : Fin 2) else 1) = 0; rw [if_pos h]
+  show (if i.val < 24 then (0 : Fin 2) else 1) = 0; rw [ite_eq_left h]
 theorem cls26_ge {i : Fin 26} (h : 24 ≤ i.val) : cls26 i = 1 := by
-  show (if i.val < 24 then (0 : Fin 2) else 1) = 1; rw [if_neg (by omega)]
+  show (if i.val < 24 then (0 : Fin 2) else 1) = 1; rw [ite_eq_right (by omega)]
 theorem cls26_24 : cls26 i24 = 1 := cls26_ge (by simp [i24])
 theorem cls26_25 : cls26 i25 = 1 := cls26_ge (by simp [i25])
 

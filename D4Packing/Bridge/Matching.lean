@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Defs
 
 /-!
@@ -47,7 +47,7 @@ theorem inner_gt_of_two_strong {x y v : E4} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1
   have hp1 : -1 ≤ p := neg_one_le_inner hx hv
   have hq1 : -1 ≤ q := neg_one_le_inner hy hv
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hp2 : 1 - p ^ 2 < 0.2431 := by nlinarith
   have hq2 : 1 - q ^ 2 < 0.2431 := by nlinarith
   have hp3 : 0 ≤ 1 - p ^ 2 := by nlinarith

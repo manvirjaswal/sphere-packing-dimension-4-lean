@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Marked.TwoClass.SmallForms
 import D4Packing.Marked.Defs
 import D4Packing.Marked.Conditions
@@ -43,12 +43,12 @@ theorem lem_global (S : System C ι) (k : ℕ) (hk : 1 ≤ k) (Q : Matrix S.Lab 
     apply Finset.sum_nonneg
     intro M _
     by_cases hM : 0 < S.h (S.cls M)
-    · rw [dif_pos hM]
+    · rw [dite_eq_left hM]
       apply mul_nonneg (hu M)
       have := D4Packing.Engine.lem_positivity_a x hx Q hQ
           (fun i => Pi.single (S.lab M hM i) (1 : ℝ)) k hk
       simpa only [single_form] using this
-    · rw [dif_neg hM]
+    · rw [dite_eq_right hM]
   · exact D4Packing.Engine.lem_positivity_a x hx Q hQ (S.pvec u) k hk
 
 /-- The step of the proof of Theorem 4.5 (b) that each term of a certificate is nonnegative on every
@@ -142,6 +142,7 @@ theorem neg_one_le_inner {a b : E4} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) : -1 �
   rw [ha, hb] at this
   linarith
 
+omit [Fintype C] in
 /-- The sets `𝒟_τ` of Appendix F (for marks without lower bounds) contain the cosines and marks of
 every pair or triple of type `τ` of every solution of (𝒮). -/
 theorem domains_cover (S : System C ι) (hS : S.MarksOK) (P : List (PairRow C))

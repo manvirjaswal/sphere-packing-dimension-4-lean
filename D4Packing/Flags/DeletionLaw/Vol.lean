@@ -33,6 +33,7 @@ theorem Wt_pos {v : ι → V4} (hS : ∃ q s, Face v q s) : 0 < Wt v := by
   have h2 := (M_posDef hF).det_pos
   positivity
 
+omit [DecidableEq ι] in
 /-- Deleting a site of a face with at least two sites leaves a face. -/
 theorem face_del' {v : ι → V4} (hS : ∃ q s, Face v q s) (h2 : 2 ≤ Fintype.card ι) (i : ι) :
     ∃ q s, Face (del v i) q s := by

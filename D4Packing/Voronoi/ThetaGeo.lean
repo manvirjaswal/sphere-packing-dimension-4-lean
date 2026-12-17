@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import D4Packing.Voronoi.ThetaInt
 import D4Packing.Voronoi.Cone
 import D4Packing.Voronoi.FlagDefs
@@ -144,7 +145,7 @@ theorem Ψ_coe (H : FaceData n0 e2 e3 e4) (c : Fin 3 → ℝ) :
   have e : (Ψ H c : perpSp n0) = (fbasis H).repr.symm (WithLp.toLp 2 c) := rfl
   rw [e, ← (fbasis H).sum_repr_symm, Fin.sum_univ_three]
   simp only [fbasis, OrthonormalBasis.coe_mk, fvec, Submodule.coe_add, Submodule.coe_smul,
-    PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons, smul_smul, div_eq_mul_inv]
 
 theorem norm_Ψ_sq (H : FaceData n0 e2 e3 e4) (c : Fin 3 → ℝ) :
@@ -204,7 +205,7 @@ theorem mem_cone_iff (H : FaceData n0 e2 e3 e4) (q1 : E4) (c : Fin 3 → ℝ) :
     rw [Ψ_coe]
     simp only [smul_add, smul_smul]
     abel
-  simp only [coneSet, mem_setOf_eq, hn, hv, faceF, mem_face_iff]
+  simp only [coneSet, mem_ofPred_eq, hn, hv, faceF, mem_face_iff]
   refine and_congr_right fun _ => exists_congr fun t => and_congr_right fun _ => ?_
   constructor
   · rintro ⟨L, M, N, h1, h2, h3, h4, he⟩
@@ -265,7 +266,7 @@ theorem preimage_cone (H : FaceData n0 e2 e3 e4) (q1 : E4) :
       refine ⟨_, ⟨hc0, div_nonneg h1 hLp.le, ?_, ?_, ?_⟩, hφ⟩
       · simp only [Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
         exact div_le_div_of_nonneg_right h2 hLp.le
-      · simp only [Matrix.cons_val_one, Matrix.head_cons]
+      · simp only [Matrix.cons_val_one]
         exact (div_le_one hLp).2 h3
       · have := sq_phi3 ‖e2‖ ‖e3‖ ‖e4‖ ![c 0 / ‖e2‖, t * (c 1 / ‖e3‖) / (t * (c 0 / ‖e2‖)),
             t * (c 2 / ‖e4‖) / (t * (c 0 / ‖e2‖))]

@@ -28,8 +28,8 @@ theorem cubeBasis_coord (c : ℝ) (hc : c ≠ 0) (n : Fin 4 → ℤ) (j : Fin 4)
     (∑ i, n i • cubeBasis c hc i) j = c * n j := by
   simp only [cubeBasis_apply, WithLp.ofLp_sum, Finset.sum_apply]
   rw [Finset.sum_eq_single j]
-  · simp [PiLp.single_apply]; ring
-  · intro i _ hij; simp [PiLp.single_apply, Ne.symm hij]
+  · simp []; ring
+  · intro i _ hij; simp [Ne.symm hij]
   · simp
 
 /-- The lattice `cℤ⁴`. -/

@@ -33,8 +33,7 @@ theorem mix_eq (a b c d : R4) : mix (prodQ a b) (prodQ c d) =
   rw [vol, det4]
   apply Complex.ext <;>
     simp [mix, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two, prodQ, spin, al, be,
-      rows, dot, Fin.sum_univ_four, Complex.mul_re, Complex.mul_im,
-      Complex.div_re, Complex.div_im] <;> ring
+      rows, dot, Fin.sum_univ_four, Complex.mul_re, Complex.mul_im] <;> ring
 
 theorem vol_kap (a b c d : R4) :
     vol (kapPt a) (kapPt b) (kapPt c) (kapPt d) = -vol a b c d := by

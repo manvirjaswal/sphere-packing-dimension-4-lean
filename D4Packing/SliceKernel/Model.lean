@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 
 /-!
 # The zonal matrices of level two
@@ -86,11 +86,6 @@ def Sub2.kap : Sub2 → Sub2
   | .single x => .single (kapPt x)
   | .pair x y => .pair (kapPt x) (kapPt y)
 
-/-- An index tuple `(i, j, k)` of [dLLdMK24, §2.3]. -/
-structure Tup where
-  i : ℕ
-  j : ℕ
-  k : ℕ
 
 /-- The inner product of ℝ⁴. -/
 def dot (x y : R4) : ℝ := ∑ s, x s * y s

@@ -98,7 +98,7 @@ theorem lem_flag_two (hsites : LemSites) (hsm : SmallSet X x) (hk : k = 1) (Γ :
     finrank_dir hsites hX hc le_rfl
   have hT := apexMeas_eq_toSphere x (by norm_num) hΓm hΓ (by rw [hdim])
   set D := (affineSpan ℝ (range x)).direction with hD
-  haveI : Nontrivial Dᗮ := Module.nontrivial_of_finrank_pos (by rw [hdim]; norm_num)
+  have : Nontrivial Dᗮ := Module.nontrivial_of_finrank_pos (by rw [hdim]; norm_num)
   have hs1 : 0 < sI x 1 := by
     have := sI_strict hsites hX hc (i := 0) (by norm_num)
     rwa [sI_zero] at this
@@ -143,7 +143,7 @@ theorem lem_flag_two (hsites : LemSites) (hsm : SmallSet X x) (hk : k = 1) (Γ :
     rw [orthonormal_iff_ite]
     intro i j
     fin_cases i; fin_cases j
-    simp [real_inner_self_eq_norm_sq, hn1]
+    simp [hn1]
   obtain ⟨Φ, hΦ, hΦv⟩ := exists_frame_equiv (L := D) (n := 1) hdimD ![e1] hon
     (fun i => by fin_cases i; exact he1)
   set κ : ℝ ≃ᵐ D := (MeasurableEquiv.funUnique (Fin 1) ℝ).symm.trans Φ with hκdef
@@ -168,7 +168,7 @@ theorem lem_flag_two (hsites : LemSites) (hsm : SmallSet X x) (hk : k = 1) (Γ :
     rw [hU, measureReal_def, ← volume_shift (x 0) (U1 (x 0) e1 h ρ Γ), hv, ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (by positivity), hT]
     unfold Vform Dfun
-    simp only [if_pos]
+    simp only [ite_eq_left]
     rw [measureReal_def]
     ring
   · -- the fraction Ω
@@ -196,7 +196,7 @@ theorem lem_flag_two (hsites : LemSites) (hsm : SmallSet X x) (hk : k = 1) (Γ :
           (fun l _ => div_nonneg (sq_nonneg l) (sq_nonneg _))); positivity),
       ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofNat, hT, measureReal_def]
     unfold Ωform Dfun
-    simp only [if_pos]
+    simp only [ite_eq_left]
     rw [hIΩ]
     have hpi : π ≠ 0 := Real.pi_ne_zero
     field_simp
@@ -238,7 +238,7 @@ theorem lem_flag_two (hsites : LemSites) (hsm : SmallSet X x) (hk : k = 1) (Γ :
     unfold apexMeas
     rw [measureReal_def, key, hcast]
     unfold Θform Dfun IΘ
-    simp only [if_pos]
+    simp only [ite_eq_left]
     have htt : (fun u v => tt s1 2 2 2 u v ^ (-3 : ℤ)) = fun _ _ => ρ ^ (-3 : ℤ) := by
       funext u v
       unfold tt

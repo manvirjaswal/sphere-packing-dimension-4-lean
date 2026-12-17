@@ -46,7 +46,7 @@ theorem certify (k : Key) (p q : Poly) (ps : List Poly)
   refine ⟨hp, ?_⟩
   intro a b c d h l
   have r := congrArg (fun f : P3 => f.coeff (idx k.h k.i k.j)) (action_eq h l hn)
-  simp only [MvPolynomial.coeff_add, coeff_C_mul,
+  simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul,
     show (0:P3).coeff (idx k.h k.i k.j) = 0 by simp] at r
   rw [transfer a b c d h l k moves ps all_moves_small hh] at r
   have s := vanishes_sound (gram a b c d) (vol a b c d) he

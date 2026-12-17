@@ -45,7 +45,7 @@ theorem block_det (P Q R S : Two) (t : ℂ) :
         t^2 * P.det * R.det := by
   rw [eval_charpoly, det4]
   simp [disc, flipA, adj, assemble, scalar_apply, diagonal_apply,
-    Matrix.mul_apply, Matrix.trace, Fin.sum_univ_four, Fin.sum_univ_two, det_fin_two]
+    Matrix.mul_apply, Matrix.trace, Fin.sum_univ_two, det_fin_two]
   ring
 
 /-- The block `2z (U₀₁, −U₀₀; −U₀₀, −U₁₀)`. -/
@@ -66,7 +66,7 @@ def triple (A U V : Two) := -((adj A)*U*V).trace / 2
 theorem double_trace (A U V : Two) (t z : ℂ) (hu : U 1 1 = - U 0 0) (hv : V 1 1 = - V 0 0) :
     (flipA A t * leftD U z * (flipA A t)ᵀ * rightD V).trace =
       8*z*(mix U V*(t^2-A.det) + (A.trace-2*t)*triple A U V + 2*skew A U*skew A V) := by
-  simp [disc, flipA, leftD, rightD, mix, triple, skew, adj, Matrix.trace,
+  simp [flipA, leftD, rightD, mix, triple, skew, adj, Matrix.trace,
     scalar_apply, diagonal_apply, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two,
     det_fin_two, hu, hv]
   ring

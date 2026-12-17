@@ -34,7 +34,7 @@ theorem norm_edge_pos (hk : 3 ≤ k) {i : ℕ} (hi4 : i < 4) : 0 < ‖qI x a (i 
   apply Real.sqrt_pos.2
   rcases lt_or_eq_of_le (show i ≤ k by omega) with h | h
   · linarith [sI_strict hsites hX hc h]
-  · have e : sI x (i + 1) = 2 := by unfold sI; rw [if_neg (by omega)]
+  · have e : sI x (i + 1) = 2 := by unfold sI; rw [ite_eq_right (by omega)]
     linarith [sI_lt_two hsites hX hc (i := i) (by omega)]
 
 /-- For `k ≥ 3` the normal `n₀ = x₁ − x₀` and the edges `q₂ − q₁, q₃ − q₂, q₄ − q₃` of the flag
@@ -102,7 +102,7 @@ theorem dirFracPerp_flagFace (hk : 3 ≤ k) :
   rw [flagFace_eq_faceF, dirFracPerp_faceF H]
   simp only [hT]
   unfold Θform IΘ tt Dfun
-  rw [if_neg (by omega), if_neg (by omega), n12, n23, n34]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), n12, n23, n34]
 
 end Hyp
 

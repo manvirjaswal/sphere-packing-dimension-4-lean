@@ -82,8 +82,8 @@ theorem ineq26_core (Gf : ℝ → ℝ → ℝ)
   have hη2 : T5 * W = 2 * ξ * η := by
     by_cases h : ξ = 0
     · have : T5 * W = 0 := le_antisymm (by rw [h] at hT5W; linarith) (mul_nonneg hT5n hW0.le)
-      rw [this, hη, if_pos h, h]; ring
-    · rw [hη, if_neg h]; field_simp
+      rw [this, hη, ite_eq_left h, h]; ring
+    · rw [hη, ite_eq_right h]; field_simp
   have hη0 : 0 ≤ η := by
     rw [hη]; split_ifs with h
     · exact le_rfl
@@ -154,7 +154,7 @@ theorem ineq26_core (Gf : ℝ → ℝ → ℝ)
         K)) * hW41 +
       (-(K * NW * W ^ 41 * G) / 4 - K * NW * W ^ 41 * Bp / 2) * hξ
   have hE0 : 0 ≤ E := by
-    have : 0 ≤ Fac * E := by rw [hval]; convert hQv using 1 <;> ring
+    have : 0 ≤ Fac * E := by rw [hval]; convert hQv using 1
     exact (mul_nonneg_iff_of_pos_left hFac0).mp this
   rw [hE] at hE0
   linarith

@@ -42,7 +42,7 @@ def Vertex23Check (k : ℕ) (R d η : ℝ) : Prop :=
 
 theorem poly23_closed (k : ℕ) (R d : ℝ) (j : ℕ) : IsClosed (Poly23 k R d j) := by
   unfold Poly23
-  simp only [Set.setOf_and, Set.setOf_forall]
+  simp only [Set.ofPred_and, Set.ofPred_forall]
   refine (isClosed_le (by fun_prop) (by fun_prop)).inter
       ((isClosed_le (by fun_prop) (by fun_prop)).inter
     ((isClosed_iInter fun t => isClosed_le (by fun_prop) (by fun_prop)).inter
@@ -110,9 +110,9 @@ theorem classes23 {m : ℕ} (y : Fin (23 + m) → E4) (hsep : Sep 2 y)
       f2 2 2.115246 (cls2 23 i) ≤ ‖y i‖ ∧ ‖y i‖ ≤ f2 2.11525 R (cls2 23 i) := by
     intro i
     by_cases h : i.val < 23
-    · have hc : cls2 (n := 23 + m) 23 i = 0 := by unfold cls2; rw [if_pos h]
+    · have hc : cls2 (n := 23 + m) 23 i = 0 := by unfold cls2; rw [ite_eq_left h]
       rw [hc]; simp only [f2, ↓reduceIte]; exact ⟨(hin i h).1, by linarith [(hin i h).2]⟩
-    · have hc : cls2 (n := 23 + m) 23 i = 1 := by unfold cls2; rw [if_neg h]
+    · have hc : cls2 (n := 23 + m) 23 i = 1 := by unfold cls2; rw [ite_eq_right h]
       rw [hc]; simp only [f2, Fin.isValue, one_ne_zero, ↓reduceIte]
       exact ⟨by linarith [(hout i (by omega)).1], hR' i (by omega)⟩
   exact { sep := hsep
@@ -168,9 +168,9 @@ theorem rung23 (k : ℕ) (R d η : ℝ) (hR : R ≤ 2.64) (hR2 : 2.115246 < R) (
   have hL := steps_close y (cls2 23) _ _ _ hY' hdd hn CS
   unfold stepL at hL; rw [Fin.sum_univ_add] at hL
   have ec0 : ∀ i : Fin 23, cls2 (n := 23 + (k + 2)) 23 (Fin.castAdd (k + 2) i) = 0 := fun i => by
-    unfold cls2; rw [if_pos (by simp)]
+    unfold cls2; rw [ite_eq_left (by simp)]
   have ec1 : ∀ t : Fin (k + 2), cls2 (n := 23 + (k + 2)) 23 (Fin.natAdd 23 t) = 1 := fun t => by
-    unfold cls2; rw [if_neg (by simp)]
+    unfold cls2; rw [ite_eq_right (by simp)]
   simp only [ec0, ec1, f2, ↓reduceIte, Fin.isValue, one_ne_zero] at hL
   -- sort the outer norms
   set σ := Tuple.sort o with hσ
@@ -210,7 +210,7 @@ theorem rung23 (k : ℕ) (R d η : ℝ) (hR : R ≤ 2.64) (hR2 : 2.115246 < R) (
     · rw [sum_filter, sum_filter, Fin.sum_univ_add (a := 23) (b := 2),
         Fin.sum_univ_add (a := 23) (b := 2)] at L
       simp only [Function.comp_apply, hιl, hιr, Fin.val_castAdd, Fin.val_natAdd,
-        Fin.is_lt, ↓reduceIte, add_lt_iff_neg_left, not_lt_zero', not_true_eq_false,
+        Fin.is_lt, ↓reduceIte, add_lt_iff_neg_left, not_lt_zero, not_true_eq_false,
             not_false_eq_true,
         sum_const_zero, add_zero, zero_add, Fin.sum_univ_two] at L
       have e0 : z 0 = ‖y (Fin.natAdd 23 (τ 0))‖ - 2.115246 := rfl

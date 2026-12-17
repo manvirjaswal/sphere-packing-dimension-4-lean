@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Hypotheses.Counts
 import D4Packing.Density.Union
 import D4Packing.ContactPropagation.Corollary
@@ -24,18 +25,6 @@ namespace D4Packing.Hypotheses
 
 open D4Packing.PackingBounds
 
-/-- The certificate checks of the paper, one field per part of the proof. -/
-structure CertificateChecks : Prop where
-  /-- (2.5): the sign test of Section A.5 at order `ν = 42`, as the certificate package's program
-  runs it.
-  -/
-  scalar : D4Packing.Scalar.Ineq25Check
-  /-- The checks of Propositions 3.5, 3.7 and 3.8. -/
-  reduction : ReductionChecks
-  /-- The checks behind Lemma 5.8. -/
-  pole : PoleChecks
-  /-- The certificates of the 51 cases. -/
-  cases : CaseChecks
 
 /-- Proposition 5.2 and Proposition 5.3, in the coordinates of the contact frame, from the
 pole checks and the zonal identity. -/

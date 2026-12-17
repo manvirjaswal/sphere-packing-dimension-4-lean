@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import Mathlib.Tactic.LinearCombination
 import D4Packing.Flags.Scalar.PolyL
 import D4Packing.Flags.Scalar.Bern2
 

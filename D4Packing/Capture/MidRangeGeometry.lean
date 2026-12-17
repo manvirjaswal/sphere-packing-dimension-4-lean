@@ -3,6 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
+import D4Packing.StatementDefs
 import D4Packing.Capture.LowRangeGeometryReal
 
 /-!
@@ -25,23 +26,6 @@ def ckIB : Fin 24 → Fin 4 → ℤ := ![![2, 0, 0, 0], ![-2, 0, 0, 0], ![0, 2, 
     ![1, 1, -1, 1], ![1, 1, -1, -1], ![1, -1, 1, 1], ![1, -1, 1, -1], ![1, -1, -1, 1],
     ![1, -1, -1, -1], ![-1, 1, 1, 1], ![-1, 1, 1, -1], ![-1, 1, -1, 1], ![-1, 1, -1, -1],
     ![-1, -1, 1, 1], ![-1, -1, 1, -1], ![-1, -1, -1, 1], ![-1, -1, -1, -1]]
-/-- Twice the coordinates of the orthonormal frames of the tangent spaces at the roots, in the class
-B certificates. -/
-def frIB : Fin 24 → Fin 3 → Fin 4 → ℤ := ![![![0, 2, 0, 0], ![0, 0, 2, 0], ![0, 0, 0, 2]],
-    ![![0, 2, 0, 0], ![0, 0, 2, 0], ![0, 0, 0, 2]], ![![2, 0, 0, 0], ![0, 0, 2, 0], ![0, 0, 0, 2]],
-    ![![2, 0, 0, 0], ![0, 0, 2, 0], ![0, 0, 0, 2]], ![![2, 0, 0, 0], ![0, 2, 0, 0], ![0, 0, 0, 2]],
-    ![![2, 0, 0, 0], ![0, 2, 0, 0], ![0, 0, 0, 2]], ![![2, 0, 0, 0], ![0, 2, 0, 0], ![0, 0, 2, 0]],
-    ![![2, 0, 0, 0], ![0, 2, 0, 0], ![0, 0, 2, 0]], ![![1, 1, -1, -1], ![1, -1, 1, -1],
-    ![1, -1, -1, 1]], ![![1, 1, -1, 1], ![1, -1, 1, 1], ![1, -1, -1, -1]], ![![1, 1, 1, -1],
-    ![1, -1, -1, -1], ![1, -1, 1, 1]], ![![1, 1, 1, 1], ![1, -1, -1, 1], ![1, -1, 1, -1]],
-    ![![1, -1, -1, -1], ![1, 1, 1, -1], ![1, 1, -1, 1]], ![![1, -1, -1, 1], ![1, 1, 1, 1],
-    ![1, 1, -1, -1]], ![![1, -1, 1, -1], ![1, 1, -1, -1], ![1, 1, 1, 1]], ![![1, -1, 1, 1],
-    ![1, 1, -1, 1], ![1, 1, 1, -1]], ![![-1, 1, -1, -1], ![-1, -1, 1, -1], ![-1, -1, -1, 1]],
-    ![![-1, 1, -1, 1], ![-1, -1, 1, 1], ![-1, -1, -1, -1]], ![![-1, 1, 1, -1], ![-1, -1, -1, -1],
-    ![-1, -1, 1, 1]], ![![-1, 1, 1, 1], ![-1, -1, -1, 1], ![-1, -1, 1, -1]], ![![-1, -1, -1, -1],
-    ![-1, 1, 1, -1], ![-1, 1, -1, 1]], ![![-1, -1, -1, 1], ![-1, 1, 1, 1], ![-1, 1, -1, -1]],
-    ![![-1, -1, 1, -1], ![-1, 1, -1, -1], ![-1, 1, 1, 1]],
-    ![![-1, -1, 1, 1], ![-1, 1, -1, 1], ![-1, 1, 1, -1]]]
 
 theorem ckIB_eq : ckIB = ckI := by decide
 
@@ -58,12 +42,12 @@ lemma complete_realB (r : Fin 24) (k m : Fin 4) :
   have h := complete_intB r k m
   simp only [U, FB, Fin.sum_univ_three, WithLp.ofLp_toLp]
   split_ifs with hkm
-  · rw [if_pos hkm] at h
+  · rw [ite_eq_left hkm] at h
     have h' : ((ckI r k * ckI r m +
       (frIB r 0 k * frIB r 0 m + frIB r 1 k * frIB r 1 m + frIB r 2 k * frIB r 2 m) : ℤ) : ℝ)
       = 4 := by rw [h]; norm_num
     push_cast at h'; linarith
-  · rw [if_neg hkm] at h
+  · rw [ite_eq_right hkm] at h
     have h' : ((ckI r k * ckI r m +
       (frIB r 0 k * frIB r 0 m + frIB r 1 k * frIB r 1 m + frIB r 2 k * frIB r 2 m) : ℤ) : ℝ)
       = 0 := by rw [h]; norm_num

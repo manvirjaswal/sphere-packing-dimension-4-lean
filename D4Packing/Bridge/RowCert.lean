@@ -3,17 +3,15 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Rows
 import D4Packing.Bridge.EigCert
 
 /-!
-# The certificates of the line tables
+# Soundness of the line-table certificates
 
-The certificate of a row of the line tables of Section D.6 for one pattern, in integers and
-rationals only, in the form the deposit's program `check_lines.py` tests it (`DeadCert`,
-`AliveCert`, `HalfFrameCert`), with the proofs that it gives the rows `RowDead`, `RowLive` and
-`RowD4` of method (i), and hence a gap (`gap_of_lineRow`).
+The three rational certificate cases of Section D.6 imply the corresponding `RowDead`,
+`RowLive` and `RowD4` bounds. The tests are defined in `D4Packing.StatementDefs`.
 -/
 
 namespace D4Packing.Bridge
@@ -25,18 +23,10 @@ open Classical
 def castM (M : Matrix (Fin 12) (Fin 12) ℚ) : Matrix (Fin 12) (Fin 12) ℝ :=
     Matrix.of fun i j => (M i j : ℝ)
 
-/-- `⟨X, Y⟩ = Σ_{i,j} X_ij Y_ij` for rational matrices. -/
-def frobQ (X Y : Matrix (Fin 12) (Fin 12) ℚ) : ℚ := ∑ i, ∑ j, X i j * Y i j
 
 theorem frob_cast (X Y : Matrix (Fin 12) (Fin 12) ℚ) :
     frob (castM X) (castM Y) = (frobQ X Y : ℝ) := by
   simp [frob, frobQ, castM]
-
-/-- The lower end of the cell of the entry `l` at cap `c` (rational form of `cellLo`). -/
-def cellLoQ (l c : ℚ) : ℚ := if l = -(1 / 2) then -c else if l = 0 then -(1 / 4) else 1 / 4
-
-/-- The upper end of the cell of the entry `l` at cap `c` (rational form of `cellHi`). -/
-def cellHiQ (l c : ℚ) : ℚ := if l = -(1 / 2) then -(1 / 4) else if l = 0 then 1 / 4 else c
 
 theorem cast_eq_neg_half (l : ℚ) : ((l : ℝ) = -(1 / 2)) ↔ l = -(1 / 2) := by
   constructor
@@ -48,52 +38,43 @@ theorem cast_eq_neg_half (l : ℚ) : ((l : ℝ) = -(1 / 2)) ↔ l = -(1 / 2) := 
 theorem cellLo_cast (l c : ℚ) : cellLo (l : ℝ) (c : ℝ) = (cellLoQ l c : ℝ) := by
   unfold cellLo cellLoQ
   by_cases h1 : l = -(1 / 2)
-  · rw [if_pos h1, if_pos ((cast_eq_neg_half l).mpr h1)]; norm_num
-  · rw [if_neg h1, if_neg (fun h => h1 ((cast_eq_neg_half l).mp h))]
+  · rw [ite_eq_left h1, ite_eq_left ((cast_eq_neg_half l).mpr h1)]; norm_num
+  · rw [ite_eq_right h1, ite_eq_right (fun h => h1 ((cast_eq_neg_half l).mp h))]
     by_cases h2 : l = 0
-    · rw [if_pos h2, if_pos (Rat.cast_eq_zero.mpr h2)]; norm_num
-    · rw [if_neg h2, if_neg (fun h => h2 (Rat.cast_eq_zero.mp h))]; norm_num
+    · rw [ite_eq_left h2, ite_eq_left (Rat.cast_eq_zero.mpr h2)]; norm_num
+    · rw [ite_eq_right h2, ite_eq_right (fun h => h2 (Rat.cast_eq_zero.mp h))]; norm_num
 
 theorem cellHi_cast (l c : ℚ) : cellHi (l : ℝ) (c : ℝ) = (cellHiQ l c : ℝ) := by
   unfold cellHi cellHiQ
   by_cases h1 : l = -(1 / 2)
-  · rw [if_pos h1, if_pos ((cast_eq_neg_half l).mpr h1)]; norm_num
-  · rw [if_neg h1, if_neg (fun h => h1 ((cast_eq_neg_half l).mp h))]
+  · rw [ite_eq_left h1, ite_eq_left ((cast_eq_neg_half l).mpr h1)]; norm_num
+  · rw [ite_eq_right h1, ite_eq_right (fun h => h1 ((cast_eq_neg_half l).mp h))]
     by_cases h2 : l = 0
-    · rw [if_pos h2, if_pos (Rat.cast_eq_zero.mpr h2)]; norm_num
-    · rw [if_neg h2, if_neg (fun h => h2 (Rat.cast_eq_zero.mp h))]
+    · rw [ite_eq_left h2, ite_eq_left (Rat.cast_eq_zero.mpr h2)]; norm_num
+    · rw [ite_eq_right h2, ite_eq_right (fun h => h2 (Rat.cast_eq_zero.mp h))]
 
-/-- The matrix `B` of (D.5) for rational `L`, `Y`, `c` (rational form of `cellB`). -/
-def cellBQ (L Y : Matrix (Fin 12) (Fin 12) ℚ) (c : ℚ) : Matrix (Fin 12) (Fin 12) ℚ :=
-  Matrix.of fun i j => if i = j then 1 else
-    if 0 ≤ Y i j then cellHiQ (L i j) c else cellLoQ (L i j) c
 
 theorem cellB_cast (L Y : Matrix (Fin 12) (Fin 12) ℚ) (c : ℚ) :
     cellB (castM L) (castM Y) (c : ℝ) = castM (cellBQ L Y c) := by
   ext i j
   simp only [cellB, cellBQ, castM, Matrix.of_apply]
   by_cases hij : i = j
-  · rw [if_pos hij, if_pos hij]; norm_num
-  · rw [if_neg hij, if_neg hij]
+  · rw [ite_eq_left hij, ite_eq_left hij]; norm_num
+  · rw [ite_eq_right hij, ite_eq_right hij]
     by_cases hy : 0 ≤ Y i j
     · have hy' : (0 : ℝ) ≤ ((Y i j : ℚ) : ℝ) := Rat.cast_nonneg.mpr hy
-      rw [if_pos hy]
-      exact (if_pos hy').trans (cellHi_cast _ _)
+      rw [ite_eq_left hy]
+      exact (ite_eq_left hy').trans (cellHi_cast _ _)
     · have hy' : ¬ (0 : ℝ) ≤ ((Y i j : ℚ) : ℝ) := fun h => hy (Rat.cast_nonneg.mp h)
-      rw [if_neg hy]
-      exact (if_neg hy').trans (cellLo_cast _ _)
+      rw [ite_eq_right hy]
+      exact (ite_eq_right hy').trans (cellLo_cast _ _)
 
-/-- `⟨u_r, u_s⟩` as a rational number. -/
-def rootG (r s : Fin 24) : ℚ := ((∑ c, root2 r c * root2 s c : ℤ) : ℚ) / 4
 
 theorem rootG_comm (r s : Fin 24) : rootG r s = rootG s r := by
   unfold rootG
   congr 2
   exact Finset.sum_congr rfl fun c _ => mul_comm _ _
 
-/-- The Gram matrix `G⁰ = U Uᵗ` of the rows `u_ρ(0), …, u_ρ(11)`, as a rational matrix. -/
-def gramQ (ρ : Fin 12 → Fin 24) : Matrix (Fin 12) (Fin 12) ℚ :=
-    Matrix.of fun i j => rootG (ρ i) (ρ j)
 
 theorem gramM_root (ρ : Fin 12 → Fin 24) : gramM (fun k => root (ρ k)) = castM (gramQ ρ) := by
   ext i j
@@ -142,55 +123,6 @@ theorem isHalfFrame_of_distinct (ρ : Fin 12 → Fin 24)
   · exact a2 (by rw [e2, e1, negIdx_negIdx])
   · exact a2 (by rw [e2, e1])
   · exact a1 (e2.trans e1.symm)
-
-/-- The integer matrix `y` at the scale `s`, as a rational matrix `y/s`. -/
-def yQ (y : Matrix (Fin 12) (Fin 12) ℤ) (s : ℚ) : Matrix (Fin 12) (Fin 12) ℚ :=
-  Matrix.of fun i j => (y i j : ℚ) / s
-
-/-- The certificate of a row of the line tables that excludes the pattern `L`, as the deposit's
-function `dead_bound` tests it: a symmetric integer matrix `y` (`Y = y/2^30`), an integer matrix
-`T = D·(L − Y/2)` with `D > 0`, an eigenvalue certificate for `T` with value `tot`, and
-`b < tot/(2D²) + ½⟨Y, L⟩ − ⅛‖Y‖_F² − ½⟨Y, B⟩`, `B` the ends of the cells of `L` at cap `c` chosen by
-the sign of `Y`. -/
-def DeadCert (L : Matrix (Fin 12) (Fin 12) ℚ) (c b : ℚ) : Prop :=
-  ∃ (y T : Matrix (Fin 12) (Fin 12) ℤ) (Dn : ℕ) (tot : ℚ),
-    (∀ i j, y i j = y j i) ∧ 0 < Dn
-    ∧ (∀ i j, (T i j : ℚ) = Dn * (L i j - (y i j : ℚ) / 2 ^ 30 / 2))
-    ∧ PhiCert T tot
-    ∧ b < tot / (2 * (Dn : ℚ) ^ 2) + 1 / 2 * frobQ (yQ y (2 ^ 30)) L
-        - 1 / 8 * frobQ (yQ y (2 ^ 30)) (yQ y (2 ^ 30))
-        - 1 / 2 * frobQ (yQ y (2 ^ 30)) (cellBQ L (yQ y (2 ^ 30)) c)
-
-/-- `μ = 1 + 2^30/λ̂` for the integer `λ̂` of the certificate. -/
-def muQ (lam : ℕ) : ℚ := 1 + 2 ^ 30 / (lam : ℚ)
-
-/-- `W = μL − G⁰ − Y′/2`, `Y′ = y/λ̂`. -/
-def wQ (L : Matrix (Fin 12) (Fin 12) ℚ) (ρ : Fin 12 → Fin 24) (lam : ℕ)
-    (y : Matrix (Fin 12) (Fin 12) ℤ) :
-    Matrix (Fin 12) (Fin 12) ℚ :=
-  Matrix.of fun i j => muQ lam * L i j - rootG (ρ i) (ρ j) - (y i j : ℚ) / (lam : ℚ) / 2
-
-/-- The certificate of a row of the line tables with a half-frame for the pattern `L`, as the
-deposit's functions `halfframe` and `alive_bound` test it: twelve roots `u_ρ(i)`, no two equal or
-opposite (`G⁰` their Gram matrix), an integer `λ̂ > 0` (`μ = 1 + 2^30/λ̂`), a symmetric integer
-matrix `y` (`Y′ = y/λ̂`), an integer matrix `T = D·W/(μ − 1)` with `W = μL − G⁰ − Y′/2`, an
-eigenvalue certificate for `T` with value `tot`, and
-`−(μ − 1) tot/(2D²) + ‖W‖_F²/(2(μ − 1)) + ½‖G⁰‖_F² − (μ/2)‖L‖_F² + μb + ½⟨Y′, B⟩ ≤ lim`. -/
-def AliveCert (L : Matrix (Fin 12) (Fin 12) ℚ) (c b lim : ℚ) : Prop :=
-  ∃ (ρ : Fin 12 → Fin 24) (lam : ℕ) (y T : Matrix (Fin 12) (Fin 12) ℤ) (Dn : ℕ) (tot : ℚ),
-    (∀ i j, i ≠ j → ρ i ≠ ρ j ∧ ρ i ≠ negIdx (ρ j)) ∧ 0 < lam ∧ (∀ i j, y i j = y j i) ∧ 0 < Dn
-    ∧ (∀ i j, (T i j : ℚ) = Dn * (wQ L ρ lam y i j / (muQ lam - 1)))
-    ∧ PhiCert T tot
-    ∧ -(muQ lam - 1) * (tot / (2 * (Dn : ℚ) ^ 2)) + frobQ (wQ L ρ lam y)
-        (wQ L ρ lam y) / (2 * (muQ lam - 1))
-        + 1 / 2 * frobQ (gramQ ρ) (gramQ ρ) - muQ lam / 2 * frobQ L L + muQ lam * b
-        + 1 / 2 * frobQ (yQ y lam) (cellBQ L (yQ y lam) c) ≤ lim
-
-/-- The certificate of the row of a pattern equal to the Gram matrix of a half-frame: twelve roots,
-no two equal or opposite, with Gram matrix `L`, and `b ≤ lim`. -/
-def HalfFrameCert (L : Matrix (Fin 12) (Fin 12) ℚ) (b lim : ℚ) : Prop :=
-  ∃ ρ : Fin 12 → Fin 24, (∀ i j, i ≠ j → ρ i ≠ ρ j ∧ ρ i ≠ negIdx (ρ j))
-    ∧ (∀ i j, L i j = rootG (ρ i) (ρ j)) ∧ b ≤ lim
 
 theorem dead_sound {L : Matrix (Fin 12) (Fin 12) ℚ} {c b : ℚ} (hLs : ∀ i j, L i j = L j i)
     (h : DeadCert L c b) : RowDead (castM L) (c : ℝ) (b : ℝ) := by
@@ -278,18 +210,11 @@ theorem d4_sound {L : Matrix (Fin 12) (Fin 12) ℚ} {b lim : ℚ} (h : HalfFrame
   simp only [castM, gramQ, Matrix.of_apply]
   rw [hL i j]
 
-/-- The certificate of the row `(c, b)` of the line tables for the patterns `Ls`, with value `X`
-(Section D.6, "Line tables"), as `check_lines.py` tests it: every pattern has a certificate that
-excludes it, or one with a half-frame or as the Gram matrix of a half-frame, with bound at most
-`X + 10⁻⁶`. -/
-def LineRowCheck {ι : Type} (Ls : ι → Matrix (Fin 12) (Fin 12) ℚ) (c b X : ℚ) : Prop :=
-  ∀ k : ι, DeadCert (Ls k) c b ∨ AliveCert (Ls k) c b (X + 1 / 10 ^ 6) ∨
-      HalfFrameCert (Ls k) b (X + 1 / 10 ^ 6)
 
 /-- `X′ ≤ L_lim(R², Σ̄)` from its test without square roots, as the deposit's function `passes`
 makes it: with `A = R²/2` and `p² = Σ̄(R² − Σ̄)`, `r = 3A − A²/2 − p²/2 − X′ ≥ 0` and
 `(3 − A)² p² ≤ r²`. -/
-theorem le_Llim {X' s R2 : ℝ} (hs0 : 0 ≤ s) (hs : s ≤ R2 / 2) (hR : R2 / 2 ≤ 3)
+theorem le_Llim {X' s R2 : ℝ} (hs0 : 0 ≤ s) (hs : s ≤ R2 / 2) (_hR : R2 / 2 ≤ 3)
     (hr : 0 ≤ 3 * (R2 / 2) - (R2 / 2) ^ 2 / 2 - s * (R2 - s) / 2 - X')
     (hsq : (3 - R2 / 2) ^ 2 * (s * (R2 - s))
       ≤ (3 * (R2 / 2) - (R2 / 2) ^ 2 / 2 - s * (R2 - s) / 2 - X') ^ 2) : X' ≤ Llim R2 s := by

@@ -3,7 +3,7 @@ Copyright (c) 2026 Manvir Jaswal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Manvir Jaswal
 -/
-import Mathlib
+import D4Packing.StatementDefs
 import D4Packing.Bridge.Matched
 import D4Packing.Bridge.PairSum
 
@@ -139,7 +139,7 @@ theorem triangle_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (rA rB rC
     rw [typed_symm W rA rB rC rD i j]
     by_cases h : i = j
     · simp [h]
-    · rw [if_neg h, if_neg (fun e : j = i => h e.symm)]
+    · rw [ite_eq_right h, ite_eq_right (fun e : j = i => h e.symm)]
   have h2 := sum_sum_eq_two_psum (fun i j => if i = j then 0 else typed W rA rB rC rD i j) hsym
   have hdiag : ∑ i : Fin 24, (if i = i then (0 : ℝ) else typed W rA rB rC rD i i) = 0 := by simp
   have hpsum : psum (fun i j => if i = j then 0 else typed W rA rB rC rD i j)
@@ -171,7 +171,7 @@ theorem triangle_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (rA rB rC
       · have hx := hD (inner ℝ (W i) (W j)) (not_lt.mp (fun hs => hi ⟨j, hs⟩))
           (hW.cap i j (Ne.symm hji))
         rw [iU_pos hi, iU_pos hj]
-        simp only [iE, hji, if_false]
+        simp only [iE, hji, ite_false]
         linarith
     have hrowsum : ∀ i, ∑ j, iU W i * (iU W j - iE i j) * ν = iU W i * ((24 - 2 * m) - 1) * ν := by
       intro i
@@ -204,7 +204,7 @@ theorem triangle_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (rA rB rC
       · rw [iU_neg h2]; simp
       rw [iU_pos h2, iB_eq hW hi j1]
       by_cases h1 : Matched W j1 ∧ j1 ≠ i ∧ j1 ≠ partner W i
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         obtain ⟨h1m, h1i, h1p⟩ := h1
         have ns1 : ¬ Strong W i j1 := fun h => h1p ((strong_iff hW i j1).mp h).2
         have ns2 : ¬ Strong W (partner W i) j1 := fun h =>
@@ -222,7 +222,7 @@ theorem triangle_bound {W : Fin 24 → E4} (hW : IsCode (318 / 625) W) (rA rB rC
           (not_lt.mp ns1) (hW.cap i j1 (Ne.symm h1i)) (not_lt.mp ns2) (hW.cap _ j1 (Ne.symm h1p))
           (not_lt.mp ns3) (hW.cap i j2 j2i) (not_lt.mp ns4) (hW.cap _ j2 j2p) g1 g2
         linarith
-      · rw [if_neg h1]; simp
+      · rw [ite_eq_right h1]; simp
     have hsum := Finset.sum_le_sum fun j1 (_ : j1 ∈ Finset.univ) =>
       Finset.sum_le_sum fun j2 (_ : j2 ∈ Finset.univ) => hpt j1 j2
     have eL := dsum (iB W i) (iU W) μ
